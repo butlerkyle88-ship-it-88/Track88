@@ -57,6 +57,23 @@
       white-space: nowrap;
     }
 
+    .status-row {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    #market-status {
+      background: #fef3c7;
+      color: #92400e;
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
     .grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
@@ -147,6 +164,10 @@
         align-items: flex-start;
         flex-direction: column;
       }
+
+      .status-row {
+        justify-content: flex-start;
+      }
     }
   </style>
 </head>
@@ -157,7 +178,10 @@
         <h1>Commodity & Asset Tracker</h1>
         <p>Track commodity prices and their related investments.</p>
       </div>
-      <div id="refreshed-at">Checking for updates...</div>
+      <div class="status-row">
+        <span id="market-status">Checking market status...</span>
+        <div id="refreshed-at">Checking for updates...</div>
+      </div>
     </header>
 
     <section class="grid" aria-live="polite">
@@ -286,6 +310,13 @@
 
     async function initialize() {
       await Promise.all(commodities.map(loadCommodity));
+      const day = new Date().getDay();
+      const marketStatus = document.getElementById("market-status");
+      if (day === 0 || day === 6) {
+        marketStatus.textContent = "Market closed - latest available data";
+      } else {
+        marketStatus.textContent = "Market open schedule - latest available data";
+      }
       document.getElementById("refreshed-at").textContent =
         "Checked " + new Date().toLocaleString();
     }
