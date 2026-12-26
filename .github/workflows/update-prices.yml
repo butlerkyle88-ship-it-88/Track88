@@ -23,6 +23,7 @@ jobs:
           import json
           import urllib.request
           import urllib.error
+          import urllib.parse
 
           commodities = [
               ("DCOILWTICO", "WTI Crude Oil", "barrel", "prices.json"),
@@ -58,11 +59,11 @@ jobs:
                   print("Skipping " + name + ": " + str(error))
 
           metals = [
-              ("GOLDAMGBD228NLBM", "Gold", "troy oz", "gold.json", "xauusd"),
-              ("SLVPRUSD", "Silver", "troy oz", "silver.json", "xagusd")
+              ("GOLDAMGBD228NLBM", "Gold", "troy oz", "gold.json", "GC=F"),
+              ("SLVPRUSD", "Silver", "troy oz", "silver.json", "SI=F")
           ]
 
-          for series, name, unit, filename, stooq_symbol in metals:
+          for series, name, unit, filename, yahoo_symbol in metals:
               url = "https://fred.stlouisfed.org/graph/fredgraph.csv?id=" + series
               latest = None
               try:
@@ -78,18 +79,21 @@ jobs:
                   print(name + " FRED source unavailable: " + str(error))
 
               if latest is None:
-                  stooq_url = "https://stooq.com/q/d/l/?s=" + stooq_symbol + "&i=d"
+                  yahoo_url = "https://query1.finance.yahoo.com/v8/finance/chart/" + urllib.parse.quote(yahoo_symbol) + "?interval=1d&range=5d"
                   try:
-                      with urllib.request.urlopen(stooq_url, timeout=30) as response:
-                          text = response.read().decode("utf-8")
-                      reader = csv.DictReader(text.splitlines())
-                      latest = None
-                      for item in reader:
-                          raw_value = (item.get("Close") or "").strip()
-                          if raw_value and raw_value != "N/D":
-                              latest = (item["Date"], raw_value)
+                      with urllib.request.urlopen(yahoo_url, timeout=30) as response:
+                          chart = json.load(response)
+                      result_data = chart["chart"]["result"][0]
+                      timestamps = result_data["timestamp"]
+                      closes = result_data["indicators"]["quote"][0]["close"]
+                      for timestamp, raw_value in reversed(list(zip(timestamps, closes))):
+                          if raw_value is not None:
+                              from datetime import datetime, timezone
+                              date = datetime.fromtimestamp(timestamp, timezone.utc).date().isoformat()
+                              latest = (date, raw_value)
+                              break
                   except (urllib.error.URLError, urllib.error.HTTPError, ValueError, KeyError) as error:
-                      print(name + " Stooq source unavailable: " + str(error))
+                      print(name + " Yahoo source unavailable: " + str(error))
 
               if latest is None:
                   print("Skipping " + name + ": No valid price found")
