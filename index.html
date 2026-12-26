@@ -364,20 +364,59 @@
 
     .card-actions {
       display: flex;
-      align-items: center;
-      gap: 16px;
+      align-items: flex-start;
+      flex-direction: column;
+      gap: 12px;
       margin-top: 14px;
     }
 
-    .search-stocks {
-      color: #cbd5e1;
-      font-size: 11px;
-      font-weight: 700;
-      text-decoration: none;
+    .stock-search {
+      display: flex;
+      width: 100%;
+      gap: 8px;
     }
 
-    .watchlist-link:hover,
-    .search-stocks:hover {
+    .stock-search input {
+      min-width: 0;
+      height: 38px;
+      flex: 1;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      outline: none;
+      background: rgba(3, 10, 20, 0.42);
+      color: var(--text);
+      padding: 0 11px;
+      font: inherit;
+      font-size: 11px;
+    }
+
+    .stock-search input::placeholder {
+      color: #718096;
+    }
+
+    .stock-search input:focus {
+      border-color: color-mix(in srgb, var(--card-accent) 65%, transparent);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--card-accent) 12%, transparent);
+    }
+
+    .stock-search button {
+      height: 38px;
+      border: 1px solid color-mix(in srgb, var(--card-accent) 35%, transparent);
+      border-radius: 8px;
+      background: color-mix(in srgb, var(--card-accent) 12%, transparent);
+      color: var(--card-accent);
+      padding: 0 12px;
+      font: inherit;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .stock-search button:hover {
+      background: color-mix(in srgb, var(--card-accent) 20%, transparent);
+    }
+
+    .watchlist-link:hover {
       text-decoration: underline;
       text-underline-offset: 3px;
     }
@@ -650,7 +689,10 @@
             </div>
             <div class="card-actions">
               <button class="watchlist-link" type="button" onclick="openWatchlist('gold')">Open watchlist →</button>
-              <a class="search-stocks" href="https://www.google.com/search?q=gold+related+stocks+miners+TSX+NYSE" target="_blank" rel="noopener noreferrer">Search related stocks ↗</a>
+              <form class="stock-search" data-stock-search>
+                <input type="search" name="query" required placeholder="Search gold-related stocks" aria-label="Search gold-related stocks">
+                <button type="submit">Search ↗</button>
+              </form>
             </div>
           </div>
         </article>
@@ -682,7 +724,10 @@
             </div>
             <div class="card-actions">
               <button class="watchlist-link" type="button" onclick="openWatchlist('silver')">Open watchlist →</button>
-              <a class="search-stocks" href="https://www.google.com/search?q=silver+related+stocks+miners+TSX+NYSE" target="_blank" rel="noopener noreferrer">Search related stocks ↗</a>
+              <form class="stock-search" data-stock-search>
+                <input type="search" name="query" required placeholder="Search silver-related stocks" aria-label="Search silver-related stocks">
+                <button type="submit">Search ↗</button>
+              </form>
             </div>
           </div>
         </article>
@@ -714,7 +759,10 @@
             </div>
             <div class="card-actions">
               <button class="watchlist-link" type="button" onclick="openWatchlist('oil')">Open watchlist →</button>
-              <a class="search-stocks" href="https://www.google.com/search?q=crude+oil+related+stocks+producers+TSX+NYSE" target="_blank" rel="noopener noreferrer">Search related stocks ↗</a>
+              <form class="stock-search" data-stock-search>
+                <input type="search" name="query" required placeholder="Search oil-related stocks" aria-label="Search oil-related stocks">
+                <button type="submit">Search ↗</button>
+              </form>
             </div>
           </div>
         </article>
@@ -746,7 +794,10 @@
             </div>
             <div class="card-actions">
               <button class="watchlist-link" type="button" onclick="openWatchlist('gas')">Open watchlist →</button>
-              <a class="search-stocks" href="https://www.google.com/search?q=natural+gas+related+stocks+producers+TSX+NYSE" target="_blank" rel="noopener noreferrer">Search related stocks ↗</a>
+              <form class="stock-search" data-stock-search>
+                <input type="search" name="query" required placeholder="Search natural-gas stocks" aria-label="Search natural-gas stocks">
+                <button type="submit">Search ↗</button>
+              </form>
             </div>
           </div>
         </article>
@@ -1035,8 +1086,31 @@
 
     document.querySelectorAll("[data-commodity]").forEach((card) => {
       card.addEventListener("click", (event) => {
-        if (event.target.closest("a, button")) return;
+        if (event.target.closest("a, button, form, input")) return;
         openWatchlist(card.dataset.commodity);
+      });
+    });
+
+    const stockSearchTerms = {
+      gold: "gold mining stocks",
+      silver: "silver mining stocks",
+      oil: "crude oil stocks",
+      gas: "natural gas stocks"
+    };
+
+    document.querySelectorAll("[data-stock-search]").forEach((form) => {
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const query = form.querySelector('input[name="query"]').value.trim();
+        if (!query) return;
+
+        const commodity = form.closest("[data-commodity]").dataset.commodity;
+        const searchUrl = new URL("https://www.google.com/search");
+        searchUrl.searchParams.set(
+          "q",
+          stockSearchTerms[commodity] + " " + query
+        );
+        window.open(searchUrl.toString(), "_blank", "noopener,noreferrer");
       });
     });
 
