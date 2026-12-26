@@ -279,6 +279,14 @@
       font-weight: 750;
     }
 
+    .spot-estimate {
+      margin: 10px 0 0;
+      color: #94a3b8;
+      font-size: 10px;
+      line-height: 1.5;
+      font-variant-numeric: tabular-nums;
+    }
+
     .card-bottom {
       display: flex;
       align-items: flex-end;
@@ -470,15 +478,16 @@
             </div>
             <p class="price" id="gold-price">Loading...</p>
             <p class="unit" id="gold-unit">USD / troy oz</p>
+            <p class="spot-estimate" id="gold-estimate">Spot-linked stock estimates loading...</p>
             <div class="card-bottom">
               <div class="source-block">
                 <span class="source-label">Source & updated</span>
                 <p class="date" id="gold-date">Fetching market data</p>
               </div>
               <div class="asset-list" aria-label="Related gold assets">
-                <span class="ticker">FNV.TO</span>
-                <span class="ticker">AEM.TO</span>
-                <span class="ticker">AGI.TO</span>
+                <span class="ticker" title="Illustrative 0.8x gold spot exposure">FNV.TO</span>
+                <span class="ticker" title="Illustrative 1.2x gold spot exposure">AEM.TO</span>
+                <span class="ticker" title="Illustrative 1.5x gold spot exposure">AGI.TO</span>
               </div>
             </div>
           </div>
@@ -594,6 +603,58 @@
     let selectedCurrency = "USD";
     const loadedCommodities = [];
 
+    function renderGoldEstimate(price, signature) {
+      const estimateElement = document.getElementById("gold-estimate");
+      if (!estimateElement) return;
+
+      const exposures = {
+        "FNV.TO": 0.8,
+        "AEM.TO": 1.2,
+        "AGI.TO": 1.5
+      };
+      const storageKey = "track88-gold-spot-baseline";
+
+      let previousPrice = null;
+      let previousSignature = null;
+      try {
+        const baseline = JSON.parse(localStorage.getItem(storageKey));
+        previousPrice = Number(baseline && baseline.price);
+        previousSignature = baseline && baseline.signature;
+      } catch (error) {
+        previousPrice = null;
+        previousSignature = null;
+      }
+
+      if (!Number.isFinite(previousPrice) || previousPrice <= 0) {
+        previousPrice = price;
+      }
+
+      const spotChange = previousPrice > 0
+        ? ((price - previousPrice) / previousPrice) * 100
+        : 0;
+
+      try {
+        if (previousSignature !== signature) {
+          localStorage.setItem(storageKey, JSON.stringify({
+            price,
+            signature,
+            recordedAt: new Date().toISOString()
+          }));
+        }
+      } catch (error) {
+        console.warn("Could not save the gold spot baseline", error);
+      }
+
+      const estimates = Object.entries(exposures).map(([ticker, exposure]) => {
+        const estimatedChange = spotChange * exposure;
+        const sign = estimatedChange >= 0 ? "+" : "";
+        return ticker + " " + sign + estimatedChange.toFixed(1) + "%";
+      });
+
+      estimateElement.textContent =
+        "Illustrative spot response · " + estimates.join(" · ");
+    }
+
     function renderCommodity({ key, unit, data }) {
       const priceElement = document.getElementById(key + "-price");
       const dateElement = document.getElementById(key + "-date");
@@ -624,6 +685,13 @@
         dateElement.textContent = data.date
           ? (data.source ? data.source + " · " : "") + data.date
           : "Market data date unavailable";
+      }
+
+      if (key === "gold") {
+        renderGoldEstimate(
+          Number(data.price),
+          data.updated_at || data.date || "unknown"
+        );
       }
     }
 
