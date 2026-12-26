@@ -1070,9 +1070,12 @@
         data.previous_date
       ) {
         const sign = dailyChange >= 0 ? "+" : "";
+        const sourceLabel = data.change_source === "Yahoo Finance futures benchmark"
+          ? "Yahoo futures"
+          : "FRED benchmark";
         changeElement.textContent =
-          "Daily benchmark " + sign + dailyChange.toFixed(2) +
-          "% · vs " + data.previous_date;
+          "Daily " + sign + dailyChange.toFixed(2) +
+          "% · " + sourceLabel + " vs " + data.previous_date;
         changeElement.className =
           "daily-change " + (dailyChange > 0 ? "positive" : dailyChange < 0 ? "negative" : "");
         changeElement.title =
@@ -1150,7 +1153,8 @@
           const dates = document.createElement("span");
           dates.className = "performance-date";
           dates.textContent = item.hasChange
-            ? item.data.date + " vs " + item.data.previous_date
+            ? item.data.date + " vs " + item.data.previous_date +
+              " · " + item.data.change_source
             : "Daily change unavailable";
           name.appendChild(dates);
         } else {
@@ -1190,7 +1194,8 @@
         : "Leading available sector: ";
       summary.textContent =
         lead + sectorNames[leader.key] + " (" + sign +
-        leader.change.toFixed(2) + "%). Latest daily benchmarks; quote dates shown.";
+        leader.change.toFixed(2) +
+        "%). Latest daily benchmark changes; dates and sources shown by sector.";
     }
 
     async function loadExchangeRates() {
