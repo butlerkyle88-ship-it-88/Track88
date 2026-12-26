@@ -1,0 +1,14 @@
+{
+  "commodity": "Copper",
+  "price_pending": true,
+  "currency": "USD",
+  "unit": "lb",
+  "source": "Awaiting first scheduled COMEX copper futures quote",
+  "fundamentals": {
+    "supply": "Mine production and recycling, including scrap recovery.",
+    "demand": "Construction, power infrastructure, transport, and electronics.",
+    "metrics": [],
+    "source_url": "https://icsg.org/",
+    "report_note": "Use the linked International Copper Study Group reports for the latest published estimates."
+  }
+}

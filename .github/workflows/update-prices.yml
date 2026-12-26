@@ -3,10 +3,14 @@ name: Update Commodity Prices
 on:
   workflow_dispatch: {}
   schedule:
-    - cron: '0 12 * * *'
+    - cron: '*/15 * * * *'
 
 permissions:
   contents: write
+
+concurrency:
+  group: track88-price-update
+  cancel-in-progress: false
 
 jobs:
   update-prices:
@@ -259,6 +263,12 @@ jobs:
                   "Mine production (including by-product supply) and recycling.",
                   "Industrial use, including electronics and solar, plus jewelry and investment.",
                   "https://silverinstitute.org/silver-supply-demand/"
+              ),
+              (
+                  None, "Copper", "lb", "copper.json", None, "HG=F",
+                  "Mine production and recycling, including scrap recovery.",
+                  "Construction, power infrastructure, transport, and electronics.",
+                  "https://icsg.org/"
               )
           ]
 
@@ -270,10 +280,11 @@ jobs:
               benchmark_observations = []
               benchmark_source = "FRED daily benchmark"
 
-              try:
-                  benchmark_observations = fetch_fred_observations(series)
-              except (urllib.error.URLError, urllib.error.HTTPError, ValueError, KeyError) as error:
-                  print(name + " daily benchmark unavailable: " + str(error))
+              if series:
+                  try:
+                      benchmark_observations = fetch_fred_observations(series)
+                  except (urllib.error.URLError, urllib.error.HTTPError, ValueError, KeyError) as error:
+                      print(name + " daily benchmark unavailable: " + str(error))
 
               if not benchmark_observations:
                   try:
@@ -288,28 +299,29 @@ jobs:
                   ) as error:
                       print(name + " futures benchmark unavailable: " + str(error))
 
-              spot_url = "https://api.gold-api.com/price/" + spot_symbol
-              try:
-                  with urllib.request.urlopen(spot_url, timeout=30) as response:
-                      spot = json.load(response)
-                  updated_at = spot["updatedAt"]
-                  price = float(spot["price"])
-                  if (
-                      not isinstance(updated_at, str)
-                      or not updated_at
-                      or not math.isfinite(price)
-                      or price <= 0
-                  ):
-                      raise ValueError("Invalid spot quote")
-                  latest = {
-                      "price": price,
-                      "date": updated_at[:10],
-                      "updated_at": updated_at,
-                      "source": "Gold-API spot"
-                  }
-                  print(name + " spot quote downloaded successfully")
-              except (urllib.error.URLError, urllib.error.HTTPError, ValueError, KeyError, TypeError) as error:
-                  print(name + " spot source unavailable: " + str(error))
+              if spot_symbol:
+                  spot_url = "https://api.gold-api.com/price/" + spot_symbol
+                  try:
+                      with urllib.request.urlopen(spot_url, timeout=30) as response:
+                          spot = json.load(response)
+                      updated_at = spot["updatedAt"]
+                      price = float(spot["price"])
+                      if (
+                          not isinstance(updated_at, str)
+                          or not updated_at
+                          or not math.isfinite(price)
+                          or price <= 0
+                      ):
+                          raise ValueError("Invalid spot quote")
+                      latest = {
+                          "price": price,
+                          "date": updated_at[:10],
+                          "updated_at": updated_at,
+                          "source": "Gold-API spot"
+                      }
+                      print(name + " spot quote downloaded successfully")
+                  except (urllib.error.URLError, urllib.error.HTTPError, ValueError, KeyError, TypeError) as error:
+                      print(name + " spot source unavailable: " + str(error))
 
               if latest is None:
                   if benchmark_observations:
@@ -358,6 +370,9 @@ jobs:
           fi
           if [ -f silver.json ]; then
             git add silver.json
+          fi
+          if [ -f copper.json ]; then
+            git add copper.json
           fi
           if [ -f natural-gas.json ]; then
             git add natural-gas.json

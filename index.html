@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'sha256-dVonIudAAVwEtttPWadLNPf8U7uoet2sPm2W+T7ug38='; style-src 'self' 'sha256-5c3cgZBOYypFUfsaw8GFCXz4bDXqL/ZmoE6rENHaCYA='; img-src 'self' data:; connect-src 'self'; font-src 'self'; frame-src 'none'; form-action 'self'; worker-src 'self'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="theme-color" content="#07111f">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22><rect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%230d1928%22/><text x=%2232%22 y=%2241%22 text-anchor=%22middle%22 font-family=%22Arial%22 font-size=%2224%22 font-weight=%22700%22 fill=%22%2379a9ff%22>88</text></svg>">
   <title>Track88 — Commodity Market Dashboard</title>
@@ -19,11 +21,24 @@
       --silver: #aab8c8;
       --oil: #69a7ff;
       --gas: #56d9a3;
+      --copper: #d99462;
       --accent: #79a9ff;
     }
 
     * {
       box-sizing: border-box;
+    }
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
     }
 
     body {
@@ -95,9 +110,10 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      color: #cbd5e1;
+      color: #4ade80;
       font-size: 12px;
       font-weight: 700;
+      white-space: nowrap;
     }
 
     .market-status::before {
@@ -107,6 +123,22 @@
       border-radius: 50%;
       background: #4ade80;
       box-shadow: 0 0 12px rgba(74, 222, 128, 0.7);
+    }
+
+    .market-status.closed {
+      color: #fb7185;
+    }
+
+    .market-status.closed::before {
+      background: #fb7185;
+      box-shadow: 0 0 12px rgba(251, 113, 133, 0.55);
+    }
+
+    .local-clock {
+      color: #cbd5e1;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
     }
 
     .currency-select {
@@ -223,6 +255,13 @@
 
     .performance-date {
       display: block;
+    }
+
+    .watchlist-modal.fallback-open {
+      position: fixed;
+      inset: 28px 0 auto;
+      margin: 0 auto;
+      z-index: 100;
       margin-top: 3px;
       color: #64748b;
       font-size: 8px;
@@ -395,6 +434,7 @@
     .card.silver { --card-accent: var(--silver); --card-glow: #94a3b8; }
     .card.oil { --card-accent: var(--oil); --card-glow: #69a7ff; }
     .card.gas { --card-accent: var(--gas); --card-glow: #56d9a3; }
+    .card.copper { --card-accent: var(--copper); --card-glow: #d99462; }
 
     .card-inner {
       position: relative;
@@ -744,6 +784,10 @@
       font-size: 11px;
     }
 
+    .page-disclaimer {
+      margin: 14px 2px 0;
+    }
+
     @media (max-width: 760px) {
       .shell {
         width: min(100% - 28px, 1180px);
@@ -776,7 +820,11 @@
       }
 
       .market-status {
-        display: none;
+        font-size: 10px;
+      }
+
+      .local-clock {
+        font-size: 10px;
       }
 
       .market-footer {
@@ -790,8 +838,17 @@
         font-size: 16px;
       }
 
+      .header-tools {
+        gap: 6px;
+      }
+
+      .local-clock,
+      .market-status {
+        font-size: 9px;
+      }
+
       .currency-select {
-        width: 74px;
+        width: 68px;
       }
 
       .card {
@@ -838,9 +895,10 @@
         <span>Track88</span>
       </div>
       <div class="header-tools">
-        <span class="market-status" id="market-status">Latest available data</span>
+        <span class="local-clock" id="local-clock"></span>
+        <span class="market-status closed" id="market-status" title="U.S. stock market regular session, Eastern Time">US market closed</span>
         <label>
-          <span style="position:absolute;left:-9999px">Display currency</span>
+          <span class="visually-hidden">Display currency</span>
           <select class="currency-select" id="currency-select" aria-label="Display currency">
             <option value="USD">USD</option>
             <option value="CAD" disabled>CAD</option>
@@ -859,7 +917,7 @@
           <p class="eyebrow">Market overview</p>
           <h1 id="page-title">Core commodities</h1>
         </div>
-        <p class="intro-copy">A focused view of essential metals and energy prices with related market assets.</p>
+        <p class="intro-copy">A focused view of precious metals, copper, and energy prices with related market assets.</p>
       </section>
 
       <section class="performance-panel" aria-labelledby="performance-title" aria-live="polite">
@@ -914,7 +972,7 @@
               </div>
             </div>
             <div class="card-actions">
-              <button class="watchlist-link" type="button" onclick="openWatchlist('gold')">Open watchlist →</button>
+              <button class="watchlist-link" type="button" data-watchlist="gold">Open watchlist →</button>
               <form class="stock-search" data-stock-search>
                 <input type="search" name="query" required placeholder="Ticker or company name" aria-label="Search gold stocks on TradingView">
                 <button type="submit">TradingView ↗</button>
@@ -962,7 +1020,7 @@
               </div>
             </div>
             <div class="card-actions">
-              <button class="watchlist-link" type="button" onclick="openWatchlist('silver')">Open watchlist →</button>
+              <button class="watchlist-link" type="button" data-watchlist="silver">Open watchlist →</button>
               <form class="stock-search" data-stock-search>
                 <input type="search" name="query" required placeholder="Ticker or company name" aria-label="Search silver stocks on TradingView">
                 <button type="submit">TradingView ↗</button>
@@ -1010,7 +1068,7 @@
               </div>
             </div>
             <div class="card-actions">
-              <button class="watchlist-link" type="button" onclick="openWatchlist('oil')">Open watchlist →</button>
+              <button class="watchlist-link" type="button" data-watchlist="oil">Open watchlist →</button>
               <form class="stock-search" data-stock-search>
                 <input type="search" name="query" required placeholder="Ticker or company name" aria-label="Search oil stocks on TradingView">
                 <button type="submit">TradingView ↗</button>
@@ -1058,9 +1116,57 @@
               </div>
             </div>
             <div class="card-actions">
-              <button class="watchlist-link" type="button" onclick="openWatchlist('gas')">Open watchlist →</button>
+              <button class="watchlist-link" type="button" data-watchlist="gas">Open watchlist →</button>
               <form class="stock-search" data-stock-search>
                 <input type="search" name="query" required placeholder="Ticker or company name" aria-label="Search natural-gas stocks on TradingView">
+                <button type="submit">TradingView ↗</button>
+              </form>
+            </div>
+          </div>
+        </article>
+
+        <article class="card copper" data-commodity="copper">
+          <div class="card-inner">
+            <div class="card-top">
+              <div class="asset-name">
+                <span class="asset-icon" aria-hidden="true">Cu</span>
+                <div>
+                  <h2>Copper</h2>
+                  <span class="instrument">COMEX futures</span>
+                </div>
+              </div>
+              <span class="live-label">Latest</span>
+            </div>
+            <p class="price" id="copper-price">Loading...</p>
+            <p class="unit" id="copper-unit">USD / lb</p>
+            <p class="daily-change" id="copper-change">Daily benchmark change loading…</p>
+            <details class="fundamentals">
+              <summary>Supply &amp; demand fundamentals</summary>
+              <div class="fundamental-content">
+                <div class="fundamental-drivers">
+                  <div><h3>Supply</h3><p id="copper-supply">Loading…</p></div>
+                  <div><h3>Demand</h3><p id="copper-demand">Loading…</p></div>
+                </div>
+                <div class="fundamental-metrics" id="copper-metrics"></div>
+                <p class="fundamental-note" id="copper-fundamental-note"></p>
+                <a class="fundamental-source" id="copper-fundamental-source" target="_blank" rel="noopener noreferrer">Latest industry data ↗</a>
+              </div>
+            </details>
+            <div class="card-bottom">
+              <div class="source-block">
+                <span class="source-label">Source & updated</span>
+                <p class="date" id="copper-date">Fetching market data</p>
+              </div>
+              <div class="asset-list" aria-label="Related copper assets">
+                <span class="ticker">FCX</span>
+                <span class="ticker">SCCO</span>
+                <span class="ticker">BHP</span>
+              </div>
+            </div>
+            <div class="card-actions">
+              <button class="watchlist-link" type="button" data-watchlist="copper">Open watchlist →</button>
+              <form class="stock-search" data-stock-search>
+                <input type="search" name="query" required placeholder="Ticker or company name" aria-label="Search copper stocks on TradingView">
                 <button type="submit">TradingView ↗</button>
               </form>
             </div>
@@ -1074,7 +1180,7 @@
         </div>
         <span id="refreshed-at">Checking for updates...</span>
       </footer>
-      <p class="disclaimer" style="margin:14px 2px 0">
+      <p class="disclaimer page-disclaimer">
         Market-reference data may be delayed. Currency conversions use daily ECB reference rates. For informational purposes only; not investment advice.
       </p>
     </main>
@@ -1099,7 +1205,8 @@
       { key: "gold", file: "./gold.json", unit: "troy oz" },
       { key: "silver", file: "./silver.json", unit: "troy oz" },
       { key: "oil", file: "./prices.json", unit: "barrel" },
-      { key: "gas", file: "./natural-gas.json", unit: "MMBtu" }
+      { key: "gas", file: "./natural-gas.json", unit: "MMBtu" },
+      { key: "copper", file: "./copper.json", unit: "lb" }
     ];
 
     const watchlists = {
@@ -1133,6 +1240,14 @@
           { ticker: "TOU.TO", name: "Tourmaline Oil", lens: "Low-cost producer", description: "Large Canadian gas producer with lower-cost operations and exposure to North American gas markets." },
           { ticker: "ARX.TO", name: "ARC Resources", lens: "Montney producer", description: "Natural-gas-focused producer with long-duration assets and LNG-market upside potential." },
           { ticker: "OVV.TO", name: "Ovintiv", lens: "Diversified producer", description: "North American energy producer with gas and liquids exposure across multiple operating basins." }
+        ]
+      },
+      copper: {
+        title: "Copper · Related producers",
+        stocks: [
+          { ticker: "FCX", name: "Freeport-McMoRan", lens: "Copper producer", description: "Large global copper producer with assets across the Americas and Indonesia." },
+          { ticker: "SCCO", name: "Southern Copper", lens: "Integrated miner", description: "Copper-focused miner with operations in Mexico and Peru." },
+          { ticker: "BHP", name: "BHP Group", lens: "Diversified miner", description: "Global diversified miner with substantial copper operations." }
         ]
       }
     };
@@ -1318,7 +1433,8 @@
         gold: "Gold",
         silver: "Silver",
         oil: "Crude oil",
-        gas: "Natural gas"
+        gas: "Natural gas",
+        copper: "Copper"
       };
       const loadedByKey = new Map(
         loadedCommodities.map((commodity) => [commodity.key, commodity.data])
@@ -1449,6 +1565,21 @@
         if (!response.ok) throw new Error("Unable to load " + file);
 
         const data = await response.json();
+        if (data.price_pending === true) {
+          priceElement.textContent = "Pending";
+          dateElement.textContent = data.source || "Awaiting first automated quote";
+          document.getElementById(key + "-unit").textContent =
+            selectedCurrency + " / " + (data.unit || unit);
+          const changeElement = document.getElementById(key + "-change");
+          if (changeElement) {
+            changeElement.textContent = "Daily benchmark change pending";
+          }
+          renderFundamentals(key, data.fundamentals);
+          return;
+        }
+        if (data.price == null) {
+          throw new Error("Missing price in " + file);
+        }
         if (!Number.isFinite(Number(data.price))) {
           throw new Error("Invalid price in " + file);
         }
@@ -1467,17 +1598,124 @@
       }
     }
 
+    function getMarketHolidays(year) {
+      const dates = new Set();
+      const dateKey = (date) => date.toISOString().slice(0, 10);
+      const nthWeekday = (targetYear, month, weekday, occurrence) =>
+        new Date(Date.UTC(
+          targetYear, month,
+          1 + (weekday - new Date(Date.UTC(targetYear, month, 1)).getUTCDay() + 7) % 7 +
+            (occurrence - 1) * 7
+        ));
+      const lastWeekday = (targetYear, month, weekday) => {
+        const last = new Date(Date.UTC(targetYear, month + 1, 0));
+        return new Date(Date.UTC(
+          targetYear, month,
+          last.getUTCDate() - (last.getUTCDay() - weekday + 7) % 7
+        ));
+      };
+
+      for (let targetYear = year - 1; targetYear <= year + 1; targetYear++) {
+        for (const [month, day] of [[0, 1], [6, 4], [11, 25]]) {
+          const holiday = new Date(Date.UTC(targetYear, month, day));
+          const weekday = holiday.getUTCDay();
+          if (weekday === 0) holiday.setUTCDate(day + 1);
+          if (weekday === 6) holiday.setUTCDate(day - 1);
+          dates.add(dateKey(holiday));
+        }
+        if (targetYear >= 2022) {
+          const juneteenth = new Date(Date.UTC(targetYear, 5, 19));
+          if (juneteenth.getUTCDay() === 0) juneteenth.setUTCDate(20);
+          if (juneteenth.getUTCDay() === 6) juneteenth.setUTCDate(18);
+          dates.add(dateKey(juneteenth));
+        }
+
+        dates.add(dateKey(nthWeekday(targetYear, 0, 1, 3)));
+        dates.add(dateKey(nthWeekday(targetYear, 1, 1, 3)));
+        dates.add(dateKey(lastWeekday(targetYear, 4, 1)));
+        dates.add(dateKey(nthWeekday(targetYear, 8, 1, 1)));
+        dates.add(dateKey(nthWeekday(targetYear, 10, 4, 4)));
+
+        const a = targetYear % 19;
+        const b = Math.floor(targetYear / 100);
+        const c = targetYear % 100;
+        const d = Math.floor(b / 4);
+        const e = b % 4;
+        const f = Math.floor((b + 8) / 25);
+        const g = Math.floor((b - f + 1) / 3);
+        const h = (19 * a + b - d - g + 15) % 30;
+        const i = Math.floor(c / 4);
+        const k = c % 4;
+        const l = (32 + 2 * e + 2 * i - h - k) % 7;
+        const m = Math.floor((a + 11 * h + 22 * l) / 451);
+        const easterMonth = Math.floor((h + l - 7 * m + 114) / 31);
+        const easterDay = (h + l - 7 * m + 114) % 31 + 1;
+        dates.add(dateKey(new Date(Date.UTC(
+          targetYear, easterMonth - 1, easterDay - 2
+        ))));
+      }
+      return dates;
+    }
+
+    function updateMarketClock() {
+      const now = new Date();
+      document.getElementById("local-clock").textContent =
+        new Intl.DateTimeFormat(undefined, {
+          weekday: "short",
+          month: "short",
+          day: "numeric",
+          hour: "numeric",
+          minute: "2-digit"
+        }).format(now);
+
+      const easternParts = new Intl.DateTimeFormat("en-US", {
+        timeZone: "America/New_York",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        weekday: "short",
+        hour: "2-digit",
+        minute: "2-digit",
+        hourCycle: "h23"
+      }).formatToParts(now);
+      const part = (type) => easternParts.find((item) => item.type === type).value;
+      const weekday = part("weekday");
+      const year = Number(part("year"));
+      const month = Number(part("month"));
+      const day = Number(part("day"));
+      const minutes = Number(part("hour")) * 60 + Number(part("minute"));
+      const marketDate = `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+      const holidays = getMarketHolidays(year);
+      const isHoliday = holidays.has(marketDate);
+      let julyEarlyCloseDay = 3;
+      while ([0, 6].includes(new Date(Date.UTC(year, 6, julyEarlyCloseDay)).getUTCDay()) ||
+        holidays.has(new Date(Date.UTC(year, 6, julyEarlyCloseDay)).toISOString().slice(0, 10))) {
+        julyEarlyCloseDay--;
+      }
+      const earlyClose = (month === 12 && day === 24) ||
+        (month === 7 && day === julyEarlyCloseDay) ||
+        (weekday === "Fri" && month === 11 &&
+          new Date(Date.UTC(year, 10, day)).getUTCDate() >= 23 &&
+          new Date(Date.UTC(year, 10, day)).getUTCDate() <= 29);
+      const closingTime = earlyClose ? 13 * 60 : 16 * 60;
+      const isOpen = !isHoliday &&
+        !["Sat", "Sun"].includes(weekday) &&
+        minutes >= 9 * 60 + 30 &&
+        minutes < closingTime;
+      const status = document.getElementById("market-status");
+      status.textContent = isOpen ? "US market open" : "US market closed";
+      status.classList.toggle("closed", !isOpen);
+      status.title = "U.S. stock market · 9:30 AM–4:00 PM Eastern on trading days; holiday and early closes observed";
+    }
+
     async function initialize() {
+      loadedCommodities.length = 0;
       await Promise.all([
         loadExchangeRates(),
         ...commodities.map(loadCommodity)
       ]);
       renderSectorPerformance();
-      const day = new Date().getDay();
-      document.getElementById("market-status").textContent =
-        day === 0 || day === 6
-          ? "Weekend · Latest available"
-          : "Latest available data";
+      updateMarketClock();
       document.getElementById("refreshed-at").textContent =
         "Checked " + new Date().toLocaleString([], {
           month: "short",
@@ -1487,23 +1725,52 @@
         });
     }
 
+    let refreshInProgress = false;
+
+    async function refreshOnOpen() {
+      if (refreshInProgress) return;
+      refreshInProgress = true;
+      document.getElementById("refreshed-at").textContent =
+        "Checking for updates...";
+      try {
+        await initialize();
+      } finally {
+        refreshInProgress = false;
+      }
+    }
+
     function openWatchlist(commodity) {
       const watchlist = watchlists[commodity];
       if (!watchlist) return;
 
       document.getElementById("watchlist-title").textContent = watchlist.title;
-      document.getElementById("watchlist-content").innerHTML = watchlist.stocks.map((stock) => `
-        <div class="watchlist-row">
-          <div>
-            <span class="watchlist-ticker">${stock.ticker}</span>
-            <span class="watchlist-name">${stock.name}</span>
-          </div>
-          <div>
-            <span class="watchlist-label">${stock.lens}</span>
-            <p class="watchlist-description">${stock.description}</p>
-          </div>
-        </div>
-      `).join("");
+      const content = document.getElementById("watchlist-content");
+      content.replaceChildren();
+      watchlist.stocks.forEach((stock) => {
+        const row = document.createElement("div");
+        row.className = "watchlist-row";
+
+        const identity = document.createElement("div");
+        const ticker = document.createElement("span");
+        ticker.className = "watchlist-ticker";
+        ticker.textContent = stock.ticker;
+        const name = document.createElement("span");
+        name.className = "watchlist-name";
+        name.textContent = stock.name;
+        identity.append(ticker, name);
+
+        const details = document.createElement("div");
+        const lens = document.createElement("span");
+        lens.className = "watchlist-label";
+        lens.textContent = stock.lens;
+        const description = document.createElement("p");
+        description.className = "watchlist-description";
+        description.textContent = stock.description;
+        details.append(lens, description);
+
+        row.append(identity, details);
+        content.appendChild(row);
+      });
 
       const modal = document.getElementById("watchlist-modal");
       if (typeof modal.showModal === "function") {
@@ -1512,12 +1779,13 @@
         }
       } else {
         modal.setAttribute("open", "");
-        modal.style.position = "fixed";
-        modal.style.inset = "28px 0 auto";
-        modal.style.margin = "0 auto";
-        modal.style.zIndex = "100";
+        modal.classList.add("fallback-open");
       }
     }
+
+    document.querySelectorAll("[data-watchlist]").forEach((button) => {
+      button.addEventListener("click", () => openWatchlist(button.dataset.watchlist));
+    });
 
     document.querySelectorAll("[data-commodity]").forEach((card) => {
       card.addEventListener("click", (event) => {
@@ -1553,7 +1821,38 @@
       loadedCommodities.forEach(renderCommodity);
     });
 
-    initialize();
+    updateMarketClock();
+    window.setInterval(updateMarketClock, 30 * 1000);
+    refreshOnOpen();
+
+    window.setInterval(refreshOnOpen, 5 * 60 * 1000);
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") refreshOnOpen();
+    });
+    window.addEventListener("pageshow", (event) => {
+      if (event.persisted) refreshOnOpen();
+    });
+
+    if ("serviceWorker" in navigator) {
+      const updateReloadKey = "track88-app-reloaded";
+      if (sessionStorage.getItem(updateReloadKey) === "1") {
+        sessionStorage.removeItem(updateReloadKey);
+      }
+      navigator.serviceWorker.addEventListener("controllerchange", () => {
+        if (sessionStorage.getItem(updateReloadKey) === "1") return;
+        sessionStorage.setItem(updateReloadKey, "1");
+        window.location.reload();
+      });
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js", {
+          updateViaCache: "none"
+        }).then((registration) => {
+          registration.update();
+        }).catch((error) => {
+          console.warn("Could not register the app update worker", error);
+        });
+      });
+    }
   </script>
 </body>
 </html>
