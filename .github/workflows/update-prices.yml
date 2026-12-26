@@ -95,6 +95,7 @@ jobs:
 
           def fetch_latest_fundamental(route, series, label, unit):
               query = urllib.parse.urlencode([
+                  ("api_key", "DEMO_KEY"),
                   ("frequency", "weekly"),
                   ("data[0]", "value"),
                   ("facets[series][]", series),
