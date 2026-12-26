@@ -89,6 +89,7 @@ jobs:
                   (current_value - previous_value) / previous_value * 100,
                   4
               )
+              result["change_date"] = observations[-1][0]
               result["previous_date"] = previous_date
               result["change_source"] = source
 

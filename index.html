@@ -1073,14 +1073,15 @@
         const sourceLabel = data.change_source === "Yahoo Finance futures benchmark"
           ? "Yahoo futures"
           : "FRED benchmark";
+        const changeDate = data.change_date || data.date;
         changeElement.textContent =
           "Daily " + sign + dailyChange.toFixed(2) +
-          "% · " + sourceLabel + " vs " + data.previous_date;
+          "% · " + sourceLabel + " " + changeDate + " vs " + data.previous_date;
         changeElement.className =
           "daily-change " + (dailyChange > 0 ? "positive" : dailyChange < 0 ? "negative" : "");
         changeElement.title =
           (data.change_source || "Daily benchmark") + " · " +
-          data.previous_date + " to " + data.date;
+          data.previous_date + " to " + changeDate;
       } else {
         changeElement.textContent = "Daily benchmark change unavailable";
         changeElement.className = "daily-change";
@@ -1153,7 +1154,7 @@
           const dates = document.createElement("span");
           dates.className = "performance-date";
           dates.textContent = item.hasChange
-            ? item.data.date + " vs " + item.data.previous_date +
+            ? (item.data.change_date || item.data.date) + " vs " + item.data.previous_date +
               " · " + item.data.change_source
             : "Daily change unavailable";
           name.appendChild(dates);
