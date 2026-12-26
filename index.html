@@ -177,6 +177,16 @@
         var(--panel);
       box-shadow: 0 18px 50px rgba(0, 0, 0, 0.16);
       backdrop-filter: blur(14px);
+      cursor: pointer;
+      transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+    }
+
+    .card:hover,
+    .card:focus-visible {
+      transform: translateY(-3px);
+      border-color: color-mix(in srgb, var(--card-accent, #79a9ff) 38%, transparent);
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.24);
+      outline: none;
     }
 
     .card::after {
@@ -338,6 +348,126 @@
       font-weight: 800;
     }
 
+    .watchlist-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 14px;
+      color: var(--card-accent);
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .watchlist-modal {
+      width: min(680px, calc(100% - 28px));
+      max-height: calc(100vh - 56px);
+      padding: 0;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: #0d1928;
+      color: var(--text);
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.48);
+    }
+
+    .watchlist-modal::backdrop {
+      background: rgba(2, 8, 18, 0.78);
+      backdrop-filter: blur(8px);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 22px 24px 18px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .modal-header h2 {
+      margin: 3px 0 0;
+      font-size: 24px;
+      letter-spacing: -0.035em;
+    }
+
+    .modal-kicker {
+      color: var(--accent);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .modal-close {
+      width: 34px;
+      height: 34px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.04);
+      color: #cbd5e1;
+      font-size: 20px;
+      cursor: pointer;
+    }
+
+    .watchlist-content {
+      padding: 8px 24px 24px;
+    }
+
+    .watchlist-row {
+      display: grid;
+      grid-template-columns: 92px 1fr;
+      gap: 16px;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .watchlist-row:last-child {
+      border-bottom: 0;
+    }
+
+    .watchlist-ticker {
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 850;
+    }
+
+    .watchlist-name {
+      display: block;
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+
+    .watchlist-label {
+      display: inline-block;
+      margin-bottom: 6px;
+      border-radius: 999px;
+      background: rgba(121, 169, 255, 0.1);
+      color: #a9c5ff;
+      padding: 5px 8px;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .watchlist-description {
+      margin: 0;
+      color: #cbd5e1;
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    .watchlist-disclaimer {
+      margin: 0;
+      border-top: 1px solid var(--line);
+      color: #64748b;
+      padding: 14px 24px 18px;
+      font-size: 10px;
+      line-height: 1.5;
+    }
+
     .market-footer {
       display: flex;
       align-items: center;
@@ -428,6 +558,10 @@
         flex: 1;
         text-align: center;
       }
+
+      .watchlist-row {
+        grid-template-columns: 82px 1fr;
+      }
     }
   </style>
 </head>
@@ -464,7 +598,7 @@
       </section>
 
       <section class="grid" aria-live="polite">
-        <article class="card gold">
+        <article class="card gold" data-commodity="gold" tabindex="0" role="button" aria-label="Open low-price gold stock watchlist">
           <div class="card-inner">
             <div class="card-top">
               <div class="asset-name">
@@ -490,10 +624,11 @@
                 <span class="ticker" title="Illustrative 1.5x gold spot exposure">AGI.TO</span>
               </div>
             </div>
+            <span class="watchlist-link">Open watchlist →</span>
           </div>
         </article>
 
-        <article class="card silver">
+        <article class="card silver" data-commodity="silver" tabindex="0" role="button" aria-label="Open low-price silver stock watchlist">
           <div class="card-inner">
             <div class="card-top">
               <div class="asset-name">
@@ -518,10 +653,11 @@
                 <span class="ticker">WPM</span>
               </div>
             </div>
+            <span class="watchlist-link">Open watchlist →</span>
           </div>
         </article>
 
-        <article class="card oil">
+        <article class="card oil" data-commodity="oil" tabindex="0" role="button" aria-label="Open low-price oil stock watchlist">
           <div class="card-inner">
             <div class="card-top">
               <div class="asset-name">
@@ -546,10 +682,11 @@
                 <span class="ticker">CVX</span>
               </div>
             </div>
+            <span class="watchlist-link">Open watchlist →</span>
           </div>
         </article>
 
-        <article class="card gas">
+        <article class="card gas" data-commodity="gas" tabindex="0" role="button" aria-label="Open low-price natural gas stock watchlist">
           <div class="card-inner">
             <div class="card-top">
               <div class="asset-name">
@@ -574,6 +711,7 @@
                 <span class="ticker">OXY</span>
               </div>
             </div>
+            <span class="watchlist-link">Open watchlist →</span>
           </div>
         </article>
       </section>
@@ -590,6 +728,20 @@
     </main>
   </div>
 
+  <dialog class="watchlist-modal" id="watchlist-modal">
+    <div class="modal-header">
+      <div>
+        <span class="modal-kicker">Low-price watchlist</span>
+        <h2 id="watchlist-title">Commodity stocks</h2>
+      </div>
+      <button class="modal-close" id="watchlist-close" type="button" aria-label="Close watchlist">×</button>
+    </div>
+    <div class="watchlist-content" id="watchlist-content"></div>
+    <p class="watchlist-disclaimer">
+      Curated watchlist for research only. “Value” and “low-price” are descriptive labels, not real-time filters or investment recommendations. Verify current prices and fundamentals before trading.
+    </p>
+  </dialog>
+
   <script>
     const commodities = [
       { key: "gold", file: "./gold.json", unit: "troy oz" },
@@ -597,6 +749,41 @@
       { key: "oil", file: "./prices.json", unit: "barrel" },
       { key: "gas", file: "./natural-gas.json", unit: "MMBtu" }
     ];
+
+    const watchlists = {
+      gold: {
+        title: "Gold · Low-price value watchlist",
+        stocks: [
+          { ticker: "FNV.TO", name: "Franco-Nevada", lens: "Royalty & streaming", description: "Lower operating intensity and long-duration gold and precious-metal royalty exposure." },
+          { ticker: "AEM.TO", name: "Agnico Eagle Mines", lens: "Established producer", description: "Large Canadian gold producer with operating assets and a material gold-price sensitivity." },
+          { ticker: "AGI.TO", name: "Alamos Gold", lens: "Growth value", description: "Mid-tier producer offering higher operating leverage, subject to mine execution and jurisdiction risk." }
+        ]
+      },
+      silver: {
+        title: "Silver · Low-price value watchlist",
+        stocks: [
+          { ticker: "MAG.TO", name: "MAG Silver", lens: "Development & silver", description: "Silver-focused exposure with high metal leverage, also carrying project and development risk." },
+          { ticker: "PAAS", name: "Pan American Silver", lens: "Established producer", description: "Diversified Americas producer with substantial silver exposure and operating scale." },
+          { ticker: "WPM.TO", name: "Wheaton Precious Metals", lens: "Streaming", description: "Precious-metal streaming model with lower direct operating costs and exposure across mine partners." }
+        ]
+      },
+      oil: {
+        title: "Crude oil · Low-price value watchlist",
+        stocks: [
+          { ticker: "CNQ.TO", name: "Canadian Natural Resources", lens: "Large-cap value", description: "Integrated upstream scale, long-life assets, and direct sensitivity to crude benchmarks." },
+          { ticker: "CVE.TO", name: "Cenovus Energy", lens: "Integrated value", description: "Canadian upstream and refining exposure, with leverage to oil demand and realized commodity prices." },
+          { ticker: "MEG.TO", name: "MEG Energy", lens: "Higher operating leverage", description: "Oil-sands producer with stronger commodity leverage and higher sensitivity to execution and transport costs." }
+        ]
+      },
+      gas: {
+        title: "Natural gas · Low-price value watchlist",
+        stocks: [
+          { ticker: "TOU.TO", name: "Tourmaline Oil", lens: "Low-cost producer", description: "Large Canadian gas producer with lower-cost operations and exposure to North American gas markets." },
+          { ticker: "ARX.TO", name: "ARC Resources", lens: "Montney producer", description: "Natural-gas-focused producer with long-duration assets and LNG-market upside potential." },
+          { ticker: "OVV.TO", name: "Ovintiv", lens: "Diversified producer", description: "North American energy producer with gas and liquids exposure across multiple operating basins." }
+        ]
+      }
+    };
 
     const supportedCurrencies = ["CAD", "EUR", "GBP", "AUD", "JPY"];
     let exchangeRates = { USD: 1 };
@@ -777,6 +964,50 @@
           minute: "2-digit"
         });
     }
+
+    function openWatchlist(commodity) {
+      const watchlist = watchlists[commodity];
+      if (!watchlist) return;
+
+      document.getElementById("watchlist-title").textContent = watchlist.title;
+      document.getElementById("watchlist-content").innerHTML = watchlist.stocks.map((stock) => `
+        <div class="watchlist-row">
+          <div>
+            <span class="watchlist-ticker">${stock.ticker}</span>
+            <span class="watchlist-name">${stock.name}</span>
+          </div>
+          <div>
+            <span class="watchlist-label">${stock.lens}</span>
+            <p class="watchlist-description">${stock.description}</p>
+          </div>
+        </div>
+      `).join("");
+
+      const modal = document.getElementById("watchlist-modal");
+      if (typeof modal.showModal === "function") {
+        modal.showModal();
+      }
+    }
+
+    document.querySelectorAll("[data-commodity]").forEach((card) => {
+      card.addEventListener("click", () => openWatchlist(card.dataset.commodity));
+      card.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          openWatchlist(card.dataset.commodity);
+        }
+      });
+    });
+
+    document.getElementById("watchlist-close").addEventListener("click", () => {
+      document.getElementById("watchlist-modal").close();
+    });
+
+    document.getElementById("watchlist-modal").addEventListener("click", (event) => {
+      if (event.target === event.currentTarget) {
+        event.currentTarget.close();
+      }
+    });
 
     document.getElementById("currency-select").addEventListener("change", (event) => {
       selectedCurrency = event.target.value;
