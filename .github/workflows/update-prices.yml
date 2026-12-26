@@ -93,23 +93,29 @@ jobs:
               result["previous_date"] = previous_date
               result["change_source"] = source
 
-          def fetch_latest_fundamental(series, label, unit):
+          def fetch_latest_fundamental(route, series, label, unit):
+              query = urllib.parse.urlencode([
+                  ("frequency", "weekly"),
+                  ("data[0]", "value"),
+                  ("facets[series][]", series),
+                  ("sort[0][column]", "period"),
+                  ("sort[0][direction]", "desc"),
+                  ("length", "1")
+              ])
               url = (
-                  "https://api.eia.gov/series/?api_key=DEMO_KEY&series_id="
-                  + urllib.parse.quote(series, safe=".,_")
+                  "https://api.eia.gov/v2/" + route + "/data/?"
+                  + query
               )
               with urllib.request.urlopen(url, timeout=30) as response:
                   payload = json.load(response)
-              series_data = payload.get("series")
-              if not series_data or not series_data[0].get("data"):
+              observations = payload.get("response", {}).get("data", [])
+              if not observations:
                   raise ValueError("No observations for " + series)
-              period, raw_value = series_data[0]["data"][0]
-              value = float(raw_value)
+              observation = observations[0]
+              value = float(observation["value"])
               if not math.isfinite(value):
                   raise ValueError("Invalid observation for " + series)
-              date = str(period)
-              if len(date) == 8 and date.isdigit():
-                  date = datetime.datetime.strptime(date, "%Y%m%d").date().isoformat()
+              date = str(observation["period"])
               return {
                   "label": label,
                   "value": value,
@@ -192,19 +198,24 @@ jobs:
                   add_daily_change(result, benchmark_observations, benchmark_source)
                   fundamental_series = {
                       "Crude oil": [
-                          ("PET.WCESTUS1.W", "U.S. crude oil stocks", "thousand barrels"),
-                          ("PET.WCRFPUS2.W", "U.S. crude oil production", "thousand barrels/day"),
-                          ("PET.WCRRIUS2.W", "U.S. refinery crude inputs", "thousand barrels/day")
+                          ("petroleum/stoc/wstk", "WCESTUS1", "U.S. crude oil stocks", "thousand barrels"),
+                          ("petroleum/crd/crpdn", "WCRFPUS2", "U.S. crude oil production", "thousand barrels/day"),
+                          ("petroleum/sum/sndw", "WCRRIUS2", "U.S. refinery crude inputs", "thousand barrels/day")
                       ],
                       "Natural gas": [
-                          ("NG.NW2_EPG0_SWO_R48_BCF.W", "U.S. working gas in storage", "billion cubic feet")
+                          (
+                              "natural-gas/stor/wkly", "NW2_EPG0_SWO_R48_BCF",
+                              "U.S. working gas in storage", "billion cubic feet"
+                          )
                       ]
                   }
                   metrics = []
-                  for metric_series, label, metric_unit in fundamental_series[fundamental_key]:
+                  for route, metric_series, label, metric_unit in fundamental_series[fundamental_key]:
                       try:
                           metrics.append(
-                              fetch_latest_fundamental(metric_series, label, metric_unit)
+                              fetch_latest_fundamental(
+                                  route, metric_series, label, metric_unit
+                              )
                           )
                       except (
                           urllib.error.URLError,

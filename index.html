@@ -1298,7 +1298,7 @@
       note.textContent = fundamentals.report_note ||
         (fundamentals.metrics && fundamentals.metrics.length
           ? "Latest reported weekly figures; publication dates are shown."
-          : "Qualitative supply and demand drivers; estimates are published periodically.");
+          : "No numeric series returned; open the source for its latest published data.");
 
       const source = document.getElementById(key + "-fundamental-source");
       if (fundamentals.source_url) {
