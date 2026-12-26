@@ -26,52 +26,60 @@ jobs:
           import urllib.parse
           import urllib.request
 
-          params = urllib.parse.urlencode({
-              "function": "WTI",
-              "interval": "daily",
-              "apikey": os.environ["API_KEY"]
-          })
+          commodities = [
+              ("WTI", "WTI Crude Oil", "barrel", "prices.json"),
+              ("NATURAL_GAS", "Natural Gas", "MMBtu", "natural-gas.json")
+          ]
 
-          url = "https://www.alphavantage.co/query?" + params
+          for function, name, unit, filename in commodities:
+              params = urllib.parse.urlencode({
+                  "function": function,
+                  "interval": "daily",
+                  "apikey": os.environ["API_KEY"]
+              })
 
-          with urllib.request.urlopen(url, timeout=30) as response:
-              data = json.load(response)
+              url = "https://www.alphavantage.co/query?" + params
 
-          records = data.get("data", [])
+              with urllib.request.urlopen(url, timeout=30) as response:
+                  data = json.load(response)
 
-          if not records:
-              raise RuntimeError(
-                  "No commodity data returned: " + str(data)
+              records = data.get("data", [])
+
+              if not records:
+                  raise RuntimeError(
+                      "No data returned for " + name
+                  )
+
+              latest = next(
+                  (item for item in records
+                   if item.get("value") not in (None, ".")),
+                  None
               )
 
-          latest = next(
-              (item for item in records
-               if item.get("value") not in (None, ".")),
-              None
-          )
+              if latest is None:
+                  raise RuntimeError(
+                      "No valid price found for " + name
+                  )
 
-          if latest is None:
-              raise RuntimeError("No valid oil price found")
+              result = {
+                  "commodity": name,
+                  "price": float(latest["value"]),
+                  "currency": "USD",
+                  "unit": unit,
+                  "date": latest["date"]
+              }
 
-          result = {
-              "commodity": "WTI Crude Oil",
-              "price": float(latest["value"]),
-              "currency": "USD",
-              "unit": "barrel",
-              "date": latest["date"]
-          }
+              with open(filename, "w") as file:
+                  json.dump(result, file, indent=2)
 
-          with open("prices.json", "w") as file:
-              json.dump(result, file, indent=2)
-
-          print("Commodity data downloaded successfully")
+              print(name + " data downloaded successfully")
           PY
 
       - name: Save updated prices
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add prices.json
+          git add prices.json natural-gas.json
           if ! git diff --cached --quiet; then
             git commit -m "Update commodity prices"
             git push
