@@ -9,5 +9,12 @@
   "change_date": "2026-12-24",
   "previous_date": "2026-12-23",
   "change_source": "Yahoo Finance futures benchmark",
-  "updated_at": "2026-12-26T14:31:13Z"
+  "fundamentals": {
+    "supply": "Mine production (including by-product supply) and recycling.",
+    "demand": "Industrial use, including electronics and solar, plus jewelry and investment.",
+    "metrics": [],
+    "source_url": "https://silverinstitute.org/silver-supply-demand/",
+    "report_note": "Use the linked periodic industry report for the latest published estimates."
+  },
+  "updated_at": "2026-12-26T14:44:13Z"
 }

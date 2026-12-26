@@ -7,5 +7,11 @@
   "daily_change_percent": -0.4429,
   "change_date": "2026-12-24",
   "previous_date": "2026-12-23",
-  "change_source": "Yahoo Finance futures benchmark"
+  "change_source": "Yahoo Finance futures benchmark",
+  "fundamentals": {
+    "supply": "U.S. crude production and commercial stock levels.",
+    "demand": "Refinery crude inputs provide a weekly proxy for U.S. processing demand.",
+    "metrics": [],
+    "source_url": "https://www.eia.gov/petroleum/supply/weekly/"
+  }
 }
