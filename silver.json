@@ -1,6 +1,6 @@
 {
   "commodity": "Silver",
-  "price": 42.75,
+  "price": 42.622002,
   "currency": "USD",
   "unit": "troy oz",
   "date": "2026-12-26",
@@ -9,5 +9,5 @@
   "change_date": "2026-12-24",
   "previous_date": "2026-12-23",
   "change_source": "Yahoo Finance futures benchmark",
-  "updated_at": "2026-12-26T14:26:43Z"
+  "updated_at": "2026-12-26T14:31:13Z"
 }
