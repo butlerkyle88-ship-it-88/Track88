@@ -59,11 +59,11 @@ jobs:
                   print("Skipping " + name + ": " + str(error))
 
           metals = [
-              ("GOLDAMGBD228NLBM", "Gold", "troy oz", "gold.json", "GC=F"),
-              ("SLVPRUSD", "Silver", "troy oz", "silver.json", "SI=F")
+              ("GOLDAMGBD228NLBM", "Gold", "troy oz", "gold.json", "GC=F", "XAU"),
+              ("SLVPRUSD", "Silver", "troy oz", "silver.json", "SI=F", "XAG")
           ]
 
-          for series, name, unit, filename, yahoo_symbol in metals:
+          for series, name, unit, filename, yahoo_symbol, spot_symbol in metals:
               url = "https://fred.stlouisfed.org/graph/fredgraph.csv?id=" + series
               latest = None
               try:
@@ -77,6 +77,18 @@ jobs:
                           latest = (item["observation_date"], raw_value)
               except (urllib.error.URLError, urllib.error.HTTPError, ValueError, KeyError) as error:
                   print(name + " FRED source unavailable: " + str(error))
+
+              if latest is None:
+                  spot_url = "https://api.gold-api.com/price/" + spot_symbol
+                  try:
+                      with urllib.request.urlopen(spot_url, timeout=30) as response:
+                          spot = json.load(response)
+                      latest = (
+                          spot.get("updatedAt", "")[:10],
+                          spot["price"]
+                      )
+                  except (urllib.error.URLError, urllib.error.HTTPError, ValueError, KeyError) as error:
+                      print(name + " Gold API source unavailable: " + str(error))
 
               if latest is None:
                   yahoo_url = "https://query1.finance.yahoo.com/v8/finance/chart/" + urllib.parse.quote(yahoo_symbol) + "?interval=1d&range=5d"
