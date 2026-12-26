@@ -11,7 +11,22 @@
   "fundamentals": {
     "supply": "U.S. crude production and commercial stock levels.",
     "demand": "Refinery crude inputs provide a weekly proxy for U.S. processing demand.",
-    "metrics": [],
+    "metrics": [
+      {
+        "label": "U.S. crude oil stocks",
+        "value": 423309.0,
+        "unit": "thousand barrels",
+        "date": "2026-12-18",
+        "source": "U.S. Energy Information Administration"
+      },
+      {
+        "label": "U.S. refinery crude inputs",
+        "value": 17483.0,
+        "unit": "thousand barrels/day",
+        "date": "2026-12-18",
+        "source": "U.S. Energy Information Administration"
+      }
+    ],
     "source_url": "https://www.eia.gov/petroleum/supply/weekly/"
   }
 }
