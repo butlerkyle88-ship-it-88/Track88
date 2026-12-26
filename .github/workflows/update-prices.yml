@@ -17,81 +17,79 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Download commodity data
-        env:
-          API_KEY: ${{ secrets.ALPHA_VANTAGE_API_KEY }}
         run: |
           python - <<'PY'
           import csv
           import json
-          import os
-          import urllib.parse
           import urllib.request
+          import urllib.error
 
           commodities = [
-              ("WTI", "WTI Crude Oil", "barrel", "prices.json"),
-              ("NATURAL_GAS", "Natural Gas", "MMBtu", "natural-gas.json")
+              ("DCOILWTICO", "WTI Crude Oil", "barrel", "prices.json"),
+              ("DHHNGSP", "Natural Gas", "MMBtu", "natural-gas.json")
           ]
 
-          for function, name, unit, filename in commodities:
-              params = urllib.parse.urlencode({
-                  "function": function,
-                  "interval": "monthly" if function == "NATURAL_GAS" else "daily",
-                  "apikey": os.environ["API_KEY"]
-              })
-
-              url = "https://www.alphavantage.co/query?" + params
-
-              with urllib.request.urlopen(url, timeout=30) as response:
-                  data = json.load(response)
-
-              records = data.get("data", [])
-
-              if not records:
-                  message = data.get("Information") or data.get("Note") or data.get("Error Message")
-                  print("Skipping " + name + ": " + (message or "No data returned"))
-                  continue
-
-              latest = next(
-                  (item for item in records
-                   if item.get("value") not in (None, ".")),
-                  None
-              )
-
-              if latest is None:
-                  print("Skipping " + name + ": No valid price found")
-                  continue
-
-              result = {
-                  "commodity": name,
-                  "price": float(latest["value"]),
-                  "currency": "USD",
-                  "unit": unit,
-                  "date": latest["date"]
-              }
-
-              with open(filename, "w") as file:
-                  json.dump(result, file, indent=2)
-
-              print(name + " data downloaded successfully")
+          for series, name, unit, filename in commodities:
+              url = "https://fred.stlouisfed.org/graph/fredgraph.csv?id=" + series
+              try:
+                  with urllib.request.urlopen(url, timeout=30) as response:
+                      text = response.read().decode("utf-8")
+                  reader = csv.DictReader(text.splitlines())
+                  value_column = reader.fieldnames[-1]
+                  latest = None
+                  for item in reader:
+                      raw_value = (item.get(value_column) or "").strip()
+                      if raw_value and raw_value != ".":
+                          latest = (item["observation_date"], raw_value)
+                  if latest is None:
+                      print("Skipping " + name + ": No valid price found")
+                      continue
+                  result = {
+                      "commodity": name,
+                      "price": float(latest[1]),
+                      "currency": "USD",
+                      "unit": unit,
+                      "date": latest[0]
+                  }
+                  with open(filename, "w") as file:
+                      json.dump(result, file, indent=2)
+                  print(name + " data downloaded successfully")
+              except (urllib.error.URLError, urllib.error.HTTPError, ValueError, KeyError) as error:
+                  print("Skipping " + name + ": " + str(error))
 
           metals = [
-              ("GOLDAMGBD229NLBM", "Gold", "troy oz", "gold.json"),
-              ("SLVPRUSD", "Silver", "troy oz", "silver.json")
+              ("GOLDAMGBD228NLBM", "Gold", "troy oz", "gold.json", "xauusd"),
+              ("SLVPRUSD", "Silver", "troy oz", "silver.json", "xagusd")
           ]
 
-          for series, name, unit, filename in metals:
+          for series, name, unit, filename, stooq_symbol in metals:
               url = "https://fred.stlouisfed.org/graph/fredgraph.csv?id=" + series
-              with urllib.request.urlopen(url, timeout=30) as response:
-                  text = response.read().decode("utf-8")
-
-              reader = csv.DictReader(text.splitlines())
-              value_column = reader.fieldnames[-1]
               latest = None
+              try:
+                  with urllib.request.urlopen(url, timeout=30) as response:
+                      text = response.read().decode("utf-8")
+                  reader = csv.DictReader(text.splitlines())
+                  value_column = reader.fieldnames[-1]
+                  for item in reader:
+                      raw_value = (item.get(value_column) or "").strip()
+                      if raw_value and raw_value != ".":
+                          latest = (item["observation_date"], raw_value)
+              except (urllib.error.URLError, urllib.error.HTTPError, ValueError, KeyError) as error:
+                  print(name + " FRED source unavailable: " + str(error))
 
-              for item in reader:
-                  raw_value = (item.get(value_column) or "").strip()
-                  if raw_value and raw_value != ".":
-                      latest = (item["observation_date"], raw_value)
+              if latest is None:
+                  stooq_url = "https://stooq.com/q/d/l/?s=" + stooq_symbol + "&i=d"
+                  try:
+                      with urllib.request.urlopen(stooq_url, timeout=30) as response:
+                          text = response.read().decode("utf-8")
+                      reader = csv.DictReader(text.splitlines())
+                      latest = None
+                      for item in reader:
+                          raw_value = (item.get("Close") or "").strip()
+                          if raw_value and raw_value != "N/D":
+                              latest = (item["Date"], raw_value)
+                  except (urllib.error.URLError, urllib.error.HTTPError, ValueError, KeyError) as error:
+                      print(name + " Stooq source unavailable: " + str(error))
 
               if latest is None:
                   print("Skipping " + name + ": No valid price found")
