@@ -3,17 +3,23 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Commodity & Asset Tracker</title>
+  <meta name="theme-color" content="#07111f">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22><rect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%230d1928%22/><text x=%2232%22 y=%2241%22 text-anchor=%22middle%22 font-family=%22Arial%22 font-size=%2224%22 font-weight=%22700%22 fill=%22%2379a9ff%22>88</text></svg>">
+  <title>Track88 — Commodity Market Dashboard</title>
   <style>
     :root {
-      color-scheme: light;
-      --navy: #17365d;
-      --blue: #2563eb;
-      --green: #15803d;
-      --amber: #a16207;
-      --muted: #64748b;
-      --surface: #ffffff;
-      --background: #f4f6f9;
+      color-scheme: dark;
+      --bg: #07111f;
+      --panel: rgba(16, 29, 47, 0.82);
+      --panel-strong: #101d2f;
+      --line: rgba(148, 163, 184, 0.14);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --gold: #f6c768;
+      --silver: #aab8c8;
+      --oil: #69a7ff;
+      --gas: #56d9a3;
+      --accent: #79a9ff;
     }
 
     * {
@@ -21,192 +27,414 @@
     }
 
     body {
-      font-family: Arial, Helvetica, sans-serif;
-      background: var(--background);
+      min-height: 100vh;
       margin: 0;
-      padding: 32px 20px;
-      color: #222;
+      font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at 85% 8%, rgba(56, 112, 183, 0.16), transparent 28rem),
+        radial-gradient(circle at 12% 95%, rgba(42, 99, 91, 0.12), transparent 24rem),
+        var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
     }
 
-    main {
-      max-width: 1100px;
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      opacity: 0.32;
+      background-image:
+        linear-gradient(rgba(148, 163, 184, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.025) 1px, transparent 1px);
+      background-size: 32px 32px;
+      mask-image: linear-gradient(to bottom, black, transparent 82%);
+    }
+
+    .shell {
+      width: min(1180px, calc(100% - 48px));
       margin: 0 auto;
     }
 
     header {
       display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 82px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 36px;
+      height: 36px;
+      border: 1px solid rgba(121, 169, 255, 0.34);
+      border-radius: 10px;
+      background: linear-gradient(145deg, rgba(121, 169, 255, 0.2), rgba(121, 169, 255, 0.04));
+      color: var(--accent);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .header-tools {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .market-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #cbd5e1;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .market-status::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #4ade80;
+      box-shadow: 0 0 12px rgba(74, 222, 128, 0.7);
+    }
+
+    .currency-select {
+      height: 38px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: #0d1928;
+      color: var(--text);
+      padding: 0 34px 0 12px;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      outline: none;
+      cursor: pointer;
+    }
+
+    main {
+      padding: 44px 0 28px;
+    }
+
+    .intro {
+      display: flex;
       align-items: flex-end;
       justify-content: space-between;
-      gap: 20px;
-      margin-bottom: 24px;
+      gap: 24px;
+      margin-bottom: 26px;
+    }
+
+    .eyebrow {
+      margin: 0 0 8px;
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
     }
 
     h1 {
-      color: var(--navy);
-      margin: 0 0 8px;
-    }
-
-    header p {
-      color: var(--muted);
       margin: 0;
+      font-size: clamp(34px, 5vw, 52px);
+      line-height: 1;
+      letter-spacing: -0.055em;
     }
 
-    #refreshed-at {
+    .intro-copy {
+      max-width: 360px;
+      margin: 0 0 2px;
       color: var(--muted);
       font-size: 14px;
-      white-space: nowrap;
-    }
-
-    .status-row {
-      display: flex;
-      justify-content: flex-end;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .currency-control {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      color: var(--muted);
-      font-size: 13px;
-      font-weight: 700;
-    }
-
-    .currency-control select {
-      border: 1px solid #cbd5e1;
-      border-radius: 6px;
-      background: var(--surface);
-      color: #222;
-      font: inherit;
-      padding: 7px 9px;
-    }
-
-    #currency-rate-date {
-      color: var(--muted);
-      font-size: 12px;
-      margin: -10px 0 18px;
-    }
-
-    #market-status {
-      background: #fef3c7;
-      color: #92400e;
-      border-radius: 999px;
-      padding: 6px 10px;
-      font-size: 12px;
-      font-weight: 700;
+      line-height: 1.65;
+      text-align: right;
     }
 
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-      gap: 16px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
     }
 
     .card {
-      background: var(--surface);
-      padding: 22px;
-      border-radius: 12px;
-      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.08);
-      border-top: 4px solid var(--blue);
+      position: relative;
+      min-height: 276px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.035), transparent 40%),
+        var(--panel);
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.16);
+      backdrop-filter: blur(14px);
     }
 
-    .card.gold {
-      border-top-color: #d97706;
+    .card::after {
+      content: "";
+      position: absolute;
+      width: 220px;
+      height: 220px;
+      right: -120px;
+      bottom: -150px;
+      border-radius: 50%;
+      background: var(--card-glow);
+      filter: blur(20px);
+      opacity: 0.14;
     }
 
-    .card.silver {
-      border-top-color: #64748b;
+    .card.gold { --card-accent: var(--gold); --card-glow: #f6c768; }
+    .card.silver { --card-accent: var(--silver); --card-glow: #94a3b8; }
+    .card.oil { --card-accent: var(--oil); --card-glow: #69a7ff; }
+    .card.gas { --card-accent: var(--gas); --card-glow: #56d9a3; }
+
+    .card-inner {
+      position: relative;
+      z-index: 1;
+      height: 100%;
+      padding: 24px;
     }
 
-    .card.oil {
-      border-top-color: #1d4ed8;
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 28px;
     }
 
-    .card.gas {
-      border-top-color: #059669;
+    .asset-name {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .asset-icon {
+      display: grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      border: 1px solid color-mix(in srgb, var(--card-accent) 35%, transparent);
+      border-radius: 50%;
+      background: color-mix(in srgb, var(--card-accent) 10%, transparent);
+      color: var(--card-accent);
+      font-size: 14px;
+      font-weight: 900;
     }
 
     .card h2 {
-      margin: 0 0 14px;
-      font-size: 18px;
+      margin: 0;
+      font-size: 15px;
+      letter-spacing: -0.01em;
+    }
+
+    .instrument {
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .live-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .live-label::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--card-accent);
+      box-shadow: 0 0 8px var(--card-accent);
     }
 
     .price {
-      font-size: 30px;
-      font-weight: 700;
-      color: var(--navy);
-      margin: 0 0 8px;
+      margin: 0;
+      color: var(--text);
+      font-size: clamp(32px, 4.2vw, 46px);
+      line-height: 1;
+      font-weight: 760;
+      letter-spacing: -0.045em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .unit {
+      margin: 9px 0 0;
+      color: var(--card-accent);
+      font-size: 12px;
+      font-weight: 750;
+    }
+
+    .card-bottom {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-top: 32px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+    }
+
+    .source-block {
+      min-width: 0;
+    }
+
+    .source-label {
+      display: block;
+      margin-bottom: 5px;
+      color: #64748b;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
     }
 
     .date {
-      color: var(--muted);
-      font-size: 13px;
-      min-height: 18px;
-      margin: 0 0 18px;
-    }
-
-    .assets {
-      border-top: 1px solid #e2e8f0;
-      padding-top: 16px;
-    }
-
-    .assets strong {
-      display: block;
-      font-size: 13px;
-      margin-bottom: 8px;
+      overflow: hidden;
+      max-width: 280px;
+      margin: 0;
+      color: #cbd5e1;
+      font-size: 11px;
+      line-height: 1.4;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .asset-list {
       display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
+      gap: 6px;
+      flex-shrink: 0;
     }
 
-    .asset {
-      background: #eff6ff;
-      color: #1e40af;
-      border-radius: 999px;
-      padding: 6px 9px;
-      font-size: 12px;
-      font-weight: 700;
+    .ticker {
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.035);
+      color: #e2e8f0;
+      padding: 7px 8px;
+      font-size: 10px;
+      font-weight: 800;
+    }
+
+    .market-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      margin-top: 16px;
+      padding: 14px 18px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: rgba(10, 21, 35, 0.62);
+    }
+
+    .rate-date,
+    #refreshed-at {
+      color: var(--muted);
+      font-size: 11px;
     }
 
     .disclaimer {
-      color: var(--muted);
-      font-size: 13px;
-      margin-top: 20px;
+      margin: 0;
+      color: #64748b;
+      font-size: 11px;
     }
 
-    @media (max-width: 600px) {
-      body {
-        padding: 20px 14px;
+    @media (max-width: 760px) {
+      .shell {
+        width: min(100% - 28px, 1180px);
       }
 
       header {
+        height: 72px;
+      }
+
+      main {
+        padding-top: 32px;
+      }
+
+      .intro {
         align-items: flex-start;
         flex-direction: column;
       }
 
-      .status-row {
-        justify-content: flex-start;
+      .intro-copy {
+        text-align: left;
+      }
+
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .market-status {
+        display: none;
+      }
+
+      .market-footer {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+    }
+
+    @media (max-width: 460px) {
+      .brand {
+        font-size: 16px;
+      }
+
+      .currency-select {
+        width: 74px;
+      }
+
+      .card {
+        min-height: 260px;
+      }
+
+      .card-inner {
+        padding: 20px;
+      }
+
+      .card-bottom {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .asset-list {
+        width: 100%;
+      }
+
+      .ticker {
+        flex: 1;
+        text-align: center;
       }
     }
   </style>
 </head>
 <body>
-  <main>
+  <div class="shell">
     <header>
-      <div>
-        <h1>Commodity & Asset Tracker</h1>
-        <p>Track commodity prices and their related investments.</p>
+      <div class="brand" aria-label="Track88">
+        <span class="brand-mark" aria-hidden="true">88</span>
+        <span>Track88</span>
       </div>
-      <div class="status-row">
-        <span id="market-status">Checking market status...</span>
-        <label class="currency-control" for="currency-select">
-          Currency
-          <select id="currency-select">
+      <div class="header-tools">
+        <span class="market-status" id="market-status">Latest available data</span>
+        <label>
+          <span style="position:absolute;left:-9999px">Display currency</span>
+          <select class="currency-select" id="currency-select" aria-label="Display currency">
             <option value="USD">USD</option>
             <option value="CAD" disabled>CAD</option>
             <option value="EUR" disabled>EUR</option>
@@ -215,100 +443,150 @@
             <option value="JPY" disabled>JPY</option>
           </select>
         </label>
-        <div id="refreshed-at">Checking for updates...</div>
       </div>
     </header>
-    <p id="currency-rate-date" class="disclaimer">Exchange rates are loading...</p>
 
-    <section class="grid" aria-live="polite">
-      <article class="card gold">
-        <h2>Gold</h2>
-        <p class="price" id="gold-price">Loading...</p>
-        <p class="date" id="gold-date"></p>
-        <div class="assets">
-          <strong>Related assets</strong>
-          <div class="asset-list">
-            <span class="asset">GLD</span>
-            <span class="asset">NEM</span>
-            <span class="asset">GOLD</span>
-          </div>
+    <main>
+      <section class="intro" aria-labelledby="page-title">
+        <div>
+          <p class="eyebrow">Market overview</p>
+          <h1 id="page-title">Core commodities</h1>
         </div>
-      </article>
+        <p class="intro-copy">A focused view of essential metals and energy prices with related market assets.</p>
+      </section>
 
-      <article class="card silver">
-        <h2>Silver</h2>
-        <p class="price" id="silver-price">Loading...</p>
-        <p class="date" id="silver-date"></p>
-        <div class="assets">
-          <strong>Related assets</strong>
-          <div class="asset-list">
-            <span class="asset">SLV</span>
-            <span class="asset">PAAS</span>
-            <span class="asset">WPM</span>
+      <section class="grid" aria-live="polite">
+        <article class="card gold">
+          <div class="card-inner">
+            <div class="card-top">
+              <div class="asset-name">
+                <span class="asset-icon" aria-hidden="true">Au</span>
+                <div>
+                  <h2>Gold</h2>
+                  <span class="instrument">Spot market</span>
+                </div>
+              </div>
+              <span class="live-label">Latest</span>
+            </div>
+            <p class="price" id="gold-price">Loading...</p>
+            <p class="unit" id="gold-unit">USD / troy oz</p>
+            <div class="card-bottom">
+              <div class="source-block">
+                <span class="source-label">Source & updated</span>
+                <p class="date" id="gold-date">Fetching market data</p>
+              </div>
+              <div class="asset-list" aria-label="Related gold assets">
+                <span class="ticker">GLD</span>
+                <span class="ticker">NEM</span>
+                <span class="ticker">GOLD</span>
+              </div>
+            </div>
           </div>
-        </div>
-      </article>
+        </article>
 
-      <article class="card oil">
-        <h2>WTI Crude Oil</h2>
-        <p class="price" id="oil-price">Loading...</p>
-        <p class="date" id="oil-date"></p>
-        <div class="assets">
-          <strong>Related assets</strong>
-          <div class="asset-list">
-            <span class="asset">USO</span>
-            <span class="asset">XOM</span>
-            <span class="asset">CVX</span>
+        <article class="card silver">
+          <div class="card-inner">
+            <div class="card-top">
+              <div class="asset-name">
+                <span class="asset-icon" aria-hidden="true">Ag</span>
+                <div>
+                  <h2>Silver</h2>
+                  <span class="instrument">Spot market</span>
+                </div>
+              </div>
+              <span class="live-label">Latest</span>
+            </div>
+            <p class="price" id="silver-price">Loading...</p>
+            <p class="unit" id="silver-unit">USD / troy oz</p>
+            <div class="card-bottom">
+              <div class="source-block">
+                <span class="source-label">Source & updated</span>
+                <p class="date" id="silver-date">Fetching market data</p>
+              </div>
+              <div class="asset-list" aria-label="Related silver assets">
+                <span class="ticker">SLV</span>
+                <span class="ticker">PAAS</span>
+                <span class="ticker">WPM</span>
+              </div>
+            </div>
           </div>
-        </div>
-      </article>
+        </article>
 
-      <article class="card gas">
-        <h2>Natural Gas</h2>
-        <p class="price" id="gas-price">Loading...</p>
-        <p class="date" id="gas-date"></p>
-        <div class="assets">
-          <strong>Related assets</strong>
-          <div class="asset-list">
-            <span class="asset">UNG</span>
-            <span class="asset">EQNR</span>
-            <span class="asset">OXY</span>
+        <article class="card oil">
+          <div class="card-inner">
+            <div class="card-top">
+              <div class="asset-name">
+                <span class="asset-icon" aria-hidden="true">WTI</span>
+                <div>
+                  <h2>Crude oil</h2>
+                  <span class="instrument">West Texas Intermediate</span>
+                </div>
+              </div>
+              <span class="live-label">Latest</span>
+            </div>
+            <p class="price" id="oil-price">Loading...</p>
+            <p class="unit" id="oil-unit">USD / barrel</p>
+            <div class="card-bottom">
+              <div class="source-block">
+                <span class="source-label">Source & updated</span>
+                <p class="date" id="oil-date">Fetching market data</p>
+              </div>
+              <div class="asset-list" aria-label="Related oil assets">
+                <span class="ticker">USO</span>
+                <span class="ticker">XOM</span>
+                <span class="ticker">CVX</span>
+              </div>
+            </div>
           </div>
-        </div>
-      </article>
-    </section>
+        </article>
 
-    <p class="disclaimer">
-      Prices are market-reference data and may be delayed. Currency conversions use daily ECB reference rates. This app is for informational purposes and is not investment advice.
-    </p>
-  </main>
+        <article class="card gas">
+          <div class="card-inner">
+            <div class="card-top">
+              <div class="asset-name">
+                <span class="asset-icon" aria-hidden="true">NG</span>
+                <div>
+                  <h2>Natural gas</h2>
+                  <span class="instrument">Henry Hub</span>
+                </div>
+              </div>
+              <span class="live-label">Latest</span>
+            </div>
+            <p class="price" id="gas-price">Loading...</p>
+            <p class="unit" id="gas-unit">USD / MMBtu</p>
+            <div class="card-bottom">
+              <div class="source-block">
+                <span class="source-label">Source & updated</span>
+                <p class="date" id="gas-date">Fetching market data</p>
+              </div>
+              <div class="asset-list" aria-label="Related natural gas assets">
+                <span class="ticker">UNG</span>
+                <span class="ticker">EQNR</span>
+                <span class="ticker">OXY</span>
+              </div>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <footer class="market-footer">
+        <div>
+          <span class="rate-date" id="currency-rate-date">Exchange rates are loading...</span>
+        </div>
+        <span id="refreshed-at">Checking for updates...</span>
+      </footer>
+      <p class="disclaimer" style="margin:14px 2px 0">
+        Market-reference data may be delayed. Currency conversions use daily ECB reference rates. For informational purposes only; not investment advice.
+      </p>
+    </main>
+  </div>
 
   <script>
     const commodities = [
-      {
-        key: "gold",
-        file: "./gold.json",
-        unit: "troy oz",
-        fallback: ["NEM", "GOLD", "GLD"]
-      },
-      {
-        key: "silver",
-        file: "./silver.json",
-        unit: "troy oz",
-        fallback: ["PAAS", "WPM", "SLV"]
-      },
-      {
-        key: "oil",
-        file: "./prices.json",
-        unit: "barrel",
-        fallback: ["XOM", "CVX", "USO"]
-      },
-      {
-        key: "gas",
-        file: "./natural-gas.json",
-        unit: "MMBtu",
-        fallback: ["UNG", "EQNR", "OXY"]
-      }
+      { key: "gold", file: "./gold.json", unit: "troy oz" },
+      { key: "silver", file: "./silver.json", unit: "troy oz" },
+      { key: "oil", file: "./prices.json", unit: "barrel" },
+      { key: "gas", file: "./natural-gas.json", unit: "MMBtu" }
     ];
 
     const supportedCurrencies = ["CAD", "EUR", "GBP", "AUD", "JPY"];
@@ -316,33 +594,35 @@
     let selectedCurrency = "USD";
     const loadedCommodities = [];
 
-    function formatPrice(value, unit) {
-      const convertedValue = Number(value) * exchangeRates[selectedCurrency];
-      const formattedValue = new Intl.NumberFormat("en-US", {
+    function renderCommodity({ key, unit, data }) {
+      const priceElement = document.getElementById(key + "-price");
+      const dateElement = document.getElementById(key + "-date");
+      const unitElement = document.getElementById(key + "-unit");
+
+      const convertedValue = Number(data.price) * exchangeRates[selectedCurrency];
+      priceElement.textContent = new Intl.NumberFormat("en-US", {
         style: "currency",
         currency: selectedCurrency,
         currencyDisplay: "code",
         minimumFractionDigits: 2,
         maximumFractionDigits: 2
       }).format(convertedValue);
-      return formattedValue + " / " + unit;
-    }
+      unitElement.textContent = selectedCurrency + " / " + (data.unit || unit);
 
-    function renderCommodity({ key, unit, data }) {
-      const priceElement = document.getElementById(key + "-price");
-      const dateElement = document.getElementById(key + "-date");
-
-      priceElement.textContent = formatPrice(data.price, data.unit || unit);
       if (data.updated_at) {
         const updatedAt = new Date(data.updated_at);
         dateElement.textContent = Number.isNaN(updatedAt.getTime())
-          ? (data.source || "Market data") + " | " + data.date
-          : (data.source || "Market data") + " | Updated " +
-            updatedAt.toLocaleString();
+          ? (data.source || "Market data") + " · " + data.date
+          : (data.source || "Market data") + " · " +
+            updatedAt.toLocaleString([], {
+              month: "short",
+              day: "numeric",
+              hour: "numeric",
+              minute: "2-digit"
+            });
       } else {
         dateElement.textContent = data.date
-          ? (data.source ? data.source + " | " : "") +
-            "Market data date: " + data.date
+          ? (data.source ? data.source + " · " : "") + data.date
           : "Market data date unavailable";
       }
     }
@@ -352,12 +632,8 @@
       const rateDateElement = document.getElementById("currency-rate-date");
 
       try {
-        const response = await fetch("./exchange-rates.json", {
-          cache: "no-store"
-        });
-        if (!response.ok) {
-          throw new Error("Unable to load exchange rates");
-        }
+        const response = await fetch("./exchange-rates.json", { cache: "no-store" });
+        if (!response.ok) throw new Error("Unable to load exchange rates");
 
         const data = await response.json();
         if (data.base !== "USD" || !data.rates || !data.date) {
@@ -378,14 +654,14 @@
           option.disabled = false;
         });
         rateDateElement.textContent =
-          (data.source || "Exchange rates") + " | Rate date: " + data.date;
+          (data.source || "Exchange rates") + " · Rate date " + data.date;
       } catch (error) {
         currencySelect.value = "USD";
         currencySelect.querySelectorAll("option").forEach((option) => {
           option.disabled = option.value !== "USD";
         });
         rateDateElement.textContent =
-          "Exchange rates unavailable; displaying prices in USD only";
+          "Exchange rates unavailable · Displaying prices in USD";
         console.error(error);
       }
 
@@ -398,9 +674,7 @@
 
       try {
         const response = await fetch(file, { cache: "no-store" });
-        if (!response.ok) {
-          throw new Error("Unable to load " + file);
-        }
+        if (!response.ok) throw new Error("Unable to load " + file);
 
         const data = await response.json();
         if (!Number.isFinite(Number(data.price))) {
@@ -411,7 +685,7 @@
         loadedCommodities.push(commodity);
         renderCommodity(commodity);
       } catch (error) {
-        priceElement.textContent = "Price unavailable";
+        priceElement.textContent = "Unavailable";
         dateElement.textContent = "Run the data workflow to refresh";
         console.error(error);
       }
@@ -423,16 +697,17 @@
         ...commodities.map(loadCommodity)
       ]);
       const day = new Date().getDay();
-      const marketStatus = document.getElementById("market-status");
-      if (day === 0 || day === 6) {
-        marketStatus.textContent =
-          "Weekend - futures closed; showing latest metals spot quote";
-      } else {
-        marketStatus.textContent =
-          "Latest available data - update times shown per card";
-      }
+      document.getElementById("market-status").textContent =
+        day === 0 || day === 6
+          ? "Weekend · Latest available"
+          : "Latest available data";
       document.getElementById("refreshed-at").textContent =
-        "Checked " + new Date().toLocaleString();
+        "Checked " + new Date().toLocaleString([], {
+          month: "short",
+          day: "numeric",
+          hour: "numeric",
+          minute: "2-digit"
+        });
     }
 
     document.getElementById("currency-select").addEventListener("change", (event) => {
