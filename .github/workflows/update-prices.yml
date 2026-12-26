@@ -21,6 +21,7 @@ jobs:
           API_KEY: ${{ secrets.ALPHA_VANTAGE_API_KEY }}
         run: |
           python - <<'PY'
+          import csv
           import json
           import os
           import urllib.parse
@@ -72,6 +73,42 @@ jobs:
                   json.dump(result, file, indent=2)
 
               print(name + " data downloaded successfully")
+
+          metals = [
+              ("GOLDAMGBD229NLBM", "Gold", "troy oz", "gold.json"),
+              ("SLVPRUSD", "Silver", "troy oz", "silver.json")
+          ]
+
+          for series, name, unit, filename in metals:
+              url = "https://fred.stlouisfed.org/graph/fredgraph.csv?id=" + series
+              with urllib.request.urlopen(url, timeout=30) as response:
+                  text = response.read().decode("utf-8")
+
+              reader = csv.DictReader(text.splitlines())
+              value_column = reader.fieldnames[-1]
+              latest = None
+
+              for item in reader:
+                  raw_value = (item.get(value_column) or "").strip()
+                  if raw_value and raw_value != ".":
+                      latest = (item["observation_date"], raw_value)
+
+              if latest is None:
+                  print("Skipping " + name + ": No valid price found")
+                  continue
+
+              result = {
+                  "commodity": name,
+                  "price": float(latest[1]),
+                  "currency": "USD",
+                  "unit": unit,
+                  "date": latest[0]
+              }
+
+              with open(filename, "w") as file:
+                  json.dump(result, file, indent=2)
+
+              print(name + " data downloaded successfully")
           PY
 
       - name: Save updated prices
@@ -79,6 +116,12 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add prices.json
+          if [ -f gold.json ]; then
+            git add gold.json
+          fi
+          if [ -f silver.json ]; then
+            git add silver.json
+          fi
           if [ -f natural-gas.json ]; then
             git add natural-gas.json
           fi
