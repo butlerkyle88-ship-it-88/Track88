@@ -25,6 +25,40 @@ jobs:
           import urllib.request
           import urllib.error
 
+          currencies = ("CAD", "EUR", "GBP", "AUD", "JPY")
+          fx_url = (
+              "https://api.frankfurter.dev/v1/latest"
+              "?base=USD&symbols=" + ",".join(currencies)
+          )
+          try:
+              with urllib.request.urlopen(fx_url, timeout=30) as response:
+                  fx_data = json.load(response)
+              if not isinstance(fx_data, dict) or not isinstance(fx_data.get("rates"), dict):
+                  raise ValueError("Invalid exchange-rate response")
+              rates = fx_data.get("rates", {})
+              if fx_data.get("base") != "USD" or not fx_data.get("date"):
+                  raise ValueError("Invalid exchange-rate response")
+              validated_rates = {
+                  code: float(rates[code])
+                  for code in currencies
+                  if code in rates
+              }
+              if len(validated_rates) != len(currencies) or not all(
+                  math.isfinite(rate) and rate > 0
+                  for rate in validated_rates.values()
+              ):
+                  raise ValueError("Exchange-rate response is missing valid currencies")
+              with open("exchange-rates.json", "w") as file:
+                  json.dump({
+                      "base": "USD",
+                      "rates": validated_rates,
+                      "date": fx_data["date"],
+                      "source": "Frankfurter (ECB reference rates)"
+                  }, file, indent=2)
+              print("Exchange rates downloaded successfully")
+          except (urllib.error.URLError, urllib.error.HTTPError, ValueError, KeyError, TypeError) as error:
+              print("Exchange-rate download failed; retaining existing rates: " + str(error))
+
           commodities = [
               ("DCOILWTICO", "WTI Crude Oil", "barrel", "prices.json"),
               ("DHHNGSP", "Natural Gas", "MMBtu", "natural-gas.json")
@@ -144,6 +178,9 @@ jobs:
           fi
           if [ -f natural-gas.json ]; then
             git add natural-gas.json
+          fi
+          if [ -f exchange-rates.json ]; then
+            git add exchange-rates.json
           fi
           if ! git diff --cached --quiet; then
             git commit -m "Update commodity prices"

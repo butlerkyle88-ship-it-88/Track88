@@ -65,6 +65,30 @@
       flex-wrap: wrap;
     }
 
+    .currency-control {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .currency-control select {
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      background: var(--surface);
+      color: #222;
+      font: inherit;
+      padding: 7px 9px;
+    }
+
+    #currency-rate-date {
+      color: var(--muted);
+      font-size: 12px;
+      margin: -10px 0 18px;
+    }
+
     #market-status {
       background: #fef3c7;
       color: #92400e;
@@ -180,9 +204,21 @@
       </div>
       <div class="status-row">
         <span id="market-status">Checking market status...</span>
+        <label class="currency-control" for="currency-select">
+          Currency
+          <select id="currency-select">
+            <option value="USD">USD</option>
+            <option value="CAD" disabled>CAD</option>
+            <option value="EUR" disabled>EUR</option>
+            <option value="GBP" disabled>GBP</option>
+            <option value="AUD" disabled>AUD</option>
+            <option value="JPY" disabled>JPY</option>
+          </select>
+        </label>
         <div id="refreshed-at">Checking for updates...</div>
       </div>
     </header>
+    <p id="currency-rate-date" class="disclaimer">Exchange rates are loading...</p>
 
     <section class="grid" aria-live="polite">
       <article class="card gold">
@@ -243,7 +279,7 @@
     </section>
 
     <p class="disclaimer">
-      Prices are market-reference data and may be delayed. This app is for informational purposes and is not investment advice.
+      Prices are market-reference data and may be delayed. Currency conversions use daily ECB reference rates. This app is for informational purposes and is not investment advice.
     </p>
   </main>
 
@@ -275,11 +311,85 @@
       }
     ];
 
+    const supportedCurrencies = ["CAD", "EUR", "GBP", "AUD", "JPY"];
+    let exchangeRates = { USD: 1 };
+    let selectedCurrency = "USD";
+    const loadedCommodities = [];
+
     function formatPrice(value, unit) {
-      return "$" + Number(value).toLocaleString("en-US", {
+      const convertedValue = Number(value) * exchangeRates[selectedCurrency];
+      const formattedValue = new Intl.NumberFormat("en-US", {
+        style: "currency",
+        currency: selectedCurrency,
+        currencyDisplay: "code",
         minimumFractionDigits: 2,
         maximumFractionDigits: 2
-      }) + " USD/" + unit;
+      }).format(convertedValue);
+      return formattedValue + " / " + unit;
+    }
+
+    function renderCommodity({ key, unit, data }) {
+      const priceElement = document.getElementById(key + "-price");
+      const dateElement = document.getElementById(key + "-date");
+
+      priceElement.textContent = formatPrice(data.price, data.unit || unit);
+      if (data.updated_at) {
+        const updatedAt = new Date(data.updated_at);
+        dateElement.textContent = Number.isNaN(updatedAt.getTime())
+          ? (data.source || "Market data") + " | " + data.date
+          : (data.source || "Market data") + " | Updated " +
+            updatedAt.toLocaleString();
+      } else {
+        dateElement.textContent = data.date
+          ? (data.source ? data.source + " | " : "") +
+            "Market data date: " + data.date
+          : "Market data date unavailable";
+      }
+    }
+
+    async function loadExchangeRates() {
+      const currencySelect = document.getElementById("currency-select");
+      const rateDateElement = document.getElementById("currency-rate-date");
+
+      try {
+        const response = await fetch("./exchange-rates.json", {
+          cache: "no-store"
+        });
+        if (!response.ok) {
+          throw new Error("Unable to load exchange rates");
+        }
+
+        const data = await response.json();
+        if (data.base !== "USD" || !data.rates || !data.date) {
+          throw new Error("Invalid exchange-rate data");
+        }
+
+        const rates = { USD: 1 };
+        for (const currency of supportedCurrencies) {
+          const rate = Number(data.rates[currency]);
+          if (!Number.isFinite(rate) || rate <= 0) {
+            throw new Error("Missing valid " + currency + " exchange rate");
+          }
+          rates[currency] = rate;
+        }
+
+        exchangeRates = rates;
+        currencySelect.querySelectorAll("option").forEach((option) => {
+          option.disabled = false;
+        });
+        rateDateElement.textContent =
+          (data.source || "Exchange rates") + " | Rate date: " + data.date;
+      } catch (error) {
+        currencySelect.value = "USD";
+        currencySelect.querySelectorAll("option").forEach((option) => {
+          option.disabled = option.value !== "USD";
+        });
+        rateDateElement.textContent =
+          "Exchange rates unavailable; displaying prices in USD only";
+        console.error(error);
+      }
+
+      loadedCommodities.forEach(renderCommodity);
     }
 
     async function loadCommodity({ key, file, unit }) {
@@ -297,19 +407,9 @@
           throw new Error("Invalid price in " + file);
         }
 
-        priceElement.textContent = formatPrice(data.price, data.unit || unit);
-        if (data.updated_at) {
-          const updatedAt = new Date(data.updated_at);
-          dateElement.textContent = Number.isNaN(updatedAt.getTime())
-            ? (data.source || "Market data") + " | " + data.date
-            : (data.source || "Market data") + " | Updated " +
-              updatedAt.toLocaleString();
-        } else {
-          dateElement.textContent = data.date
-            ? (data.source ? data.source + " | " : "") +
-              "Market data date: " + data.date
-            : "Market data date unavailable";
-        }
+        const commodity = { key, unit, data };
+        loadedCommodities.push(commodity);
+        renderCommodity(commodity);
       } catch (error) {
         priceElement.textContent = "Price unavailable";
         dateElement.textContent = "Run the data workflow to refresh";
@@ -318,7 +418,10 @@
     }
 
     async function initialize() {
-      await Promise.all(commodities.map(loadCommodity));
+      await Promise.all([
+        loadExchangeRates(),
+        ...commodities.map(loadCommodity)
+      ]);
       const day = new Date().getDay();
       const marketStatus = document.getElementById("market-status");
       if (day === 0 || day === 6) {
@@ -331,6 +434,11 @@
       document.getElementById("refreshed-at").textContent =
         "Checked " + new Date().toLocaleString();
     }
+
+    document.getElementById("currency-select").addEventListener("change", (event) => {
+      selectedCurrency = event.target.value;
+      loadedCommodities.forEach(renderCommodity);
+    });
 
     initialize();
   </script>
