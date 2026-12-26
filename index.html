@@ -45,10 +45,45 @@
   </div>
 
   <div class="card">
-    <h2>Oil</h2>
-    <p class="price">$75</p>
-    <p>Related assets: Energy stocks</p>
-  </div>
+  <h2>WTI Crude Oil</h2>
+  <p class="price" id="oil-price">Loading price...</p>
+  <p id="oil-date"></p>
+  <p>Related assets: Energy stocks</p>
+</div>
+<script>
+async function updateOilPrice() {
+  const priceElement = document.getElementById("oil-price");
+  const dateElement = document.getElementById("oil-date");
 
+  try {
+    const response = await fetch("./prices.json", {
+      cache: "no-store"
+    });
+
+    if (!response.ok) {
+      throw new Error("Unable to load prices");
+    }
+
+    const data = await response.json();
+
+    if (!Number.isFinite(Number(data.price))) {
+      throw new Error("Invalid price");
+    }
+
+    priceElement.textContent =
+      "$" + Number(data.price).toFixed(2) + " USD/barrel";
+
+    dateElement.textContent =
+      "Market data date: " + data.date;
+
+  } catch (error) {
+    priceElement.textContent = "Price unavailable";
+    dateElement.textContent = "Unable to load market data";
+    console.error(error);
+  }
+}
+
+updateOilPrice();
+</script>
 </body>
 </html>
