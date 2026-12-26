@@ -32,11 +32,11 @@ jobs:
           ]
 
           for function, name, unit, filename in commodities:
-            params = urllib.parse.urlencode({
-    "function": function,
-    "interval": "monthly" if function == "NATURAL_GAS" else "daily",
-    "apikey": os.environ["API_KEY"]
-})
+              params = urllib.parse.urlencode({
+                  "function": function,
+                  "interval": "monthly" if function == "NATURAL_GAS" else "daily",
+                  "apikey": os.environ["API_KEY"]
+              })
 
               url = "https://www.alphavantage.co/query?" + params
 
@@ -46,9 +46,7 @@ jobs:
               records = data.get("data", [])
 
               if not records:
-                  raise RuntimeError(
-                      "No data returned for " + name
-                  )
+                  raise RuntimeError("No data returned for " + name)
 
               latest = next(
                   (item for item in records
@@ -57,9 +55,7 @@ jobs:
               )
 
               if latest is None:
-                  raise RuntimeError(
-                      "No valid price found for " + name
-                  )
+                  raise RuntimeError("No valid price found for " + name)
 
               result = {
                   "commodity": name,
