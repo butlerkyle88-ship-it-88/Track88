@@ -200,7 +200,6 @@ jobs:
                   fundamental_series = {
                       "Crude oil": [
                           ("petroleum/stoc/wstk", "WCESTUS1", "U.S. crude oil stocks", "thousand barrels"),
-                          ("petroleum/crd/crpdn", "WCRFPUS2", "U.S. crude oil production", "thousand barrels/day"),
                           ("petroleum/sum/sndw", "WCRRIUS2", "U.S. refinery crude inputs", "thousand barrels/day")
                       ],
                       "Natural gas": [

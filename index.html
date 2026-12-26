@@ -1303,6 +1303,9 @@
       const source = document.getElementById(key + "-fundamental-source");
       if (fundamentals.source_url) {
         source.href = fundamentals.source_url;
+        source.textContent = fundamentals.metrics && fundamentals.metrics.length
+          ? "Latest EIA weekly data ↗"
+          : "Latest industry data ↗";
         source.hidden = false;
       } else {
         source.removeAttribute("href");
