@@ -46,7 +46,9 @@ jobs:
               records = data.get("data", [])
 
               if not records:
-                  raise RuntimeError("No data returned for " + name)
+                  message = data.get("Information") or data.get("Note") or data.get("Error Message")
+                  print("Skipping " + name + ": " + (message or "No data returned"))
+                  continue
 
               latest = next(
                   (item for item in records
@@ -55,7 +57,8 @@ jobs:
               )
 
               if latest is None:
-                  raise RuntimeError("No valid price found for " + name)
+                  print("Skipping " + name + ": No valid price found")
+                  continue
 
               result = {
                   "commodity": name,
