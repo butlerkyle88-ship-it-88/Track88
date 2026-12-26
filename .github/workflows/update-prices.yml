@@ -93,6 +93,19 @@ jobs:
               result["previous_date"] = previous_date
               result["change_source"] = source
 
+          def fetch_latest_fundamental(series, label, unit):
+              observations = fetch_fred_observations(series)
+              if not observations:
+                  raise ValueError("No observations for " + series)
+              date, value = observations[-1]
+              return {
+                  "label": label,
+                  "value": value,
+                  "unit": unit,
+                  "date": date,
+                  "source": "FRED / U.S. Energy Information Administration"
+              }
+
           currencies = ("CAD", "EUR", "GBP", "AUD", "JPY")
           fx_url = (
               "https://api.frankfurter.dev/v1/latest"
@@ -128,11 +141,17 @@ jobs:
               print("Exchange-rate download failed; retaining existing rates: " + str(error))
 
           commodities = [
-              ("DCOILWTICO", "WTI Crude Oil", "barrel", "prices.json", "CL=F"),
-              ("DHHNGSP", "Natural Gas", "MMBtu", "natural-gas.json", "NG=F")
+              (
+                  "DCOILWTICO", "WTI Crude Oil", "barrel", "prices.json", "CL=F",
+                  "Crude oil"
+              ),
+              (
+                  "DHHNGSP", "Natural Gas", "MMBtu", "natural-gas.json", "NG=F",
+                  "Natural gas"
+              )
           ]
 
-          for series, name, unit, filename, futures_symbol in commodities:
+          for series, name, unit, filename, futures_symbol, fundamental_key in commodities:
               try:
                   observations = fetch_fred_observations(series)
                   if not observations:
@@ -159,6 +178,46 @@ jobs:
                   ) as error:
                       print(name + " futures benchmark unavailable; using FRED: " + str(error))
                   add_daily_change(result, benchmark_observations, benchmark_source)
+                  fundamental_series = {
+                      "Crude oil": [
+                          ("WCESTUS1", "U.S. crude oil stocks", "thousand barrels"),
+                          ("WCRFPUS2", "U.S. crude oil production", "thousand barrels/day"),
+                          ("WCRRIUS2", "U.S. refinery crude inputs", "thousand barrels/day")
+                      ],
+                      "Natural gas": [
+                          ("WNGSTUS1", "U.S. working gas in storage", "billion cubic feet")
+                      ]
+                  }
+                  metrics = []
+                  for metric_series, label, metric_unit in fundamental_series[fundamental_key]:
+                      try:
+                          metrics.append(
+                              fetch_latest_fundamental(metric_series, label, metric_unit)
+                          )
+                      except (
+                          urllib.error.URLError,
+                          urllib.error.HTTPError,
+                          ValueError,
+                          KeyError
+                      ) as error:
+                          print(label + " unavailable: " + str(error))
+
+                  if fundamental_key == "Crude oil":
+                      supply = "U.S. crude production and commercial stock levels."
+                      demand = "Refinery crude inputs provide a weekly proxy for U.S. processing demand."
+                  else:
+                      supply = "Domestic dry-gas production, imports, and withdrawals from storage."
+                      demand = "Power generation, industrial use, buildings, and LNG exports."
+                  result["fundamentals"] = {
+                      "supply": supply,
+                      "demand": demand,
+                      "metrics": metrics,
+                      "source_url": (
+                          "https://www.eia.gov/petroleum/supply/weekly/"
+                          if fundamental_key == "Crude oil"
+                          else "https://www.eia.gov/naturalgas/storage/"
+                      )
+                  }
                   with open(filename, "w") as file:
                       json.dump(result, file, indent=2)
                   print(name + " data downloaded successfully")
@@ -166,11 +225,24 @@ jobs:
                   print("Skipping " + name + ": " + str(error))
 
           metals = [
-              ("GOLDAMGBD228NLBM", "Gold", "troy oz", "gold.json", "XAU", "GC=F"),
-              ("SLVPRUSD", "Silver", "troy oz", "silver.json", "XAG", "SI=F")
+              (
+                  "GOLDAMGBD228NLBM", "Gold", "troy oz", "gold.json", "XAU", "GC=F",
+                  "Mine production and recycling.",
+                  "Jewelry, bars and coins, ETFs, and central-bank purchases.",
+                  "https://www.gold.org/goldhub/research/gold-demand-trends"
+              ),
+              (
+                  "SLVPRUSD", "Silver", "troy oz", "silver.json", "XAG", "SI=F",
+                  "Mine production (including by-product supply) and recycling.",
+                  "Industrial use, including electronics and solar, plus jewelry and investment.",
+                  "https://silverinstitute.org/silver-supply-demand/"
+              )
           ]
 
-          for series, name, unit, filename, spot_symbol, futures_symbol in metals:
+          for (
+              series, name, unit, filename, spot_symbol, futures_symbol,
+              supply, demand, source_url
+          ) in metals:
               latest = None
               benchmark_observations = []
               benchmark_source = "FRED daily benchmark"
@@ -237,6 +309,13 @@ jobs:
                   "source": latest["source"]
               }
               add_daily_change(result, benchmark_observations, benchmark_source)
+              result["fundamentals"] = {
+                  "supply": supply,
+                  "demand": demand,
+                  "metrics": [],
+                  "source_url": source_url,
+                  "report_note": "Use the linked periodic industry report for the latest published estimates."
+              }
               if latest.get("updated_at"):
                   result["updated_at"] = latest["updated_at"]
 
