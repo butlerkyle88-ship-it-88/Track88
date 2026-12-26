@@ -32,11 +32,11 @@ jobs:
           ]
 
           for function, name, unit, filename in commodities:
-              params = urllib.parse.urlencode({
-                  "function": function,
-                  "interval": "daily",
-                  "apikey": os.environ["API_KEY"]
-              })
+            params = urllib.parse.urlencode({
+    "function": function,
+    "interval": "monthly" if function == "NATURAL_GAS" else "daily",
+    "apikey": os.environ["API_KEY"]
+})
 
               url = "https://www.alphavantage.co/query?" + params
 
