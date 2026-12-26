@@ -21,9 +21,9 @@ jobs:
           python - <<'PY'
           import csv
           import json
+          import math
           import urllib.request
           import urllib.error
-          import urllib.parse
 
           commodities = [
               ("DCOILWTICO", "WTI Crude Oil", "barrel", "prices.json"),
@@ -59,53 +59,56 @@ jobs:
                   print("Skipping " + name + ": " + str(error))
 
           metals = [
-              ("GOLDAMGBD228NLBM", "Gold", "troy oz", "gold.json", "GC=F", "XAU"),
-              ("SLVPRUSD", "Silver", "troy oz", "silver.json", "SI=F", "XAG")
+              ("GOLDAMGBD228NLBM", "Gold", "troy oz", "gold.json", "XAU"),
+              ("SLVPRUSD", "Silver", "troy oz", "silver.json", "XAG")
           ]
 
-          for series, name, unit, filename, yahoo_symbol, spot_symbol in metals:
-              url = "https://fred.stlouisfed.org/graph/fredgraph.csv?id=" + series
+          for series, name, unit, filename, spot_symbol in metals:
               latest = None
+
+              spot_url = "https://api.gold-api.com/price/" + spot_symbol
               try:
-                  with urllib.request.urlopen(url, timeout=30) as response:
-                      text = response.read().decode("utf-8")
-                  reader = csv.DictReader(text.splitlines())
-                  value_column = reader.fieldnames[-1]
-                  for item in reader:
-                      raw_value = (item.get(value_column) or "").strip()
-                      if raw_value and raw_value != ".":
-                          latest = (item["observation_date"], raw_value)
-              except (urllib.error.URLError, urllib.error.HTTPError, ValueError, KeyError) as error:
-                  print(name + " FRED source unavailable: " + str(error))
+                  with urllib.request.urlopen(spot_url, timeout=30) as response:
+                      spot = json.load(response)
+                  updated_at = spot["updatedAt"]
+                  price = float(spot["price"])
+                  if (
+                      not isinstance(updated_at, str)
+                      or not updated_at
+                      or not math.isfinite(price)
+                      or price <= 0
+                  ):
+                      raise ValueError("Invalid spot quote")
+                  latest = {
+                      "price": price,
+                      "date": updated_at[:10],
+                      "updated_at": updated_at,
+                      "source": "Gold-API spot"
+                  }
+                  print(name + " spot quote downloaded successfully")
+              except (urllib.error.URLError, urllib.error.HTTPError, ValueError, KeyError, TypeError) as error:
+                  print(name + " spot source unavailable: " + str(error))
 
               if latest is None:
-                  spot_url = "https://api.gold-api.com/price/" + spot_symbol
                   try:
-                      with urllib.request.urlopen(spot_url, timeout=30) as response:
-                          spot = json.load(response)
-                      latest = (
-                          spot.get("updatedAt", "")[:10],
-                          spot["price"]
-                      )
-                  except (urllib.error.URLError, urllib.error.HTTPError, ValueError, KeyError) as error:
-                      print(name + " Gold API source unavailable: " + str(error))
-
-              if latest is None:
-                  yahoo_url = "https://query1.finance.yahoo.com/v8/finance/chart/" + urllib.parse.quote(yahoo_symbol) + "?interval=1d&range=5d"
-                  try:
-                      with urllib.request.urlopen(yahoo_url, timeout=30) as response:
-                          chart = json.load(response)
-                      result_data = chart["chart"]["result"][0]
-                      timestamps = result_data["timestamp"]
-                      closes = result_data["indicators"]["quote"][0]["close"]
-                      for timestamp, raw_value in reversed(list(zip(timestamps, closes))):
-                          if raw_value is not None:
-                              from datetime import datetime, timezone
-                              date = datetime.fromtimestamp(timestamp, timezone.utc).date().isoformat()
-                              latest = (date, raw_value)
-                              break
-                  except (urllib.error.URLError, urllib.error.HTTPError, ValueError, KeyError) as error:
-                      print(name + " Yahoo source unavailable: " + str(error))
+                      url = "https://fred.stlouisfed.org/graph/fredgraph.csv?id=" + series
+                      with urllib.request.urlopen(url, timeout=30) as response:
+                          text = response.read().decode("utf-8")
+                      reader = csv.DictReader(text.splitlines())
+                      value_column = reader.fieldnames[-1]
+                      latest_fix = None
+                      for item in reader:
+                          raw_value = (item.get(value_column) or "").strip()
+                          if raw_value and raw_value != ".":
+                              latest_fix = (item["observation_date"], float(raw_value))
+                      if latest_fix is not None:
+                          latest = {
+                              "price": latest_fix[1],
+                              "date": latest_fix[0],
+                              "source": "FRED daily benchmark"
+                          }
+                  except (urllib.error.URLError, urllib.error.HTTPError, ValueError, KeyError, TypeError) as error:
+                      print(name + " FRED source unavailable: " + str(error))
 
               if latest is None:
                   print("Skipping " + name + ": No valid price found")
@@ -113,11 +116,14 @@ jobs:
 
               result = {
                   "commodity": name,
-                  "price": float(latest[1]),
+                  "price": latest["price"],
                   "currency": "USD",
                   "unit": unit,
-                  "date": latest[0]
+                  "date": latest["date"],
+                  "source": latest["source"]
               }
+              if latest.get("updated_at"):
+                  result["updated_at"] = latest["updated_at"]
 
               with open(filename, "w") as file:
                   json.dump(result, file, indent=2)

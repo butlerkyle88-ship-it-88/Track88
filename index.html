@@ -298,9 +298,18 @@
         }
 
         priceElement.textContent = formatPrice(data.price, data.unit || unit);
-        dateElement.textContent = data.date
-          ? "Market data date: " + data.date
-          : "Market data date unavailable";
+        if (data.updated_at) {
+          const updatedAt = new Date(data.updated_at);
+          dateElement.textContent = Number.isNaN(updatedAt.getTime())
+            ? (data.source || "Market data") + " | " + data.date
+            : (data.source || "Market data") + " | Updated " +
+              updatedAt.toLocaleString();
+        } else {
+          dateElement.textContent = data.date
+            ? (data.source ? data.source + " | " : "") +
+              "Market data date: " + data.date
+            : "Market data date unavailable";
+        }
       } catch (error) {
         priceElement.textContent = "Price unavailable";
         dateElement.textContent = "Run the data workflow to refresh";
@@ -313,9 +322,11 @@
       const day = new Date().getDay();
       const marketStatus = document.getElementById("market-status");
       if (day === 0 || day === 6) {
-        marketStatus.textContent = "Market closed - latest available data";
+        marketStatus.textContent =
+          "Weekend - futures closed; showing latest metals spot quote";
       } else {
-        marketStatus.textContent = "Market open schedule - latest available data";
+        marketStatus.textContent =
+          "Latest available data - update times shown per card";
       }
       document.getElementById("refreshed-at").textContent =
         "Checked " + new Date().toLocaleString();
