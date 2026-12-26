@@ -598,7 +598,7 @@
       </section>
 
       <section class="grid" aria-live="polite">
-        <article class="card gold" data-commodity="gold" tabindex="0" role="button" aria-label="Open low-price gold stock watchlist">
+        <article class="card gold" data-commodity="gold" onclick="openWatchlist('gold')" tabindex="0" role="button" aria-label="Open low-price gold stock watchlist">
           <div class="card-inner">
             <div class="card-top">
               <div class="asset-name">
@@ -628,7 +628,7 @@
           </div>
         </article>
 
-        <article class="card silver" data-commodity="silver" tabindex="0" role="button" aria-label="Open low-price silver stock watchlist">
+        <article class="card silver" data-commodity="silver" onclick="openWatchlist('silver')" tabindex="0" role="button" aria-label="Open low-price silver stock watchlist">
           <div class="card-inner">
             <div class="card-top">
               <div class="asset-name">
@@ -657,7 +657,7 @@
           </div>
         </article>
 
-        <article class="card oil" data-commodity="oil" tabindex="0" role="button" aria-label="Open low-price oil stock watchlist">
+        <article class="card oil" data-commodity="oil" onclick="openWatchlist('oil')" tabindex="0" role="button" aria-label="Open low-price oil stock watchlist">
           <div class="card-inner">
             <div class="card-top">
               <div class="asset-name">
@@ -686,7 +686,7 @@
           </div>
         </article>
 
-        <article class="card gas" data-commodity="gas" tabindex="0" role="button" aria-label="Open low-price natural gas stock watchlist">
+        <article class="card gas" data-commodity="gas" onclick="openWatchlist('gas')" tabindex="0" role="button" aria-label="Open low-price natural gas stock watchlist">
           <div class="card-inner">
             <div class="card-top">
               <div class="asset-name">
@@ -985,7 +985,15 @@
 
       const modal = document.getElementById("watchlist-modal");
       if (typeof modal.showModal === "function") {
-        modal.showModal();
+        if (!modal.open) {
+          modal.showModal();
+        }
+      } else {
+        modal.setAttribute("open", "");
+        modal.style.position = "fixed";
+        modal.style.inset = "28px 0 auto";
+        modal.style.margin = "0 auto";
+        modal.style.zIndex = "100";
       }
     }
 
