@@ -160,6 +160,100 @@
       text-align: right;
     }
 
+    .performance-panel {
+      display: grid;
+      grid-template-columns: minmax(210px, 0.8fr) minmax(0, 1.2fr);
+      align-items: center;
+      gap: 24px;
+      margin-bottom: 16px;
+      padding: 19px 22px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: linear-gradient(120deg, rgba(121, 169, 255, 0.08), transparent 58%), var(--panel);
+    }
+
+    .performance-panel h2 {
+      margin: 0;
+      font-size: 17px;
+      letter-spacing: -0.02em;
+    }
+
+    .performance-summary {
+      margin: 7px 0 0;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.5;
+    }
+
+    .performance-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .performance-row {
+      display: grid;
+      grid-template-columns: 24px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      padding: 9px 10px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: rgba(3, 10, 20, 0.32);
+    }
+
+    .performance-rank {
+      color: #64748b;
+      font-size: 9px;
+      font-weight: 800;
+    }
+
+    .performance-name {
+      overflow: hidden;
+      color: #e2e8f0;
+      font-size: 10px;
+      font-weight: 750;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .performance-date {
+      display: block;
+      margin-top: 3px;
+      color: #64748b;
+      font-size: 8px;
+      font-weight: 500;
+    }
+
+    .performance-value {
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 850;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .performance-value.positive,
+    .daily-change.positive {
+      color: #4ade80;
+    }
+
+    .performance-value.negative,
+    .daily-change.negative {
+      color: #fb7185;
+    }
+
+    .daily-change {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 750;
+      font-variant-numeric: tabular-nums;
+    }
+
     .grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -577,6 +671,11 @@
         text-align: left;
       }
 
+      .performance-panel {
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+
       .grid {
         grid-template-columns: 1fr;
       }
@@ -625,6 +724,10 @@
       .watchlist-row {
         grid-template-columns: 82px 1fr;
       }
+
+      .performance-list {
+        grid-template-columns: 1fr;
+      }
     }
   </style>
 </head>
@@ -660,6 +763,17 @@
         <p class="intro-copy">A focused view of essential metals and energy prices with related market assets.</p>
       </section>
 
+      <section class="performance-panel" aria-labelledby="performance-title" aria-live="polite">
+        <div>
+          <p class="eyebrow">Latest session</p>
+          <h2 id="performance-title">Commodity sector performance</h2>
+          <p class="performance-summary" id="performance-summary">Loading daily benchmark moves…</p>
+        </div>
+        <ol class="performance-list" id="performance-list">
+          <li class="performance-row">Loading sector data…</li>
+        </ol>
+      </section>
+
       <section class="grid" aria-live="polite">
         <article class="card gold" data-commodity="gold">
           <div class="card-inner">
@@ -675,6 +789,7 @@
             </div>
             <p class="price" id="gold-price">Loading...</p>
             <p class="unit" id="gold-unit">USD / troy oz</p>
+            <p class="daily-change" id="gold-change">Daily benchmark change loading…</p>
             <p class="spot-estimate" id="gold-estimate">Spot-linked stock estimates loading...</p>
             <div class="card-bottom">
               <div class="source-block">
@@ -711,6 +826,7 @@
             </div>
             <p class="price" id="silver-price">Loading...</p>
             <p class="unit" id="silver-unit">USD / troy oz</p>
+            <p class="daily-change" id="silver-change">Daily benchmark change loading…</p>
             <div class="card-bottom">
               <div class="source-block">
                 <span class="source-label">Source & updated</span>
@@ -746,6 +862,7 @@
             </div>
             <p class="price" id="oil-price">Loading...</p>
             <p class="unit" id="oil-unit">USD / barrel</p>
+            <p class="daily-change" id="oil-change">Daily benchmark change loading…</p>
             <div class="card-bottom">
               <div class="source-block">
                 <span class="source-label">Source & updated</span>
@@ -781,6 +898,7 @@
             </div>
             <p class="price" id="gas-price">Loading...</p>
             <p class="unit" id="gas-unit">USD / MMBtu</p>
+            <p class="daily-change" id="gas-change">Daily benchmark change loading…</p>
             <div class="card-bottom">
               <div class="source-block">
                 <span class="source-label">Source & updated</span>
@@ -933,6 +1051,7 @@
       const priceElement = document.getElementById(key + "-price");
       const dateElement = document.getElementById(key + "-date");
       const unitElement = document.getElementById(key + "-unit");
+      const changeElement = document.getElementById(key + "-change");
 
       const convertedValue = Number(data.price) * exchangeRates[selectedCurrency];
       priceElement.textContent = new Intl.NumberFormat("en-US", {
@@ -943,6 +1062,27 @@
         maximumFractionDigits: 2
       }).format(convertedValue);
       unitElement.textContent = selectedCurrency + " / " + (data.unit || unit);
+
+      const dailyChange = Number(data.daily_change_percent);
+      if (
+        Number.isFinite(dailyChange) &&
+        data.daily_change_percent !== undefined &&
+        data.previous_date
+      ) {
+        const sign = dailyChange >= 0 ? "+" : "";
+        changeElement.textContent =
+          "Daily benchmark " + sign + dailyChange.toFixed(2) +
+          "% · vs " + data.previous_date;
+        changeElement.className =
+          "daily-change " + (dailyChange > 0 ? "positive" : dailyChange < 0 ? "negative" : "");
+        changeElement.title =
+          (data.change_source || "Daily benchmark") + " · " +
+          data.previous_date + " to " + data.date;
+      } else {
+        changeElement.textContent = "Daily benchmark change unavailable";
+        changeElement.className = "daily-change";
+        changeElement.removeAttribute("title");
+      }
 
       if (data.updated_at) {
         const updatedAt = new Date(data.updated_at);
@@ -967,6 +1107,90 @@
           data.updated_at || data.date || "unknown"
         );
       }
+    }
+
+    function renderSectorPerformance() {
+      const sectorNames = {
+        gold: "Gold",
+        silver: "Silver",
+        oil: "Crude oil",
+        gas: "Natural gas"
+      };
+      const loadedByKey = new Map(
+        loadedCommodities.map((commodity) => [commodity.key, commodity.data])
+      );
+      const items = commodities.map(({ key }) => {
+        const data = loadedByKey.get(key);
+        const change = data ? Number(data.daily_change_percent) : Number.NaN;
+        const hasChange = Number.isFinite(change) &&
+          data.daily_change_percent !== undefined &&
+          Boolean(data.previous_date);
+        return { key, data, change, hasChange };
+      }).sort((left, right) => {
+        if (left.hasChange !== right.hasChange) return left.hasChange ? -1 : 1;
+        return left.hasChange ? right.change - left.change : 0;
+      });
+
+      const list = document.getElementById("performance-list");
+      list.replaceChildren();
+      items.forEach((item, index) => {
+        const row = document.createElement("li");
+        row.className = "performance-row";
+
+        const rank = document.createElement("span");
+        rank.className = "performance-rank";
+        rank.textContent = item.hasChange
+          ? String(index + 1).padStart(2, "0")
+          : "—";
+
+        const name = document.createElement("span");
+        name.className = "performance-name";
+        name.textContent = sectorNames[item.key];
+        if (item.data && item.data.date) {
+          const dates = document.createElement("span");
+          dates.className = "performance-date";
+          dates.textContent = item.hasChange
+            ? item.data.date + " vs " + item.data.previous_date
+            : "Daily change unavailable";
+          name.appendChild(dates);
+        } else {
+          const unavailable = document.createElement("span");
+          unavailable.className = "performance-date";
+          unavailable.textContent = "Market data unavailable";
+          name.appendChild(unavailable);
+        }
+
+        const value = document.createElement("span");
+        value.className = "performance-value";
+        if (item.hasChange) {
+          const sign = item.change >= 0 ? "+" : "";
+          value.textContent = sign + item.change.toFixed(2) + "%";
+          if (item.change > 0) value.classList.add("positive");
+          if (item.change < 0) value.classList.add("negative");
+        } else {
+          value.textContent = "—";
+        }
+
+        row.append(rank, name, value);
+        list.appendChild(row);
+      });
+
+      const available = items.filter((item) => item.hasChange);
+      const summary = document.getElementById("performance-summary");
+      if (available.length === 0) {
+        summary.textContent =
+          "Daily benchmark changes are unavailable until historical data is refreshed.";
+        return;
+      }
+
+      const leader = available[0];
+      const sign = leader.change >= 0 ? "+" : "";
+      const lead = available.length === commodities.length
+        ? "Leading sector: "
+        : "Leading available sector: ";
+      summary.textContent =
+        lead + sectorNames[leader.key] + " (" + sign +
+        leader.change.toFixed(2) + "%). Latest daily benchmarks; quote dates shown.";
     }
 
     async function loadExchangeRates() {
@@ -1029,6 +1253,10 @@
       } catch (error) {
         priceElement.textContent = "Unavailable";
         dateElement.textContent = "Run the data workflow to refresh";
+        const changeElement = document.getElementById(key + "-change");
+        if (changeElement) {
+          changeElement.textContent = "Daily benchmark change unavailable";
+        }
         console.error(error);
       }
     }
@@ -1038,6 +1266,7 @@
         loadExchangeRates(),
         ...commodities.map(loadCommodity)
       ]);
+      renderSectorPerformance();
       const day = new Date().getDay();
       document.getElementById("market-status").textContent =
         day === 0 || day === 6

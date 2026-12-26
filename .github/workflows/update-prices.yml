@@ -25,6 +25,38 @@ jobs:
           import urllib.request
           import urllib.error
 
+          def fetch_fred_observations(series):
+              url = "https://fred.stlouisfed.org/graph/fredgraph.csv?id=" + series
+              with urllib.request.urlopen(url, timeout=30) as response:
+                  text = response.read().decode("utf-8")
+              reader = csv.DictReader(text.splitlines())
+              if not reader.fieldnames:
+                  raise ValueError("Missing CSV columns for " + series)
+              value_column = reader.fieldnames[-1]
+              observations = []
+              for item in reader:
+                  raw_value = (item.get(value_column) or "").strip()
+                  if not raw_value or raw_value == ".":
+                      continue
+                  value = float(raw_value)
+                  if math.isfinite(value):
+                      observations.append((item["observation_date"], value))
+              return observations
+
+          def add_daily_change(result, observations):
+              if len(observations) < 2:
+                  return
+              previous_date, previous_value = observations[-2]
+              current_value = observations[-1][1]
+              if previous_value == 0:
+                  return
+              result["daily_change_percent"] = round(
+                  (current_value - previous_value) / previous_value * 100,
+                  4
+              )
+              result["previous_date"] = previous_date
+              result["change_source"] = "FRED daily benchmark"
+
           currencies = ("CAD", "EUR", "GBP", "AUD", "JPY")
           fx_url = (
               "https://api.frankfurter.dev/v1/latest"
@@ -65,27 +97,19 @@ jobs:
           ]
 
           for series, name, unit, filename in commodities:
-              url = "https://fred.stlouisfed.org/graph/fredgraph.csv?id=" + series
               try:
-                  with urllib.request.urlopen(url, timeout=30) as response:
-                      text = response.read().decode("utf-8")
-                  reader = csv.DictReader(text.splitlines())
-                  value_column = reader.fieldnames[-1]
-                  latest = None
-                  for item in reader:
-                      raw_value = (item.get(value_column) or "").strip()
-                      if raw_value and raw_value != ".":
-                          latest = (item["observation_date"], raw_value)
-                  if latest is None:
+                  observations = fetch_fred_observations(series)
+                  if not observations:
                       print("Skipping " + name + ": No valid price found")
                       continue
                   result = {
                       "commodity": name,
-                      "price": float(latest[1]),
+                      "price": observations[-1][1],
                       "currency": "USD",
                       "unit": unit,
-                      "date": latest[0]
+                      "date": observations[-1][0]
                   }
+                  add_daily_change(result, observations)
                   with open(filename, "w") as file:
                       json.dump(result, file, indent=2)
                   print(name + " data downloaded successfully")
@@ -99,6 +123,12 @@ jobs:
 
           for series, name, unit, filename, spot_symbol in metals:
               latest = None
+              benchmark_observations = []
+
+              try:
+                  benchmark_observations = fetch_fred_observations(series)
+              except (urllib.error.URLError, urllib.error.HTTPError, ValueError, KeyError) as error:
+                  print(name + " daily benchmark unavailable: " + str(error))
 
               spot_url = "https://api.gold-api.com/price/" + spot_symbol
               try:
@@ -124,25 +154,12 @@ jobs:
                   print(name + " spot source unavailable: " + str(error))
 
               if latest is None:
-                  try:
-                      url = "https://fred.stlouisfed.org/graph/fredgraph.csv?id=" + series
-                      with urllib.request.urlopen(url, timeout=30) as response:
-                          text = response.read().decode("utf-8")
-                      reader = csv.DictReader(text.splitlines())
-                      value_column = reader.fieldnames[-1]
-                      latest_fix = None
-                      for item in reader:
-                          raw_value = (item.get(value_column) or "").strip()
-                          if raw_value and raw_value != ".":
-                              latest_fix = (item["observation_date"], float(raw_value))
-                      if latest_fix is not None:
-                          latest = {
-                              "price": latest_fix[1],
-                              "date": latest_fix[0],
-                              "source": "FRED daily benchmark"
-                          }
-                  except (urllib.error.URLError, urllib.error.HTTPError, ValueError, KeyError, TypeError) as error:
-                      print(name + " FRED source unavailable: " + str(error))
+                  if benchmark_observations:
+                      latest = {
+                          "price": benchmark_observations[-1][1],
+                          "date": benchmark_observations[-1][0],
+                          "source": "FRED daily benchmark"
+                      }
 
               if latest is None:
                   print("Skipping " + name + ": No valid price found")
@@ -156,6 +173,7 @@ jobs:
                   "date": latest["date"],
                   "source": latest["source"]
               }
+              add_daily_change(result, benchmark_observations)
               if latest.get("updated_at"):
                   result["updated_at"] = latest["updated_at"]
 
