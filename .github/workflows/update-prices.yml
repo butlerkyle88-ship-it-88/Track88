@@ -128,11 +128,11 @@ jobs:
               print("Exchange-rate download failed; retaining existing rates: " + str(error))
 
           commodities = [
-              ("DCOILWTICO", "WTI Crude Oil", "barrel", "prices.json"),
-              ("DHHNGSP", "Natural Gas", "MMBtu", "natural-gas.json")
+              ("DCOILWTICO", "WTI Crude Oil", "barrel", "prices.json", "CL=F"),
+              ("DHHNGSP", "Natural Gas", "MMBtu", "natural-gas.json", "NG=F")
           ]
 
-          for series, name, unit, filename in commodities:
+          for series, name, unit, filename, futures_symbol in commodities:
               try:
                   observations = fetch_fred_observations(series)
                   if not observations:
@@ -145,7 +145,20 @@ jobs:
                       "unit": unit,
                       "date": observations[-1][0]
                   }
-                  add_daily_change(result, observations)
+                  benchmark_observations = observations
+                  benchmark_source = "FRED daily benchmark"
+                  try:
+                      benchmark_observations = fetch_yahoo_observations(futures_symbol)
+                      benchmark_source = "Yahoo Finance futures benchmark"
+                  except (
+                      urllib.error.URLError,
+                      urllib.error.HTTPError,
+                      ValueError,
+                      KeyError,
+                      TypeError
+                  ) as error:
+                      print(name + " futures benchmark unavailable; using FRED: " + str(error))
+                  add_daily_change(result, benchmark_observations, benchmark_source)
                   with open(filename, "w") as file:
                       json.dump(result, file, indent=2)
                   print(name + " data downloaded successfully")
