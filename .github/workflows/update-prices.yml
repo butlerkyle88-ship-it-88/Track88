@@ -94,16 +94,28 @@ jobs:
               result["change_source"] = source
 
           def fetch_latest_fundamental(series, label, unit):
-              observations = fetch_fred_observations(series)
-              if not observations:
+              url = (
+                  "https://api.eia.gov/series/?api_key=DEMO_KEY&series_id="
+                  + urllib.parse.quote(series, safe=".,_")
+              )
+              with urllib.request.urlopen(url, timeout=30) as response:
+                  payload = json.load(response)
+              series_data = payload.get("series")
+              if not series_data or not series_data[0].get("data"):
                   raise ValueError("No observations for " + series)
-              date, value = observations[-1]
+              period, raw_value = series_data[0]["data"][0]
+              value = float(raw_value)
+              if not math.isfinite(value):
+                  raise ValueError("Invalid observation for " + series)
+              date = str(period)
+              if len(date) == 8 and date.isdigit():
+                  date = datetime.datetime.strptime(date, "%Y%m%d").date().isoformat()
               return {
                   "label": label,
                   "value": value,
                   "unit": unit,
                   "date": date,
-                  "source": "FRED / U.S. Energy Information Administration"
+                  "source": "U.S. Energy Information Administration"
               }
 
           currencies = ("CAD", "EUR", "GBP", "AUD", "JPY")
@@ -180,12 +192,12 @@ jobs:
                   add_daily_change(result, benchmark_observations, benchmark_source)
                   fundamental_series = {
                       "Crude oil": [
-                          ("WCESTUS1", "U.S. crude oil stocks", "thousand barrels"),
-                          ("WCRFPUS2", "U.S. crude oil production", "thousand barrels/day"),
-                          ("WCRRIUS2", "U.S. refinery crude inputs", "thousand barrels/day")
+                          ("PET.WCESTUS1.W", "U.S. crude oil stocks", "thousand barrels"),
+                          ("PET.WCRFPUS2.W", "U.S. crude oil production", "thousand barrels/day"),
+                          ("PET.WCRRIUS2.W", "U.S. refinery crude inputs", "thousand barrels/day")
                       ],
                       "Natural gas": [
-                          ("WNGSTUS1", "U.S. working gas in storage", "billion cubic feet")
+                          ("NG.NW2_EPG0_SWO_R48_BCF.W", "U.S. working gas in storage", "billion cubic feet")
                       ]
                   }
                   metrics = []
