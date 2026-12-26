@@ -1,12 +1,13 @@
 {
   "commodity": "Gold",
-  "price": 3638.100098,
+  "price": 3636.98999,
   "currency": "USD",
   "unit": "troy oz",
   "date": "2026-12-26",
   "source": "Gold-API spot",
   "daily_change_percent": 0.7765,
+  "change_date": "2026-12-24",
   "previous_date": "2026-12-23",
   "change_source": "Yahoo Finance futures benchmark",
-  "updated_at": "2026-12-26T14:23:44Z"
+  "updated_at": "2026-12-26T14:26:14Z"
 }
