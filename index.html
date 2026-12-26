@@ -352,10 +352,34 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      margin-top: 14px;
+      border: 0;
+      background: transparent;
       color: var(--card-accent);
+      padding: 0;
       font-size: 11px;
       font-weight: 800;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .card-actions {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-top: 14px;
+    }
+
+    .search-stocks {
+      color: #cbd5e1;
+      font-size: 11px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .watchlist-link:hover,
+    .search-stocks:hover {
+      text-decoration: underline;
+      text-underline-offset: 3px;
     }
 
     .watchlist-modal {
@@ -598,7 +622,7 @@
       </section>
 
       <section class="grid" aria-live="polite">
-        <article class="card gold" data-commodity="gold" onclick="openWatchlist('gold')" tabindex="0" role="button" aria-label="Open low-price gold stock watchlist">
+        <article class="card gold" data-commodity="gold">
           <div class="card-inner">
             <div class="card-top">
               <div class="asset-name">
@@ -624,11 +648,14 @@
                 <span class="ticker" title="Illustrative 1.5x gold spot exposure">AGI.TO</span>
               </div>
             </div>
-            <span class="watchlist-link">Open watchlist →</span>
+            <div class="card-actions">
+              <button class="watchlist-link" type="button" onclick="openWatchlist('gold')">Open watchlist →</button>
+              <a class="search-stocks" href="https://www.google.com/search?q=gold+related+stocks+miners+TSX+NYSE" target="_blank" rel="noopener noreferrer">Search related stocks ↗</a>
+            </div>
           </div>
         </article>
 
-        <article class="card silver" data-commodity="silver" onclick="openWatchlist('silver')" tabindex="0" role="button" aria-label="Open low-price silver stock watchlist">
+        <article class="card silver" data-commodity="silver">
           <div class="card-inner">
             <div class="card-top">
               <div class="asset-name">
@@ -653,11 +680,14 @@
                 <span class="ticker">WPM</span>
               </div>
             </div>
-            <span class="watchlist-link">Open watchlist →</span>
+            <div class="card-actions">
+              <button class="watchlist-link" type="button" onclick="openWatchlist('silver')">Open watchlist →</button>
+              <a class="search-stocks" href="https://www.google.com/search?q=silver+related+stocks+miners+TSX+NYSE" target="_blank" rel="noopener noreferrer">Search related stocks ↗</a>
+            </div>
           </div>
         </article>
 
-        <article class="card oil" data-commodity="oil" onclick="openWatchlist('oil')" tabindex="0" role="button" aria-label="Open low-price oil stock watchlist">
+        <article class="card oil" data-commodity="oil">
           <div class="card-inner">
             <div class="card-top">
               <div class="asset-name">
@@ -682,11 +712,14 @@
                 <span class="ticker">CVX</span>
               </div>
             </div>
-            <span class="watchlist-link">Open watchlist →</span>
+            <div class="card-actions">
+              <button class="watchlist-link" type="button" onclick="openWatchlist('oil')">Open watchlist →</button>
+              <a class="search-stocks" href="https://www.google.com/search?q=crude+oil+related+stocks+producers+TSX+NYSE" target="_blank" rel="noopener noreferrer">Search related stocks ↗</a>
+            </div>
           </div>
         </article>
 
-        <article class="card gas" data-commodity="gas" onclick="openWatchlist('gas')" tabindex="0" role="button" aria-label="Open low-price natural gas stock watchlist">
+        <article class="card gas" data-commodity="gas">
           <div class="card-inner">
             <div class="card-top">
               <div class="asset-name">
@@ -711,7 +744,10 @@
                 <span class="ticker">OXY</span>
               </div>
             </div>
-            <span class="watchlist-link">Open watchlist →</span>
+            <div class="card-actions">
+              <button class="watchlist-link" type="button" onclick="openWatchlist('gas')">Open watchlist →</button>
+              <a class="search-stocks" href="https://www.google.com/search?q=natural+gas+related+stocks+producers+TSX+NYSE" target="_blank" rel="noopener noreferrer">Search related stocks ↗</a>
+            </div>
           </div>
         </article>
       </section>
@@ -998,12 +1034,9 @@
     }
 
     document.querySelectorAll("[data-commodity]").forEach((card) => {
-      card.addEventListener("click", () => openWatchlist(card.dataset.commodity));
-      card.addEventListener("keydown", (event) => {
-        if (event.key === "Enter" || event.key === " ") {
-          event.preventDefault();
-          openWatchlist(card.dataset.commodity);
-        }
+      card.addEventListener("click", (event) => {
+        if (event.target.closest("a, button")) return;
+        openWatchlist(card.dataset.commodity);
       });
     });
 
