@@ -690,8 +690,8 @@
             <div class="card-actions">
               <button class="watchlist-link" type="button" onclick="openWatchlist('gold')">Open watchlist →</button>
               <form class="stock-search" data-stock-search>
-                <input type="search" name="query" required placeholder="Search gold-related stocks" aria-label="Search gold-related stocks">
-                <button type="submit">Search ↗</button>
+                <input type="search" name="query" required placeholder="Ticker or company name" aria-label="Search gold stocks on TradingView">
+                <button type="submit">TradingView ↗</button>
               </form>
             </div>
           </div>
@@ -725,8 +725,8 @@
             <div class="card-actions">
               <button class="watchlist-link" type="button" onclick="openWatchlist('silver')">Open watchlist →</button>
               <form class="stock-search" data-stock-search>
-                <input type="search" name="query" required placeholder="Search silver-related stocks" aria-label="Search silver-related stocks">
-                <button type="submit">Search ↗</button>
+                <input type="search" name="query" required placeholder="Ticker or company name" aria-label="Search silver stocks on TradingView">
+                <button type="submit">TradingView ↗</button>
               </form>
             </div>
           </div>
@@ -760,8 +760,8 @@
             <div class="card-actions">
               <button class="watchlist-link" type="button" onclick="openWatchlist('oil')">Open watchlist →</button>
               <form class="stock-search" data-stock-search>
-                <input type="search" name="query" required placeholder="Search oil-related stocks" aria-label="Search oil-related stocks">
-                <button type="submit">Search ↗</button>
+                <input type="search" name="query" required placeholder="Ticker or company name" aria-label="Search oil stocks on TradingView">
+                <button type="submit">TradingView ↗</button>
               </form>
             </div>
           </div>
@@ -795,8 +795,8 @@
             <div class="card-actions">
               <button class="watchlist-link" type="button" onclick="openWatchlist('gas')">Open watchlist →</button>
               <form class="stock-search" data-stock-search>
-                <input type="search" name="query" required placeholder="Search natural-gas stocks" aria-label="Search natural-gas stocks">
-                <button type="submit">Search ↗</button>
+                <input type="search" name="query" required placeholder="Ticker or company name" aria-label="Search natural-gas stocks on TradingView">
+                <button type="submit">TradingView ↗</button>
               </form>
             </div>
           </div>
@@ -1091,25 +1091,14 @@
       });
     });
 
-    const stockSearchTerms = {
-      gold: "gold mining stocks",
-      silver: "silver mining stocks",
-      oil: "crude oil stocks",
-      gas: "natural gas stocks"
-    };
-
     document.querySelectorAll("[data-stock-search]").forEach((form) => {
       form.addEventListener("submit", (event) => {
         event.preventDefault();
         const query = form.querySelector('input[name="query"]').value.trim();
         if (!query) return;
 
-        const commodity = form.closest("[data-commodity]").dataset.commodity;
-        const searchUrl = new URL("https://www.google.com/search");
-        searchUrl.searchParams.set(
-          "q",
-          stockSearchTerms[commodity] + " " + query
-        );
+        const searchUrl = new URL("https://www.tradingview.com/search/");
+        searchUrl.searchParams.set("query", query);
         window.open(searchUrl.toString(), "_blank", "noopener,noreferrer");
       });
     });
