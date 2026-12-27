@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'sha256-sCnYSnOyiw2AOkATmtofQubRXtmtsij6vglMFUzCIfg='; style-src 'self' 'sha256-3GAtc7WsS7wIsA/UIudHFwqBdy2SgCelghyOAhdCuvQ='; img-src 'self' data:; connect-src 'self'; font-src 'self'; frame-src 'none'; form-action 'self'; worker-src 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'sha256-D/RD2wxvpxf7jLaMTzz9MUgDhzDo6gypRA13+nu/0/E='; style-src 'self' 'sha256-ka8nmkj30aYVW3YXG4TCJNACQF507sCxIKP4cKdVYJ8='; img-src 'self' data:; connect-src 'self'; font-src 'self'; frame-src 'none'; form-action 'self'; worker-src 'self'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="theme-color" content="#07111f">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22><rect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%230d1928%22/><text x=%2232%22 y=%2241%22 text-anchor=%22middle%22 font-family=%22Arial%22 font-size=%2224%22 font-weight=%22700%22 fill=%22%2379a9ff%22>88</text></svg>">
@@ -1425,6 +1425,10 @@
       const unitElement = document.getElementById(key + "-unit");
       const changeElement = document.getElementById(key + "-change");
 
+      // A commodity added to the list before its card exists in the markup
+      // must not take the whole render down with it.
+      if (!priceElement || !dateElement || !unitElement || !changeElement) return;
+
       const convertedValue = Number(data.price) * exchangeRates[selectedCurrency];
       priceElement.textContent = new Intl.NumberFormat("en-US", {
         style: "currency",
@@ -1770,6 +1774,7 @@
       });
 
       const list = document.getElementById("performance-list");
+      if (!list) return;
       list.replaceChildren();
       items.forEach((item, index) => {
         const row = document.createElement("li");
@@ -1945,6 +1950,7 @@ async function loadExchangeRates() {
     async function loadCommodity({ key, file, unit }) {
       const priceElement = document.getElementById(key + "-price");
       const dateElement = document.getElementById(key + "-date");
+      if (!priceElement || !dateElement) return;
 
       try {
         const response = await fetch(file, { cache: "no-store" });
@@ -2045,7 +2051,9 @@ async function loadExchangeRates() {
 
     function updateMarketClock() {
       const now = new Date();
-      document.getElementById("local-clock").textContent =
+      const clockElement = document.getElementById("local-clock");
+      if (!clockElement) return;
+      clockElement.textContent =
         new Intl.DateTimeFormat(undefined, {
           weekday: "short",
           month: "short",
@@ -2105,7 +2113,8 @@ async function loadExchangeRates() {
       ]);
       renderSectorPerformance();
       updateMarketClock();
-      document.getElementById("refreshed-at").textContent =
+      const refreshedElement = document.getElementById("refreshed-at");
+      if (refreshedElement) refreshedElement.textContent =
         "Checked " + new Date().toLocaleString([], {
           month: "short",
           day: "numeric",
@@ -2154,7 +2163,8 @@ async function loadExchangeRates() {
         console.warn(error);
       }
 
-      document.getElementById("watchlist-title").textContent = title;
+      const titleElement = document.getElementById("watchlist-title");
+      if (titleElement) titleElement.textContent = title;
       const content = document.getElementById("watchlist-content");
       content.replaceChildren();
       stocks.forEach((stock) => {
