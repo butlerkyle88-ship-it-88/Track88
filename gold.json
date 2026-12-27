@@ -16,5 +16,8 @@
     "source_url": "https://www.gold.org/goldhub/research/gold-demand-trends",
     "report_note": "Use the linked periodic industry report for the latest published estimates."
   },
-  "updated_at": "2026-12-27T20:28:16Z"
+  "updated_at": "2026-12-27T21:34:46Z",
+  "group": "metals",
+  "session_date": "2026-12-22",
+  "stale_days": 0
 }

@@ -15,5 +15,8 @@
     "metrics": [],
     "source_url": "https://icsg.org/",
     "report_note": "Use the linked periodic industry report for the latest published estimates."
-  }
+  },
+  "group": "metals",
+  "session_date": "2026-12-22",
+  "stale_days": 3
 }

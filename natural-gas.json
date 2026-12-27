@@ -21,5 +21,8 @@
       }
     ],
     "source_url": "https://www.eia.gov/naturalgas/storage/"
-  }
+  },
+  "group": "energy",
+  "session_date": "2026-12-22",
+  "stale_days": 5
 }
