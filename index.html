@@ -1246,9 +1246,9 @@
     </p>
   </dialog>
 
-  <script>
-    const commodities = [
-      { key: "gold", file: "./gold.json", unit: "troy oz" },
+   const commodities = [
+     
+ { key: "gold", file: "./gold.json", unit: "troy oz" },
       { key: "silver", file: "./silver.json", unit: "troy oz" },
       { key: "oil", file: "./prices.json", unit: "barrel" },
       { key: "gas", file: "./natural-gas.json", unit: "MMBtu" },
@@ -1350,7 +1350,6 @@
         const sign = estimatedChange >= 0 ? "+" : "";
         return ticker + " " + sign + estimatedChange.toFixed(1) + "%";
       });
-
       estimateElement.textContent =
         "Illustrative spot response · " + estimates.join(" · ");
     }
@@ -1966,6 +1965,5 @@ async function loadExchangeRates() {
         });
       });
     }
-  </script>
 </body>
 </html>
