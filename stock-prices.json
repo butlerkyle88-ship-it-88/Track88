@@ -1,5 +1,6 @@
 {
   "FNV.TO": {
+    "previous_date": "2026-12-23",
     "ticker": "FNV.TO",
     "name": "Franco-Nevada",
     "price": 367.26,
@@ -9,6 +10,7 @@
     "source": "Yahoo Finance daily close"
   },
   "AEM.TO": {
+    "previous_date": "2026-12-23",
     "ticker": "AEM.TO",
     "name": "Agnico Eagle Mines",
     "price": 245.76,
@@ -18,6 +20,7 @@
     "source": "Yahoo Finance daily close"
   },
   "AGI.TO": {
+    "previous_date": "2026-12-23",
     "ticker": "AGI.TO",
     "name": "Alamos Gold",
     "price": 39.93,
