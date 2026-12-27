@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'sha256-3mRMUe41UoP+ZBIauol0tued+l8ArSeDI2+23daN3Fo='; style-src 'self' 'sha256-3GAtc7WsS7wIsA/UIudHFwqBdy2SgCelghyOAhdCuvQ='; img-src 'self' data:; connect-src 'self'; font-src 'self'; frame-src 'none'; form-action 'self'; worker-src 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'sha256-RD8jhGAINtKQTPAGTm2WC0fAYYlIJKL8U0Bapy/T9e4='; style-src 'self' 'sha256-3GAtc7WsS7wIsA/UIudHFwqBdy2SgCelghyOAhdCuvQ='; img-src 'self' data:; connect-src 'self'; font-src 'self'; frame-src 'none'; form-action 'self'; worker-src 'self'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="theme-color" content="#07111f">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22><rect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%230d1928%22/><text x=%2232%22 y=%2241%22 text-anchor=%22middle%22 font-family=%22Arial%22 font-size=%2224%22 font-weight=%22700%22 fill=%22%2379a9ff%22>88</text></svg>">
@@ -1350,11 +1350,11 @@
       const el = document.getElementById("gold-estimate");
       if (!el) return;
       if (!Number.isFinite(spotChange)) {
-        el.textContent = "Illustrative spot response unavailable";
+      el.textContent = "Illustrative producer response unavailable";
         return;
       }
       const exposures = { "FNV.TO": 0.8, "AEM.TO": 1.2, "AGI.TO": 1.5 };
-      el.textContent = "Illustrative spot response · " + Object.entries(exposures)
+      el.textContent = "Illustrative producer response · " + Object.entries(exposures)
         .map(([ticker, x]) => ticker + " " + (spotChange >= 0 ? "+" : "") + (spotChange * x).toFixed(1) + "%")
         .join(" · ");
     }
@@ -1382,9 +1382,12 @@
         data.previous_date
       ) {
         const sign = dailyChange >= 0 ? "+" : "";
-        const sourceLabel = data.change_source === "Yahoo Finance futures benchmark"
+        const changeSource = data.change_source || "";
+        const sourceLabel = changeSource === "Yahoo Finance futures benchmark"
           ? "Yahoo futures"
-          : data.unit === "trust unit" ? "Sprott trust" : "FRED benchmark";
+          : key === "uranium" || data.unit === "trust unit"
+            ? "Sprott trust"
+            : "FRED benchmark";
         const changeDate = data.change_date || data.date;
         changeElement.textContent =
           "Daily " + sign + dailyChange.toFixed(2) +
@@ -1418,9 +1421,7 @@
       }
 
       if (key === "gold") {
-        renderGoldEstimate(
-          data.previous_date ? Number(data.daily_change_percent ?? NaN) : NaN
-        );
+        renderGoldEstimate(Number(data.daily_change_percent ?? NaN));
       }
 
       renderFundamentals(key, data.fundamentals);
@@ -1429,12 +1430,20 @@
     function renderFundamentals(key, fundamentals) {
       if (!fundamentals) return;
 
-      document.getElementById(key + "-supply").textContent =
+      const supplyEl = document.getElementById(key + "-supply");
+      const demandEl = document.getElementById(key + "-demand");
+      const metricsElement = document.getElementById(key + "-metrics");
+      const note = document.getElementById(key + "-fundamental-note");
+      const source = document.getElementById(key + "-fundamental-source");
+
+      // Uranium (and any future card) may ship without a fundamentals block.
+      if (!supplyEl || !demandEl || !metricsElement || !note || !source) return;
+
+      supplyEl.textContent =
         fundamentals.supply || "No supply summary available.";
-      document.getElementById(key + "-demand").textContent =
+      demandEl.textContent =
         fundamentals.demand || "No demand summary available.";
 
-      const metricsElement = document.getElementById(key + "-metrics");
       metricsElement.replaceChildren();
       (fundamentals.metrics || []).forEach((metric) => {
         const row = document.createElement("div");
@@ -1458,13 +1467,11 @@
         metricsElement.appendChild(row);
       });
 
-      const note = document.getElementById(key + "-fundamental-note");
       note.textContent = fundamentals.report_note ||
         (fundamentals.metrics && fundamentals.metrics.length
           ? "Latest reported weekly figures; publication dates are shown."
           : "No numeric series returned; open the source for its latest published data.");
 
-      const source = document.getElementById(key + "-fundamental-source");
       if (fundamentals.source_url) {
         source.href = fundamentals.source_url;
         source.textContent = fundamentals.metrics && fundamentals.metrics.length
@@ -1828,8 +1835,10 @@ async function loadExchangeRates() {
 
     async function initialize() {
       loadedCommodities.length = 0;
+      // Rates must settle before prices render, otherwise a slow rate
+      // response re-renders only the cards that happened to finish first.
+      await loadExchangeRates();
       await Promise.all([
-        loadExchangeRates(),
         loadGoldStocks(),
         ...commodities.map(loadCommodity)
       ]);
