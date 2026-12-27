@@ -275,6 +275,7 @@ jobs:
               except (urllib.error.URLError, urllib.error.HTTPError, ValueError, KeyError) as error:
                   print("Skipping " + name + ": " + str(error))
 
+          # Order: precious metals first, then the base metals.
           metals = [
               (
                   "GOLDAMGBD228NLBM", "Gold", "troy oz", "gold.json", "XAU", "GC=F",
