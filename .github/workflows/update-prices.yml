@@ -317,7 +317,7 @@ jobs:
                   except (urllib.error.URLError, urllib.error.HTTPError, ValueError, KeyError) as error:
                       print(name + " daily benchmark unavailable: " + str(error))
 
-              if not benchmark_observations:
+              if not benchmark_observations and futures_symbol:
                   try:
                       benchmark_observations = fetch_yahoo_observations(futures_symbol)
                       benchmark_source = "Yahoo Finance futures benchmark"
@@ -420,6 +420,9 @@ jobs:
           fi
           if [ -f copper.json ]; then
             git add copper.json
+          fi
+          if [ -f nickel.json ]; then
+            git add nickel.json
           fi
           if [ -f natural-gas.json ]; then
             git add natural-gas.json
