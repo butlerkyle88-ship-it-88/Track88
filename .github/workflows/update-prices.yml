@@ -16,9 +16,6 @@ jobs:
   update-prices:
     runs-on: ubuntu-latest
 
-    env:
-      ALERT_THRESHOLD: "5"
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -321,7 +318,7 @@ jobs:
                   "https://icsg.org/"
               ),
               (
-                  None, "Nickel", "lb", "nickel.json", None, "NI.F",
+                  "PNICKUSDM", "Nickel", "metric ton", "nickel.json", None, None,
                   "Mine production from laterite and sulphide deposits, plus scrap.",
                   "Stainless steel is the largest use, followed by batteries and alloys.",
                   "https://insg.org/"
@@ -415,15 +412,30 @@ jobs:
                       print("Skipping " + name + ": No valid price found")
                   continue
 
+              price_value = latest["price"]
+              if series == "PNICKUSDM":
+                  # FRED reports nickel per metric ton; show it per pound so it
+                  # matches how the other metals are quoted.
+                  price_value = price_value / 2204.62
+                  unit = "lb"
+
               result = {
                   "commodity": name,
-                  "price": latest["price"],
+                  "price": round(price_value, 4),
                   "currency": "USD",
                   "unit": unit,
                   "date": latest["date"],
                   "source": latest["source"]
               }
-              add_daily_change(result, benchmark_observations, benchmark_source)
+              if series == "PNICKUSDM":
+                  # This is a monthly IMF average, not a daily close, so the card
+                  # should not claim a daily move it does not have.
+                  result["period"] = "monthly average"
+                  result["source"] = "IMF via FRED (monthly average)"
+              if series != "PNICKUSDM":
+                  add_daily_change(result, benchmark_observations, benchmark_source)
+              else:
+                  result.pop("daily_change_percent", None)
               result["fundamentals"] = {
                   "supply": supply,
                   "demand": demand,
@@ -456,56 +468,6 @@ jobs:
           print("Session date: " + str(session["date"]))
           PY
 
-      - name: Flag large moves
-        run: |
-          python - <<'PY'
-          import json
-          import os
-
-          threshold = float(os.environ.get("ALERT_THRESHOLD", "5"))
-          files = {
-              "Gold": "gold.json",
-              "Silver": "silver.json",
-              "Copper": "copper.json",
-              "Nickel": "nickel.json",
-              "WTI Crude Oil": "prices.json",
-              "Natural Gas": "natural-gas.json",
-              "Uranium": "uranium.json",
-          }
-
-          movers = []
-          for name, path in files.items():
-              try:
-                  with open(path) as handle:
-                      data = json.load(handle)
-              except (FileNotFoundError, ValueError):
-                  continue
-              change = data.get("daily_change_percent")
-              if change is None:
-                  continue
-              try:
-                  change = float(change)
-              except (TypeError, ValueError):
-                  continue
-              if abs(change) >= threshold:
-                  movers.append((abs(change), name, change, data.get("session_date") or data.get("date")))
-
-          movers.sort(reverse=True)
-          report = {"threshold": threshold, "movers": [
-              {"name": n, "change": c, "date": d} for _, n, c, d in movers
-          ]}
-          with open("movers.json", "w") as handle:
-              json.dump(report, handle, indent=2)
-
-          if not movers:
-              print("No moves of " + str(threshold) + "% or more this session.")
-          else:
-              print("Large moves (" + str(threshold) + "% or more):")
-              for _, name, change, day in movers:
-                  sign = "+" if change >= 0 else ""
-                  print("  " + name + " " + sign + f"{change:.2f}%" + " on " + str(day))
-          PY
-
       - name: Save updated prices
         run: |
           git config user.name "github-actions[bot]"
@@ -522,9 +484,6 @@ jobs:
           fi
           if [ -f nickel.json ]; then
             git add nickel.json
-          fi
-          if [ -f movers.json ]; then
-            git add movers.json
           fi
           if [ -f natural-gas.json ]; then
             git add natural-gas.json
