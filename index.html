@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'sha256-9X3x1gnEr7paU9ISvaVYPI4RpbB8x2KEemUiLTqwos8='; style-src 'self' 'sha256-ka8nmkj30aYVW3YXG4TCJNACQF507sCxIKP4cKdVYJ8='; img-src 'self' data:; connect-src 'self'; font-src 'self'; frame-src 'none'; form-action 'self'; worker-src 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'sha256-jHmVRlLwL8PNEzw8ModYHblfUsQqME5+YQSc6627bxo='; style-src 'self' 'sha256-mErufqhsabjb1fsyZs/iw++jCF/Q70y34pYyN0BqVW0='; img-src 'self' data:; connect-src 'self'; font-src 'self'; frame-src 'none'; form-action 'self'; worker-src 'self'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="theme-color" content="#07111f">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22><rect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%230d1928%22/><text x=%2232%22 y=%2241%22 text-anchor=%22middle%22 font-family=%22Arial%22 font-size=%2224%22 font-weight=%22700%22 fill=%22%2379a9ff%22>88</text></svg>">
@@ -22,6 +22,7 @@
       --oil: #69a7ff;
       --gas: #56d9a3;
       --copper: #d99462;
+      --nickel: #9fb3c8;
       --accent: #79a9ff;
     }
 
@@ -477,6 +478,8 @@
     .card.oil { --card-accent: var(--oil); --card-glow: #69a7ff; }
     .card.gas { --card-accent: var(--gas); --card-glow: #56d9a3; }
     .card.copper { --card-accent: var(--copper); --card-glow: #d99462; }
+
+    .card.nickel { --card-accent: var(--nickel); --card-glow: #9fb3c8; }
     .card.uranium { --card-accent: #c3e66b; --card-glow: #c3e66b; }
 
     .card-inner {
@@ -1005,6 +1008,7 @@
           <p class="eyebrow">Latest session</p>
           <h2 id="performance-title">Commodity sector performance</h2>
           <p class="performance-summary" id="performance-summary">Loading daily benchmark moves…</p>
+        <p class="performance-summary" id="movers-summary" hidden></p>
         </div>
         <ol class="performance-list" id="performance-list">
           <li class="performance-row">Loading sector data…</li>
@@ -1258,6 +1262,55 @@
           </div>
         </article>
 
+        <article class="card nickel" data-commodity="nickel">
+          <div class="card-inner">
+            <div class="card-top">
+              <div class="asset-name">
+                <span class="asset-icon" aria-hidden="true">Ni</span>
+                <div>
+                  <h2>Nickel</h2>
+                  <span class="instrument">LME daily close</span>
+                </div>
+              </div>
+              <span class="live-label">Latest</span>
+            </div>
+            <p class="price" id="nickel-price">Loading...</p>
+            <p class="unit" id="nickel-unit">USD / lb</p>
+            <p class="daily-change" id="nickel-change">Daily benchmark change loading…</p>
+            <details class="fundamentals">
+              <summary>Supply &amp; demand fundamentals</summary>
+              <div class="fundamental-content">
+                <div class="fundamental-drivers">
+                  <div><h3>Supply</h3><p id="nickel-supply">Loading…</p></div>
+                  <div><h3>Demand</h3><p id="nickel-demand">Loading…</p></div>
+                </div>
+                <div class="fundamental-metrics" id="nickel-metrics"></div>
+                <div class="fundamental-sector" id="nickel-sector"></div>
+                <p class="fundamental-note" id="nickel-fundamental-note"></p>
+                <a class="fundamental-source" id="nickel-fundamental-source" target="_blank" rel="noopener noreferrer">Latest industry data ↗</a>
+              </div>
+            </details>
+            <div class="card-bottom">
+              <div class="source-block">
+                <span class="source-label">Source & updated</span>
+                <p class="date" id="nickel-date">Fetching market data</p>
+              </div>
+              <div class="asset-list" aria-label="Related nickel assets">
+                <span class="ticker">VALE</span>
+                <span class="ticker">NILSY</span>
+                <span class="ticker">S32</span>
+              </div>
+            </div>
+            <div class="card-actions">
+              <button class="watchlist-link" type="button" data-watchlist="nickel">Open watchlist →</button>
+              <form class="stock-search" data-stock-search>
+                <input type="search" name="query" required placeholder="Ticker or company name" aria-label="Search nickel stocks on TradingView">
+                <button type="submit">TradingView ↗</button>
+              </form>
+            </div>
+          </div>
+        </article>
+
         <article class="card uranium" data-commodity="uranium">
           <div class="card-inner">
             <div class="card-top">
@@ -1350,6 +1403,7 @@
       { key: "oil", file: "./prices.json", unit: "barrel" },
       { key: "gas", file: "./natural-gas.json", unit: "MMBtu" },
       { key: "copper", file: "./copper.json", unit: "lb" },
+      { key: "nickel", file: "./nickel.json", unit: "lb" },
       { key: "uranium", file: "./uranium.json", unit: "trust unit" }
     ];
 
@@ -1389,6 +1443,14 @@
         stocks: [
           { ticker: "TOU.TO", name: "Tourmaline Oil", lens: "Low-cost producer", description: "Large Canadian gas producer with lower-cost operations and exposure to North American gas markets." },
           { ticker: "OVV.TO", name: "Ovintiv", lens: "Diversified producer", description: "North American energy producer with gas and liquids exposure across multiple operating basins." }
+        ]
+      },
+      nickel: {
+        title: "Nickel · Related producers",
+        stocks: [
+          { ticker: "VALE", name: "Vale", lens: "Diversified miner", description: "Large base-metals producer with nickel operations across Canada and Indonesia." },
+          { ticker: "S32.AX", name: "South32", lens: "Diversified miner", description: "Miner with nickel and other base-metals exposure." },
+          { ticker: "TLO.TO", name: "Talisker Resources", lens: "Developer", description: "Small-scale exploration exposure, with correspondingly higher risk." }
         ]
       },
       copper: {
@@ -1613,6 +1675,30 @@
           "price. Diversified miners give copper exposure alongside other metals, which " +
           "dampens the effect of any single commodity's move."
       },
+      nickel: {
+        overview:
+          "Nickel is mostly an industrial metal, and stainless steel is what " +
+          "sets its price. Its other fast-growing use is in the batteries of " +
+          "electric vehicles, which ties part of its demand to that industry.",
+        supply:
+          "Two kinds of deposit matter: laterite ores, worked cheaply at scale in " +
+          "Indonesia, and sulphide ores, which are easier to process but scarcer. " +
+          "Indonesian output has grown fast and now dominates the market.",
+        demand:
+          "Stainless steel takes the great majority, with alloys, plating and " +
+          "batteries making up the rest. Battery demand is small in tonnage today " +
+          "but is the part the market watches for growth.",
+        drivers: [
+          ["Indonesian supply", "Rapid growth in Indonesian output has repeatedly pushed the price down."],
+          ["Stainless demand", "Chinese stainless production is the single biggest demand signal."],
+          ["Battery chemisty", "Which battery chemistry wins decides how much nickel is needed."],
+          ["Export policy", "Indonesian export rules can change the price sharply and quickly."]
+        ],
+        equities:
+          "Producers carry both the nickel price and their orebody's cost position. " +
+          "Because Indonesian laterite costs are low, higher-cost producers struggle " +
+          "whenever the price falls toward that floor."
+      },
       uranium: {
         overview:
           "Uranium is bought under long-term contracts rather than on a screen, so the " +
@@ -1749,28 +1835,30 @@
       }
     }
 
-    // One "as of" date for the whole page, taken from the newest session_date
-    // any commodity file carries. Ranking only runs when the figures agree.
-    function sessionInfo() {
-      const loaded = new Map(loadedCommodities.map((c) => [c.key, c.data]));
-      const dated = commodities
-        .map(({ key }) => {
-          const data = loaded.get(key);
-          const day = data && (data.session_date || data.change_date || data.date);
-          return { key, data, day: day ? String(day).slice(0, 10) : null };
-        })
-        .filter((row) => row.day);
-
-      const newest = dated.map((row) => row.day).sort().pop() || null;
-      const allSame = dated.length > 1 && dated.every((row) => row.day === newest);
-      return { loaded, dated, newest, allSame };
-    }
-
-    // "3 days old", or nothing when the data is current.
-    function lagLabel(data) {
-      const lag = Number(data && data.stale_days);
-      if (!Number.isFinite(lag) || lag <= 0) return "";
-      return lag === 1 ? "1 day old" : lag + " days old";
+    async function renderMovers() {
+      const el = document.getElementById("movers-summary");
+      if (!el) return;
+      try {
+        const response = await fetch("./movers.json", { cache: "no-store" });
+        if (!response.ok) throw new Error("No movers file");
+        const data = await response.json();
+        const movers = Array.isArray(data.movers) ? data.movers : [];
+        const threshold = data.threshold || 5;
+        el.hidden = false;
+        if (movers.length === 0) {
+          el.textContent = "No commodity moved " + threshold +
+            "% or more in the latest session.";
+          return;
+        }
+        const parts = movers.slice(0, 4).map((m) => {
+          const sign = Number(m.change) >= 0 ? "+" : "";
+          return m.name + " " + sign + Number(m.change).toFixed(2) + "%";
+        });
+        el.textContent = "Largest moves (" + threshold + "% or more): " +
+          parts.join(" · ");
+      } catch (error) {
+        el.hidden = true;
+      }
     }
 
     function renderSectorPerformance() {
@@ -1780,20 +1868,19 @@
         oil: "Crude oil",
         gas: "Natural gas",
         copper: "Copper",
+        nickel: "Nickel",
         uranium: "Uranium"
       };
-      const { loaded: loadedByKey, newest, allSame } = sessionInfo();
+      const loadedByKey = new Map(
+        loadedCommodities.map((commodity) => [commodity.key, commodity.data])
+      );
       const items = commodities.map(({ key }) => {
         const data = loadedByKey.get(key);
         const change = data ? Number(data.daily_change_percent) : Number.NaN;
-        const day = data && String(data.session_date || data.change_date || data.date || "").slice(0, 10);
-        // A move from a different session is not comparable to the others,
-        // so it is shown but never ranked against them.
         const hasChange = Number.isFinite(change) &&
           data.daily_change_percent !== undefined &&
-          Boolean(data.previous_date) &&
-          (!allSame || day === newest);
-        return { key, data, change, hasChange, day, comparable: !allSame || day === newest };
+          Boolean(data.previous_date);
+        return { key, data, change, hasChange };
       }).sort((left, right) => {
         if (left.hasChange !== right.hasChange) return left.hasChange ? -1 : 1;
         return left.hasChange ? right.change - left.change : 0;
@@ -1818,13 +1905,10 @@
         if (item.data && item.data.date) {
           const dates = document.createElement("span");
           dates.className = "performance-date";
-          const lag = lagLabel(item.data);
           dates.textContent = item.hasChange
             ? (item.data.change_date || item.data.date) + " vs " + item.data.previous_date +
-              " · " + (item.data.change_source || item.data.source) +
-              (lag ? " · " + lag : "")
-            : (item.day ? "Dated " + item.day + (lag ? " · " + lag : "") + ", not ranked against other sessions"
-                        : "Daily change unavailable");
+              " · " + (item.data.change_source || item.data.source)
+            : "Daily change unavailable";
           name.appendChild(dates);
         } else {
           const unavailable = document.createElement("span");
@@ -1850,22 +1934,9 @@
 
       const available = items.filter((item) => item.hasChange);
       const summary = document.getElementById("performance-summary");
-      if (!summary) return;
       if (available.length === 0) {
-        summary.textContent = allSame
-          ? "Daily benchmark changes are unavailable until historical data is refreshed."
-          : "These sectors are dated differently, so they are not ranked against each other." +
-            (newest ? " Latest session shown: " + newest + "." : "");
-        return;
-      }
-      if (!allSame) {
         summary.textContent =
-          "Ranking only the sectors dated " + newest + ", the session they share. " +
-          (available.length === 1 ? "1 sector qualifies." : available.length + " sectors qualify.");
-        const onlyLeader = available[0];
-        const onlySign = onlyLeader.change >= 0 ? "+" : "";
-        summary.textContent += " Leading: " + sectorNames[onlyLeader.key] + " (" +
-          onlySign + onlyLeader.change.toFixed(2) + "%).";
+          "Daily benchmark changes are unavailable until historical data is refreshed.";
         return;
       }
 
@@ -2154,6 +2225,7 @@ async function loadExchangeRates() {
         ...commodities.map(loadCommodity)
       ]);
       renderSectorPerformance();
+      renderMovers();
       updateMarketClock();
       const refreshedElement = document.getElementById("refreshed-at");
       if (refreshedElement) refreshedElement.textContent =
