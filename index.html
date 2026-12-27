@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'sha256-+bedGNJ4JzFawQcg/ByJ/A/7uMI9+sFYYasWuEl0Zj8='; style-src 'self' 'sha256-Htb/rgez+FZwxEQwlCGAaYvW5y1vgXIwE7QC8wd4b7E='; img-src 'self' data:; connect-src 'self'; font-src 'self'; frame-src 'none'; form-action 'self'; worker-src 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'sha256-3mRMUe41UoP+ZBIauol0tued+l8ArSeDI2+23daN3Fo='; style-src 'self' 'sha256-3GAtc7WsS7wIsA/UIudHFwqBdy2SgCelghyOAhdCuvQ='; img-src 'self' data:; connect-src 'self'; font-src 'self'; frame-src 'none'; form-action 'self'; worker-src 'self'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="theme-color" content="#07111f">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22><rect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%230d1928%22/><text x=%2232%22 y=%2241%22 text-anchor=%22middle%22 font-family=%22Arial%22 font-size=%2224%22 font-weight=%22700%22 fill=%22%2379a9ff%22>88</text></svg>">
@@ -435,6 +435,7 @@
     .card.oil { --card-accent: var(--oil); --card-glow: #69a7ff; }
     .card.gas { --card-accent: var(--gas); --card-glow: #56d9a3; }
     .card.copper { --card-accent: var(--copper); --card-glow: #d99462; }
+    .card.uranium { --card-accent: #c3e66b; --card-glow: #c3e66b; }
 
     .card-inner {
       position: relative;
@@ -1209,6 +1210,42 @@
             </div>
           </div>
         </article>
+
+        <article class="card uranium" data-commodity="uranium">
+          <div class="card-inner">
+            <div class="card-top">
+              <div class="asset-name">
+                <span class="asset-icon" aria-hidden="true">U</span>
+                <div>
+                  <h2>Uranium</h2>
+                  <span class="instrument">Sprott uranium trust (not spot)</span>
+                </div>
+              </div>
+              <span class="live-label">Latest</span>
+            </div>
+            <p class="price" id="uranium-price">Loading...</p>
+            <p class="unit" id="uranium-unit">USD / trust unit</p>
+            <p class="daily-change" id="uranium-change">Daily benchmark change loading…</p>
+            <div class="card-bottom">
+              <div class="source-block">
+                <span class="source-label">Source & updated</span>
+                <p class="date" id="uranium-date">Fetching market data</p>
+              </div>
+              <div class="asset-list" aria-label="Related uranium assets">
+                <span class="ticker">CCO</span>
+                <span class="ticker">NXE</span>
+                <span class="ticker">DML</span>
+              </div>
+            </div>
+            <div class="card-actions">
+              <button class="watchlist-link" type="button" data-watchlist="uranium">Open watchlist →</button>
+              <form class="stock-search" data-stock-search>
+                <input type="search" name="query" required placeholder="Ticker or company name" aria-label="Search uranium stocks on TradingView">
+                <button type="submit">TradingView ↗</button>
+              </form>
+            </div>
+          </div>
+        </article>
       </section>
 
       
@@ -1252,10 +1289,19 @@
       { key: "silver", file: "./silver.json", unit: "troy oz" },
       { key: "oil", file: "./prices.json", unit: "barrel" },
       { key: "gas", file: "./natural-gas.json", unit: "MMBtu" },
-      { key: "copper", file: "./copper.json", unit: "lb" }
+      { key: "copper", file: "./copper.json", unit: "lb" },
+      { key: "uranium", file: "./uranium.json", unit: "trust unit" }
     ];
 
     const watchlists = {
+      uranium: {
+        title: "Uranium · Related producers",
+        stocks: [
+          { ticker: "CCO.TO", name: "Cameco", lens: "Producer", description: "Canadian uranium producer." },
+          { ticker: "NXE.TO", name: "NexGen Energy", lens: "Developer", description: "Uranium project developer." },
+          { ticker: "DML.TO", name: "Denison Mines", lens: "Developer", description: "Uranium company focused on Saskatchewan." }
+        ]
+      },
       gold: {
         title: "Gold · Low-price value watchlist",
         stocks: [
@@ -1338,7 +1384,7 @@
         const sign = dailyChange >= 0 ? "+" : "";
         const sourceLabel = data.change_source === "Yahoo Finance futures benchmark"
           ? "Yahoo futures"
-          : "FRED benchmark";
+          : data.unit === "trust unit" ? "Sprott trust" : "FRED benchmark";
         const changeDate = data.change_date || data.date;
         changeElement.textContent =
           "Daily " + sign + dailyChange.toFixed(2) +
@@ -1437,7 +1483,8 @@
         silver: "Silver",
         oil: "Crude oil",
         gas: "Natural gas",
-        copper: "Copper"
+        copper: "Copper",
+        uranium: "Uranium"
       };
       const loadedByKey = new Map(
         loadedCommodities.map((commodity) => [commodity.key, commodity.data])
@@ -1474,7 +1521,7 @@
           dates.className = "performance-date";
           dates.textContent = item.hasChange
             ? (item.data.change_date || item.data.date) + " vs " + item.data.previous_date +
-              " · " + item.data.change_source
+              " · " + (item.data.change_source || item.data.source)
             : "Daily change unavailable";
           name.appendChild(dates);
         } else {
