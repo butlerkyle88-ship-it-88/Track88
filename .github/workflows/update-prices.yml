@@ -269,11 +269,13 @@ jobs:
                   }
                   with open(filename, "w") as file:
                       json.dump(result, file, indent=2)
+                  result["group"] = "energy"
                   written.append((filename, result))
                   print(name + " data downloaded successfully")
               except (urllib.error.URLError, urllib.error.HTTPError, ValueError, KeyError) as error:
                   print("Skipping " + name + ": " + str(error))
 
+          # Order matters: precious metals first, then the base metals.
           metals = [
               (
                   "GOLDAMGBD228NLBM", "Gold", "troy oz", "gold.json", "XAU", "GC=F",
@@ -292,6 +294,12 @@ jobs:
                   "Mine production and recycling, including scrap recovery.",
                   "Construction, power infrastructure, transport, and electronics.",
                   "https://icsg.org/"
+              ),
+              (
+                  None, "Nickel", "lb", "nickel.json", None, "NI=F",
+                  "Mine production from laterite and sulphide deposits, plus scrap.",
+                  "Stainless steel is the largest use, followed by batteries and alloys.",
+                  "https://insg.org/"
               )
           ]
 
@@ -379,6 +387,7 @@ jobs:
 
               with open(filename, "w") as file:
                   json.dump(result, file, indent=2)
+              result["group"] = "metals"
               written.append((filename, result))
 
               print(name + " data downloaded successfully")
