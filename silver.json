@@ -5,7 +5,7 @@
   "unit": "troy oz",
   "date": "2026-12-27",
   "source": "Gold-API spot",
-  "daily_change_percent": 3.1162,
+  "daily_change_percent": 3.2537,
   "change_date": "2026-12-24",
   "previous_date": "2026-12-23",
   "change_source": "Yahoo Finance futures benchmark",
@@ -16,5 +16,5 @@
     "source_url": "https://silverinstitute.org/silver-supply-demand/",
     "report_note": "Use the linked periodic industry report for the latest published estimates."
   },
-  "updated_at": "2026-12-27T06:09:14Z"
+  "updated_at": "2026-12-27T07:10:14Z"
 }
