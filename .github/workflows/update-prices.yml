@@ -16,6 +16,9 @@ jobs:
   update-prices:
     runs-on: ubuntu-latest
 
+    env:
+      ALERT_THRESHOLD: "5"
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -405,6 +408,50 @@ jobs:
               )
 
           print("Session date: " + str(session["date"]))
+          PY
+
+      - name: Flag large moves
+        run: |
+          python - <<'PY'
+          import json
+          import os
+
+          threshold = float(os.environ.get("ALERT_THRESHOLD", "5"))
+          files = {
+              "Gold": "gold.json",
+              "Silver": "silver.json",
+              "Copper": "copper.json",
+              "Nickel": "nickel.json",
+              "WTI Crude Oil": "prices.json",
+              "Natural Gas": "natural-gas.json",
+              "Uranium": "uranium.json",
+          }
+
+          movers = []
+          for name, path in files.items():
+              try:
+                  with open(path) as handle:
+                      data = json.load(handle)
+              except (FileNotFoundError, ValueError):
+                  continue
+              change = data.get("daily_change_percent")
+              if change is None:
+                  continue
+              try:
+                  change = float(change)
+              except (TypeError, ValueError):
+                  continue
+              if abs(change) >= threshold:
+                  movers.append((abs(change), name, change, data.get("session_date") or data.get("date")))
+
+          movers.sort(reverse=True)
+          if not movers:
+              print("No moves of " + str(threshold) + "% or more this session.")
+          else:
+              print("Large moves (" + str(threshold) + "% or more):")
+              for _, name, change, day in movers:
+                  sign = "+" if change >= 0 else ""
+                  print("  " + name + " " + sign + f"{change:.2f}%" + " on " + str(day))
           PY
 
       - name: Save updated prices
