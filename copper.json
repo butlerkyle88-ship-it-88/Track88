@@ -1,11 +1,11 @@
 {
   "commodity": "Copper",
-  "price": 5.454999923706055,
+  "price": 5.513500213623047,
   "currency": "USD",
   "unit": "lb",
   "date": "2026-12-24",
   "source": "Yahoo Finance futures benchmark",
-  "daily_change_percent": 0.8132,
+  "daily_change_percent": 1.8943,
   "change_date": "2026-12-24",
   "previous_date": "2026-12-23",
   "change_source": "Yahoo Finance futures benchmark",
