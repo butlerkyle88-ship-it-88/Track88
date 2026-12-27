@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'sha256-jHmVRlLwL8PNEzw8ModYHblfUsQqME5+YQSc6627bxo='; style-src 'self' 'sha256-mErufqhsabjb1fsyZs/iw++jCF/Q70y34pYyN0BqVW0='; img-src 'self' data:; connect-src 'self'; font-src 'self'; frame-src 'none'; form-action 'self'; worker-src 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'sha256-vAV0jqz/JKKqbscn8YRHwjRsD64imaK9yErttXEuFOo='; style-src 'self' 'sha256-mErufqhsabjb1fsyZs/iw++jCF/Q70y34pYyN0BqVW0='; img-src 'self' data:; connect-src 'self'; font-src 'self'; frame-src 'none'; form-action 'self'; worker-src 'self'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="theme-color" content="#07111f">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22><rect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%230d1928%22/><text x=%2232%22 y=%2241%22 text-anchor=%22middle%22 font-family=%22Arial%22 font-size=%2224%22 font-weight=%22700%22 fill=%22%2379a9ff%22>88</text></svg>">
@@ -1269,14 +1269,14 @@
                 <span class="asset-icon" aria-hidden="true">Ni</span>
                 <div>
                   <h2>Nickel</h2>
-                  <span class="instrument">LME daily close</span>
+                  <span class="instrument">Global price, monthly average</span>
                 </div>
               </div>
               <span class="live-label">Latest</span>
             </div>
             <p class="price" id="nickel-price">Loading...</p>
             <p class="unit" id="nickel-unit">USD / lb</p>
-            <p class="daily-change" id="nickel-change">Daily benchmark change loading…</p>
+            <p class="daily-change" id="nickel-change">Monthly average loading…</p>
             <details class="fundamentals">
               <summary>Supply &amp; demand fundamentals</summary>
               <div class="fundamental-content">
@@ -1297,8 +1297,8 @@
               </div>
               <div class="asset-list" aria-label="Related nickel assets">
                 <span class="ticker">VALE</span>
-                <span class="ticker">NILSY</span>
                 <span class="ticker">S32</span>
+                <span class="ticker">TLO</span>
               </div>
             </div>
             <div class="card-actions">
@@ -1524,7 +1524,10 @@
           (data.change_source || "Daily benchmark") + " · " +
           data.previous_date + " to " + changeDate;
       } else {
-        changeElement.textContent = "Daily benchmark change unavailable";
+        changeElement.textContent =
+          data.period === "monthly average"
+            ? "Monthly average · " + (data.date || "")
+            : "Daily benchmark change unavailable";
         changeElement.className = "daily-change";
         changeElement.removeAttribute("title");
       }
@@ -1691,7 +1694,7 @@
         drivers: [
           ["Indonesian supply", "Rapid growth in Indonesian output has repeatedly pushed the price down."],
           ["Stainless demand", "Chinese stainless production is the single biggest demand signal."],
-          ["Battery chemisty", "Which battery chemistry wins decides how much nickel is needed."],
+          ["Battery chemistry", "Which battery chemistry wins decides how much nickel is needed."],
           ["Export policy", "Indonesian export rules can change the price sharply and quickly."]
         ],
         equities:
@@ -1835,6 +1838,30 @@
       }
     }
 
+    // One "as of" date for the whole page, taken from the newest session_date
+    // any commodity file carries. Ranking only runs when the figures agree.
+    function sessionInfo() {
+      const loaded = new Map(loadedCommodities.map((c) => [c.key, c.data]));
+      const dated = commodities
+        .map(({ key }) => {
+          const data = loaded.get(key);
+          const day = data && (data.session_date || data.change_date || data.date);
+          return { key, data, day: day ? String(day).slice(0, 10) : null };
+        })
+        .filter((row) => row.day);
+
+      const newest = dated.map((row) => row.day).sort().pop() || null;
+      const allSame = dated.length > 1 && dated.every((row) => row.day === newest);
+      return { loaded, dated, newest, allSame };
+    }
+
+    // "3 days old", or nothing when the data is current.
+    function lagLabel(data) {
+      const lag = Number(data && data.stale_days);
+      if (!Number.isFinite(lag) || lag <= 0) return "";
+      return lag === 1 ? "1 day old" : lag + " days old";
+    }
+
     async function renderMovers() {
       const el = document.getElementById("movers-summary");
       if (!el) return;
@@ -1846,16 +1873,14 @@
         const threshold = data.threshold || 5;
         el.hidden = false;
         if (movers.length === 0) {
-          el.textContent = "No commodity moved " + threshold +
-            "% or more in the latest session.";
+          el.textContent = "No commodity moved " + threshold + "% or more in the latest session.";
           return;
         }
         const parts = movers.slice(0, 4).map((m) => {
           const sign = Number(m.change) >= 0 ? "+" : "";
           return m.name + " " + sign + Number(m.change).toFixed(2) + "%";
         });
-        el.textContent = "Largest moves (" + threshold + "% or more): " +
-          parts.join(" · ");
+        el.textContent = "Largest moves (" + threshold + "% or more): " + parts.join(" · ");
       } catch (error) {
         el.hidden = true;
       }
@@ -1871,16 +1896,18 @@
         nickel: "Nickel",
         uranium: "Uranium"
       };
-      const loadedByKey = new Map(
-        loadedCommodities.map((commodity) => [commodity.key, commodity.data])
-      );
+      const { loaded: loadedByKey, newest, allSame } = sessionInfo();
       const items = commodities.map(({ key }) => {
         const data = loadedByKey.get(key);
         const change = data ? Number(data.daily_change_percent) : Number.NaN;
+        const day = data && String(data.session_date || data.change_date || data.date || "").slice(0, 10);
+        // A move from a different session is not comparable to the others,
+        // so it is shown but never ranked against them.
         const hasChange = Number.isFinite(change) &&
           data.daily_change_percent !== undefined &&
-          Boolean(data.previous_date);
-        return { key, data, change, hasChange };
+          Boolean(data.previous_date) &&
+          (!allSame || day === newest);
+        return { key, data, change, hasChange, day, comparable: !allSame || day === newest };
       }).sort((left, right) => {
         if (left.hasChange !== right.hasChange) return left.hasChange ? -1 : 1;
         return left.hasChange ? right.change - left.change : 0;
@@ -1905,10 +1932,13 @@
         if (item.data && item.data.date) {
           const dates = document.createElement("span");
           dates.className = "performance-date";
+          const lag = lagLabel(item.data);
           dates.textContent = item.hasChange
             ? (item.data.change_date || item.data.date) + " vs " + item.data.previous_date +
-              " · " + (item.data.change_source || item.data.source)
-            : "Daily change unavailable";
+              " · " + (item.data.change_source || item.data.source) +
+              (lag ? " · " + lag : "")
+            : (item.day ? "Dated " + item.day + (lag ? " · " + lag : "") + ", not ranked against other sessions"
+                        : "Daily change unavailable");
           name.appendChild(dates);
         } else {
           const unavailable = document.createElement("span");
@@ -1934,9 +1964,22 @@
 
       const available = items.filter((item) => item.hasChange);
       const summary = document.getElementById("performance-summary");
+      if (!summary) return;
       if (available.length === 0) {
+        summary.textContent = allSame
+          ? "Daily benchmark changes are unavailable until historical data is refreshed."
+          : "These sectors are dated differently, so they are not ranked against each other." +
+            (newest ? " Latest session shown: " + newest + "." : "");
+        return;
+      }
+      if (!allSame) {
         summary.textContent =
-          "Daily benchmark changes are unavailable until historical data is refreshed.";
+          "Ranking only the sectors dated " + newest + ", the session they share. " +
+          (available.length === 1 ? "1 sector qualifies." : available.length + " sectors qualify.");
+        const onlyLeader = available[0];
+        const onlySign = onlyLeader.change >= 0 ? "+" : "";
+        summary.textContent += " Leading: " + sectorNames[onlyLeader.key] + " (" +
+          onlySign + onlyLeader.change.toFixed(2) + "%).";
         return;
       }
 
@@ -2097,7 +2140,10 @@ async function loadExchangeRates() {
         dateElement.textContent = "Run the data workflow to refresh";
         const changeElement = document.getElementById(key + "-change");
         if (changeElement) {
-          changeElement.textContent = "Daily benchmark change unavailable";
+          changeElement.textContent =
+          data.period === "monthly average"
+            ? "Monthly average · " + (data.date || "")
+            : "Daily benchmark change unavailable";
         }
         console.error(error);
       }
