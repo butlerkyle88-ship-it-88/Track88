@@ -23,111 +23,88 @@ jobs:
       - name: Download stock prices
         run: |
           python - <<'PY'
-          import json
-          import math
-          import datetime
-          import urllib.request
-          import urllib.parse
+          import json, math, datetime, urllib.request, urllib.parse
+          from zoneinfo import ZoneInfo
 
-          stocks = {
-              "FNV.TO": "Franco-Nevada",
-              "AEM.TO": "Agnico Eagle Mines",
-              "AGI.TO": "Alamos Gold"
+          GOLD_CARDS = {"FNV.TO": "Franco-Nevada", "AEM.TO": "Agnico Eagle Mines", "AGI.TO": "Alamos Gold"}
+
+          # sector: (commodity futures symbol, companies to compare)
+          SECTORS = {
+              "gold": ("GC=F", ["FNV.TO", "AEM.TO", "AGI.TO", "ABX.TO", "K.TO"]),
+              "silver": ("SI=F", ["PAAS", "WPM.TO", "AG", "HL", "CDE", "FSM"]),
+              "oil": ("CL=F", ["CNQ.TO", "CVE.TO", "SU.TO", "IMO.TO", "WCP.TO", "BTE.TO"]),
+              "gas": ("NG=F", ["TOU.TO", "OVV.TO", "PEY.TO", "BIR.TO", "AAV.TO"]),
+              "copper": ("HG=F", ["FCX", "SCCO", "BHP", "TECK-B.TO", "FM.TO", "CS.TO"]),
           }
 
-          try:
-              with open("stock-prices.json") as f:
-                  results = json.load(f)
-              if not isinstance(results, dict):
-                  results = {}
-          except (FileNotFoundError, ValueError):
-              results = {}
+          def quote(ticker):
+              url = ("https://query1.finance.yahoo.com/v8/finance/chart/"
+                     + urllib.parse.quote(ticker, safe="") + "?range=10d&interval=1d")
+              request = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+              with urllib.request.urlopen(request, timeout=30) as response:
+                  result = json.load(response)["chart"]["result"][0]
+              meta = result["meta"]
+              zone = ZoneInfo(meta.get("exchangeTimezoneName", "America/New_York"))
+              days = []
+              for stamp, close in zip(result["timestamp"], result["indicators"]["quote"][0]["close"]):
+                  if close is not None and math.isfinite(close) and close > 0:
+                      days.append((datetime.datetime.fromtimestamp(stamp, zone).date().isoformat(), close))
+              date, price = days[-1]
+              change = None
+              if len(days) >= 2:
+                  change = round((price - days[-2][1]) / days[-2][1] * 100, 2)
+              return {"ticker": ticker, "name": meta.get("shortName", ticker),
+                      "price": round(price, 2), "currency": meta["currency"],
+                      "daily_change_percent": change, "date": date,
+                      "source": "Yahoo Finance daily close"}
 
-          for ticker, name in stocks.items():
+          def try_quote(ticker):
               try:
-                  symbol = urllib.parse.quote(ticker, safe="")
-                  url = (
-                      "https://query1.finance.yahoo.com/v8/finance/chart/"
-                      + symbol
-                      + "?range=10d&interval=1d"
-                  )
-
-                  request = urllib.request.Request(
-                      url,
-                      headers={"User-Agent": "Mozilla/5.0"}
-                  )
-
-                  with urllib.request.urlopen(
-                      request, timeout=30
-                  ) as response:
-                      data = json.load(response)
-
-                  chart = data["chart"]
-                  if chart.get("error"):
-                      raise ValueError(str(chart["error"]))
-
-                  result = chart["result"][0]
-                  timestamps = result.get("timestamp", [])
-                  closes = result["indicators"]["quote"][0]["close"]
-                  currency = result.get("meta", {}).get("currency")
-
-                  if not currency:
-                      raise ValueError("Missing currency")
-
-                  observations = []
-
-                  for timestamp, close in zip(timestamps, closes):
-                      if close is None:
-                          continue
-
-                      price = float(close)
-
-                      if not math.isfinite(price) or price <= 0:
-                          continue
-
-                      date = datetime.datetime.fromtimestamp(
-                          timestamp,
-                          datetime.timezone.utc
-                      ).date().isoformat()
-
-                      observations.append((date, price))
-
-                  if not observations:
-                      raise ValueError("No valid stock prices")
-
-                  latest_date, latest_price = observations[-1]
-
-                  change = None
-
-                  if len(observations) >= 2:
-                      previous_price = observations[-2][1]
-                      change = round(
-                          (latest_price - previous_price)
-                          / previous_price * 100,
-                          2
-                      )
-
-                  results[ticker] = {
-                      "name": name,
-                      "ticker": ticker,
-                      "price": round(latest_price, 2),
-                      "currency": currency,
-                      "daily_change_percent": change,
-                      "date": latest_date,
-                      "source": "Yahoo Finance daily close"
-                  }
-
-                  print(ticker, "updated successfully")
-
+                  return quote(ticker)
               except Exception as error:
                   print(ticker, "update failed:", error)
+                  return None
 
-          if not results:
+          def load(path):
+              try:
+                  with open(path) as f:
+                      data = json.load(f)
+                  return data if isinstance(data, dict) else {}
+              except (FileNotFoundError, ValueError):
+                  return {}
+
+          def save(path, data):
+              with open(path, "w") as f:
+                  json.dump(data, f, indent=2)
+
+          prices = load("stock-prices.json")
+          trending = load("trending.json")
+          updated = 0
+
+          for sector, (future, tickers) in SECTORS.items():
+              commodity = try_quote(future)
+              quotes = [q for q in map(try_quote, tickers) if q]
+              updated += len(quotes)
+              if sector == "gold":
+                  for q in quotes:
+                      if q["ticker"] in GOLD_CARDS:
+                          prices[q["ticker"]] = {**q, "name": GOLD_CARDS[q["ticker"]]}
+              if not commodity or not commodity["daily_change_percent"] or not quotes:
+                  continue
+              move = commodity["daily_change_percent"]
+              direction = 1 if move > 0 else -1
+              latest = max(q["date"] for q in quotes)
+              matches = [q for q in quotes
+                         if q["date"] == latest and (q["daily_change_percent"] or 0) * direction > 0]
+              matches.sort(key=lambda q: q["daily_change_percent"] * direction, reverse=True)
+              trending[sector] = {"date": latest, "commodity_change_percent": move,
+                                  "commodity_date": commodity["date"], "stocks": matches[:3]}
+
+          if not updated:
               raise RuntimeError("No stock data available")
 
-          with open("stock-prices.json", "w") as f:
-              json.dump(results, f, indent=2)
-
+          save("stock-prices.json", prices)
+          save("trending.json", trending)
           print("Stock price update completed")
           PY
 
@@ -136,7 +113,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          git add stock-prices.json
+          git add stock-prices.json trending.json
 
           if ! git diff --cached --quiet; then
             git commit -m "Update stock prices"
