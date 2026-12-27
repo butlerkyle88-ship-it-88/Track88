@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'sha256-RD8jhGAINtKQTPAGTm2WC0fAYYlIJKL8U0Bapy/T9e4='; style-src 'self' 'sha256-3GAtc7WsS7wIsA/UIudHFwqBdy2SgCelghyOAhdCuvQ='; img-src 'self' data:; connect-src 'self'; font-src 'self'; frame-src 'none'; form-action 'self'; worker-src 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'sha256-sCnYSnOyiw2AOkATmtofQubRXtmtsij6vglMFUzCIfg='; style-src 'self' 'sha256-3GAtc7WsS7wIsA/UIudHFwqBdy2SgCelghyOAhdCuvQ='; img-src 'self' data:; connect-src 'self'; font-src 'self'; frame-src 'none'; form-action 'self'; worker-src 'self'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="theme-color" content="#07111f">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22><rect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%230d1928%22/><text x=%2232%22 y=%2241%22 text-anchor=%22middle%22 font-family=%22Arial%22 font-size=%2224%22 font-weight=%22700%22 fill=%22%2379a9ff%22>88</text></svg>">
@@ -365,6 +365,48 @@
       color: #64748b;
       font-size: 8px;
       font-weight: 500;
+    }
+
+    .fundamental-sector {
+      border-top: 1px solid var(--line);
+      padding-top: 8px;
+      display: grid;
+      gap: 7px;
+    }
+
+    .fundamental-sector h3 {
+      margin: 0;
+      color: var(--card-accent);
+      font-size: 9px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .fundamental-sector p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 10px;
+      line-height: 1.5;
+    }
+
+    .fundamental-sector dl {
+      margin: 0;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 4px 10px;
+    }
+
+    .fundamental-sector dt {
+      color: #cbd5e1;
+      font-size: 10px;
+      white-space: nowrap;
+    }
+
+    .fundamental-sector dd {
+      margin: 0;
+      color: var(--muted);
+      font-size: 10px;
+      line-height: 1.5;
     }
 
     .fundamental-source {
@@ -993,6 +1035,7 @@
                   <div><h3>Demand</h3><p id="gold-demand">Loading…</p></div>
                 </div>
                 <div class="fundamental-metrics" id="gold-metrics"></div>
+                <div class="fundamental-sector" id="gold-sector"></div>
                 <p class="fundamental-note" id="gold-fundamental-note"></p>
                 <a class="fundamental-source" id="gold-fundamental-source" target="_blank" rel="noopener noreferrer">Latest industry data ↗</a>
               </div>
@@ -1042,6 +1085,7 @@
                   <div><h3>Demand</h3><p id="silver-demand">Loading…</p></div>
                 </div>
                 <div class="fundamental-metrics" id="silver-metrics"></div>
+                <div class="fundamental-sector" id="silver-sector"></div>
                 <p class="fundamental-note" id="silver-fundamental-note"></p>
                 <a class="fundamental-source" id="silver-fundamental-source" target="_blank" rel="noopener noreferrer">Latest industry data ↗</a>
               </div>
@@ -1090,6 +1134,7 @@
                   <div><h3>Demand</h3><p id="oil-demand">Loading…</p></div>
                 </div>
                 <div class="fundamental-metrics" id="oil-metrics"></div>
+                <div class="fundamental-sector" id="oil-sector"></div>
                 <p class="fundamental-note" id="oil-fundamental-note"></p>
                 <a class="fundamental-source" id="oil-fundamental-source" target="_blank" rel="noopener noreferrer">Latest industry data ↗</a>
               </div>
@@ -1138,6 +1183,7 @@
                   <div><h3>Demand</h3><p id="gas-demand">Loading…</p></div>
                 </div>
                 <div class="fundamental-metrics" id="gas-metrics"></div>
+                <div class="fundamental-sector" id="gas-sector"></div>
                 <p class="fundamental-note" id="gas-fundamental-note"></p>
                 <a class="fundamental-source" id="gas-fundamental-source" target="_blank" rel="noopener noreferrer">Latest industry data ↗</a>
               </div>
@@ -1186,6 +1232,7 @@
                   <div><h3>Demand</h3><p id="copper-demand">Loading…</p></div>
                 </div>
                 <div class="fundamental-metrics" id="copper-metrics"></div>
+                <div class="fundamental-sector" id="copper-sector"></div>
                 <p class="fundamental-note" id="copper-fundamental-note"></p>
                 <a class="fundamental-source" id="copper-fundamental-source" target="_blank" rel="noopener noreferrer">Latest industry data ↗</a>
               </div>
@@ -1226,6 +1273,19 @@
             <p class="price" id="uranium-price">Loading...</p>
             <p class="unit" id="uranium-unit">USD / trust unit</p>
             <p class="daily-change" id="uranium-change">Daily benchmark change loading…</p>
+            <details class="fundamentals">
+              <summary>Supply &amp; demand fundamentals</summary>
+              <div class="fundamental-content">
+                <div class="fundamental-drivers">
+                  <div><h3>Supply</h3><p id="uranium-supply">Loading…</p></div>
+                  <div><h3>Demand</h3><p id="uranium-demand">Loading…</p></div>
+                </div>
+                <div class="fundamental-metrics" id="uranium-metrics"></div>
+                <div class="fundamental-sector" id="uranium-sector"></div>
+                <p class="fundamental-note" id="uranium-fundamental-note"></p>
+                <a class="fundamental-source" id="uranium-fundamental-source" target="_blank" rel="noopener noreferrer">Latest industry data ↗</a>
+              </div>
+            </details>
             <div class="card-bottom">
               <div class="source-block">
                 <span class="source-label">Source & updated</span>
@@ -1424,7 +1484,208 @@
         renderGoldEstimate(Number(data.daily_change_percent ?? NaN));
       }
 
+      renderSectorDetail(key);
       renderFundamentals(key, data.fundamentals);
+    }
+
+    // Structural detail per sector. Describes how each market works and what
+    // moves its price; it deliberately carries no figures, because every number
+    // on this page comes from the data files.
+    const sectorDetail = {
+      gold: {
+        overview:
+          "Gold is a monetary and reserve asset as much as an industrial metal. " +
+          "Most mined supply is held rather than consumed, so price is driven by " +
+          "real interest rates, the dollar, central-bank buying and investment demand.",
+        supply:
+          "Mine output is slow to change and scattered across many jurisdictions, " +
+          "with recycling responding to price. New projects take a decade to permit " +
+          "and build, so supply rarely reacts to a price move within a year.",
+        demand:
+          "Jewellery and central-bank reserves dominate, with investment flows " +
+          "through bars, coins and ETFs acting as the marginal buyer that sets price.",
+        drivers: [
+          ["Real rates", "Falling real yields lower the cost of holding a non-yielding asset."],
+          ["US dollar", "Gold is priced in dollars, so a weaker dollar raises the price for other buyers."],
+          ["Official sector", "Central-bank purchases can absorb a large share of annual mine supply."],
+          ["Risk demand", "Gold tends to draw flows when confidence in other assets falls."]
+        ],
+        equities:
+          "Producers carry operating leverage to the gold price, so their shares move " +
+          "by a multiple of a given price change. Royalty and streaming companies hold " +
+          "contracts rather than mines, so they take the price move with less cost risk."
+      },
+      silver: {
+        overview:
+          "Silver is both a precious and an industrial metal. That dual character " +
+          "makes it more volatile than gold: it tracks monetary demand in one cycle " +
+          "and industrial demand in the next.",
+        supply:
+          "Most silver is a by-product of lead, zinc, copper and gold mining, so its " +
+          "supply follows the economics of those metals rather than silver's own price.",
+        demand:
+          "Industrial uses such as solar, electronics and soldering are the largest " +
+          "and most price-insensitive component, with investment demand swinging the margin.",
+        drivers: [
+          ["Industrial cycle", "Solar and electronics demand tie silver to manufacturing activity."],
+          ["Gold ratio", "The gold-silver ratio is watched as a relative-value signal."],
+          ["Investment flows", "ETF and coin demand can move the price sharply over short spans."],
+          ["By-product supply", "Little mine supply responds to the silver price itself."]
+        ],
+        equities:
+          "Silver producers have higher operating leverage than gold miners, so their " +
+          "shares amplify a move in the metal. Streaming companies take a fixed share " +
+          "of production at contracted prices, which softens the upside and the downside."
+      },
+      oil: {
+        overview:
+          "Crude oil is priced in a global market where logistics matter as much as " +
+          "geology. Benchmark grades differ by location and quality, and the spread " +
+          "between them moves with shipping and refinery economics.",
+        supply:
+          "Three groups set supply: OPEC members managing quotas, non-OPEC producers " +
+          "responding to price, and US shale, which is the fastest to adjust because " +
+          "its wells are short-cycle.",
+        demand:
+          "Transport fuels dominate, with petrochemicals and aviation adding the rest. " +
+          "Demand is closely tied to global industrial output and is slow to respond " +
+          "to price in the short run.",
+        drivers: [
+          ["OPEC policy", "Quota decisions change the supply available to the market."],
+          ["Inventories", "Reported storage levels against the five-year average guide expectations."],
+          ["Supply risk", "Conflict or sanctions in producing regions add a risk premium."],
+          ["Demand growth", "Industrial activity in large economies sets the trend."]
+        ],
+        equities:
+          "Integrated majors own both production and refining, which partly offsets a " +
+          "crude move, since refining margins often widen when crude falls. Producers " +
+          "with long-life, low-cost assets carry the most direct exposure to the benchmark."
+      },
+      gas: {
+        overview:
+          "Natural gas is a regional market, not a global one. It has to be moved by " +
+          "pipeline or chilled into LNG, so a local surplus can persist even when the " +
+          "world price is high.",
+        supply:
+          "Associated gas comes up with oil whether or not it is wanted, while dry-gas " +
+          "wells respond to price. Storage is the balancing mechanism, filled in the " +
+          "shoulder seasons and drawn down in winter.",
+        demand:
+          "Power generation, heating and industrial use set demand, all of which swing " +
+          "hard with weather. LNG export terminals link the local price to the world " +
+          "market, but only as far as their capacity allows.",
+        drivers: [
+          ["Weather", "Heating and cooling degree days drive the largest short-term swings."],
+          ["Storage", "Inventories against the seasonal norm are the key price signal."],
+          ["LNG exports", "Export capacity ties the domestic price to international demand."],
+          ["Associated gas", "Oil-directed drilling produces gas regardless of its price."]
+        ],
+        equities:
+          "Pure gas producers have the highest leverage to the local price. Names with " +
+          "liquids production get partial protection, since condensate and oil sell " +
+          "against a different and usually stronger market."
+      },
+      copper: {
+        overview:
+          "Copper is the industrial metal most tied to electrification, because it " +
+          "conducts better than any practical alternative. Demand comes from " +
+          "construction, power networks, vehicles and machinery.",
+        supply:
+          "Supply is concentrated in a handful of countries, and ore grades at mature " +
+          "mines keep declining. A new large mine takes many years to permit and build, " +
+          "so supply cannot respond quickly to a price signal.",
+        demand:
+          "Grid investment, construction and transport equipment are the main uses. " +
+          "Electrification adds a growing share, since both networks and vehicles use " +
+          "substantially more copper than the equipment they replace.",
+        drivers: [
+          ["Chinese demand", "China consumes a large share of the world's refined copper."],
+          ["Exchange stocks", "Inventories at the major exchanges signal near-term tightness."],
+          ["Mine disruption", "Strikes, grade decline and export problems tighten concentrate supply."],
+          ["Grid investment", "Power-network spending is a structural source of demand."]
+        ],
+        equities:
+          "Copper miners carry the orebody's grade and jurisdiction risk alongside the " +
+          "price. Diversified miners give copper exposure alongside other metals, which " +
+          "dampens the effect of any single commodity's move."
+      },
+      uranium: {
+        overview:
+          "Uranium is bought under long-term contracts rather than on a screen, so the " +
+          "price is set by utilities negotiating supply years ahead. This dashboard " +
+          "tracks a physical trust, whose unit value follows the price of the uranium " +
+          "it holds, not a futures benchmark.",
+        supply:
+          "Mine supply is concentrated and slow to restart: idled capacity takes years " +
+          "and heavy capital to bring back. Secondary supply from decommissioned " +
+          "warheads and inventories has covered part of demand historically but is not " +
+          "unlimited.",
+        demand:
+          "Utilities are the buyers, and their demand is steady because reactors must " +
+          "be fuelled regardless of price. Reactor life extensions and new build " +
+          "programmes add demand slowly but irreversibly.",
+        drivers: [
+          ["Contract pricing", "Long-term contract terms set the reference price more than spot trades."],
+          ["Reactor demand", "Fuel requirements are fixed once a reactor is operating."],
+          ["Secondary supply", "Inventories and downblending fill the gap between mine output and demand."],
+          ["Policy", "Nuclear energy policy and reactor build programmes shift the demand path."]
+        ],
+        equities:
+          "Producers carry both the uranium price and the risk of bringing idled mines " +
+          "back into service. Developers hold projects rather than production, so their " +
+          "shares move on permitting, financing and construction news as much as price."
+      }
+    };
+
+    function renderSectorDetail(key) {
+      const container = document.getElementById(key + "-sector");
+      if (!container) return;
+
+      const detail = sectorDetail[key];
+      container.replaceChildren();
+      if (!detail) {
+        container.hidden = true;
+        return;
+      }
+      container.hidden = false;
+
+      const pair = (term, text) => {
+        const dt = document.createElement("dt");
+        dt.textContent = term;
+        const dd = document.createElement("dd");
+        dd.textContent = text;
+        return [dt, dd];
+      };
+
+      const heading = document.createElement("h3");
+      heading.textContent = "How this sector works";
+      container.appendChild(heading);
+
+      const overview = document.createElement("p");
+      overview.textContent = detail.overview;
+      container.appendChild(overview);
+
+      const facts = document.createElement("dl");
+      facts.append(...pair("Supply", detail.supply), ...pair("Demand", detail.demand));
+      container.appendChild(facts);
+
+      const driversHeading = document.createElement("h3");
+      driversHeading.textContent = "What moves the price";
+      container.appendChild(driversHeading);
+
+      const driverList = document.createElement("dl");
+      detail.drivers.forEach(([term, text]) => {
+        driverList.append(...pair(term, text));
+      });
+      container.appendChild(driverList);
+
+      const equitiesHeading = document.createElement("h3");
+      equitiesHeading.textContent = "How the listed stocks respond";
+      container.appendChild(equitiesHeading);
+
+      const equities = document.createElement("p");
+      equities.textContent = detail.equities;
+      container.appendChild(equities);
     }
 
     function renderFundamentals(key, fundamentals) {
