@@ -1,0 +1,34 @@
+{
+  "series": [
+    {
+      "name": "Gold",
+      "slug": "gold",
+      "days": 1
+    },
+    {
+      "name": "Silver",
+      "slug": "silver",
+      "days": 1
+    },
+    {
+      "name": "Copper",
+      "slug": "copper",
+      "days": 1
+    },
+    {
+      "name": "WTI Crude Oil",
+      "slug": "wti-crude-oil",
+      "days": 1
+    },
+    {
+      "name": "Natural Gas",
+      "slug": "natural-gas",
+      "days": 1
+    },
+    {
+      "name": "Uranium",
+      "slug": "uranium",
+      "days": 1
+    }
+  ]
+}
