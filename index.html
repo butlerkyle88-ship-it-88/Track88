@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'sha256-D/RD2wxvpxf7jLaMTzz9MUgDhzDo6gypRA13+nu/0/E='; style-src 'self' 'sha256-ka8nmkj30aYVW3YXG4TCJNACQF507sCxIKP4cKdVYJ8='; img-src 'self' data:; connect-src 'self'; font-src 'self'; frame-src 'none'; form-action 'self'; worker-src 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'sha256-R5dKs567hJ0t40pUTOD3WiWpbmIseI6P+wSVFwP9+24='; style-src 'self' 'sha256-ka8nmkj30aYVW3YXG4TCJNACQF507sCxIKP4cKdVYJ8='; img-src 'self' data:; connect-src 'self'; font-src 'self'; frame-src 'none'; form-action 'self'; worker-src 'self'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="theme-color" content="#07111f">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22><rect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%230d1928%22/><text x=%2232%22 y=%2241%22 text-anchor=%22middle%22 font-family=%22Arial%22 font-size=%2224%22 font-weight=%22700%22 fill=%22%2379a9ff%22>88</text></svg>">
@@ -319,6 +319,15 @@
       font-size: 9px;
       letter-spacing: 0.08em;
       text-transform: uppercase;
+    }
+
+    .fundamental-drivers strong {
+      display: block;
+      margin-bottom: 5px;
+      color: #e2e8f0;
+      font-size: 10px;
+      font-weight: 750;
+      line-height: 1.5;
     }
 
     .fundamental-drivers p,
@@ -1489,7 +1498,7 @@
       }
 
       renderSectorDetail(key);
-      renderFundamentals(key, data.fundamentals);
+      renderFundamentals(key, data.fundamentals, data);
     }
 
     // Structural detail per sector. Describes how each market works and what
@@ -1641,6 +1650,60 @@
       }
     };
 
+    const sectorNames = {
+      gold: "Gold",
+      silver: "Silver",
+      oil: "Crude oil",
+      gas: "Natural gas",
+      copper: "Copper",
+      uranium: "Uranium"
+    };
+
+    // What today's own numbers say, in one sentence per card.
+    function sessionDemandLine(key, data) {
+      const change = Number(data.daily_change_percent);
+      if (!Number.isFinite(change) || data.daily_change_percent === undefined || !data.previous_date) {
+        return null;
+      }
+
+      const loaded = new Map(loadedCommodities.map((c) => [c.key, c.data]));
+      const peers = commodities
+        .map(({ key: peerKey }) => {
+          const peer = loaded.get(peerKey);
+          const peerChange = peer ? Number(peer.daily_change_percent) : NaN;
+          const ok = Number.isFinite(peerChange) &&
+            peer.daily_change_percent !== undefined && Boolean(peer.previous_date);
+          return { key: peerKey, change: peerChange, ok };
+        })
+        .filter((p) => p.ok);
+
+      const here = sectorNames[key] || key;
+      const sign = (v) => (v >= 0 ? "+" : "") + v.toFixed(2) + "%";
+
+      if (peers.length < 2) {
+        return "Today " + here + " moved " + sign(change) + ".";
+      }
+
+      const ordered = [...peers].sort((a, b) => b.change - a.change);
+      const rank = ordered.findIndex((p) => p.key === key) + 1;
+      const best = ordered[0];
+      const worst = ordered[ordered.length - 1];
+      const place = rank === 1 ? "the strongest" : rank === ordered.length ? "the weakest" : "middle of";
+
+      let line = "Today " + here + " moved " + sign(change) + ", " + place +
+        " of the " + ordered.length + " sectors tracked";
+
+      if (rank !== 1) {
+        line += " and " + sign(best.change - change) + " behind " +
+          (sectorNames[best.key] || best.key);
+      }
+      if (rank !== ordered.length) {
+        line += ", ahead of " + (sectorNames[worst.key] || worst.key) + " at " + sign(worst.change);
+      }
+
+      return line + ".";
+    }
+
     function renderSectorDetail(key) {
       const container = document.getElementById(key + "-sector");
       if (!container) return;
@@ -1692,7 +1755,7 @@
       container.appendChild(equities);
     }
 
-    function renderFundamentals(key, fundamentals) {
+    function renderFundamentals(key, fundamentals, data) {
       if (!fundamentals) return;
 
       const supplyEl = document.getElementById(key + "-supply");
@@ -1706,8 +1769,18 @@
 
       supplyEl.textContent =
         fundamentals.supply || "No supply summary available.";
-      demandEl.textContent =
-        fundamentals.demand || "No demand summary available.";
+
+      const session = sessionDemandLine(key, data);
+      demandEl.replaceChildren();
+      if (session) {
+        const today = document.createElement("strong");
+        today.textContent = session;
+        demandEl.appendChild(today);
+        demandEl.appendChild(document.createElement("br"));
+      }
+      demandEl.appendChild(
+        document.createTextNode(fundamentals.demand || "No demand summary available.")
+      );
 
       metricsElement.replaceChildren();
       (fundamentals.metrics || []).forEach((metric) => {
