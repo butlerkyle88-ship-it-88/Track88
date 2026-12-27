@@ -459,8 +459,8 @@ jobs:
           import json
           import os
 
-          # One file per commodity, one line per day: {"date": "...", "price": N}
-          # Appending keeps the workflow cheap and the history grows by itself.
+          # One file per commodity, one entry per day.  Appending keeps the run
+          # cheap and the history grows by itself.
           sources = {
               "Gold": "gold.json",
               "Silver": "silver.json",
@@ -550,9 +550,12 @@ jobs:
           fi
           if [ -f nickel.json ]; then
             git add nickel.json
+          if [ -f movers.json ]; then
+            git add movers.json
           fi
           if [ -d history ]; then
             git add history
+          fi
           fi
           if [ -f natural-gas.json ]; then
             git add natural-gas.json
