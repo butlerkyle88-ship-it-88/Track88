@@ -550,12 +550,12 @@ jobs:
           fi
           if [ -f nickel.json ]; then
             git add nickel.json
+          fi
           if [ -f movers.json ]; then
             git add movers.json
           fi
           if [ -d history ]; then
             git add history
-          fi
           fi
           if [ -f natural-gas.json ]; then
             git add natural-gas.json
@@ -565,5 +565,6 @@ jobs:
           fi
           if ! git diff --cached --quiet; then
             git commit -m "Update commodity prices"
+            git pull --rebase --autostash
             git push
           fi
