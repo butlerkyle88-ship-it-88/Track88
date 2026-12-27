@@ -3,7 +3,7 @@ name: Update Commodity Prices
 on:
   workflow_dispatch: {}
   schedule:
-    - cron: '*/15 * * * *'
+    - cron: '11 * * * *'
 
 permissions:
   contents: write
@@ -174,6 +174,27 @@ jobs:
               )
           ]
 
+          # Every file gets the same "as of" date, so the dashboard never ranks a
+          # Friday move against a Wednesday one.  Each file also records how far
+          # behind its own source is, so the page can say so instead of guessing.
+          session = {"date": None}
+          written = []
+
+          def note_date(raw):
+              day = (raw or "")[:10]
+              if len(day) == 10 and (session["date"] is None or day > session["date"]):
+                  session["date"] = day
+
+          def stamp(record):
+              today = datetime.date.today()
+              try:
+                  observed = datetime.date.fromisoformat((record.get("date") or "")[:10])
+              except ValueError:
+                  observed = today
+              record["session_date"] = session["date"] or (record.get("date") or "")[:10]
+              record["stale_days"] = max(0, (today - observed).days)
+              return record
+
           for series, name, unit, filename, futures_symbol, fundamental_key in commodities:
               try:
                   observations = fetch_fred_observations(series)
@@ -200,6 +221,7 @@ jobs:
                       TypeError
                   ) as error:
                       print(name + " futures benchmark unavailable; using FRED: " + str(error))
+                  note_date(result["date"])
                   add_daily_change(result, benchmark_observations, benchmark_source)
                   fundamental_series = {
                       "Crude oil": [
@@ -247,6 +269,7 @@ jobs:
                   }
                   with open(filename, "w") as file:
                       json.dump(result, file, indent=2)
+                  written.append((filename, result))
                   print(name + " data downloaded successfully")
               except (urllib.error.URLError, urllib.error.HTTPError, ValueError, KeyError) as error:
                   print("Skipping " + name + ": " + str(error))
@@ -356,8 +379,23 @@ jobs:
 
               with open(filename, "w") as file:
                   json.dump(result, file, indent=2)
+              written.append((filename, result))
 
               print(name + " data downloaded successfully")
+
+          # Second pass: stamp the shared session date and each file's own lag,
+          # then rewrite, so all six agree on "as of".
+          for filename, record in written:
+              stamp(record)
+              with open(filename, "w") as file:
+                  json.dump(record, file, indent=2)
+              print(
+                  record.get("commodity", filename) + ": session " +
+                  str(record["session_date"]) + ", " +
+                  str(record["stale_days"]) + " day(s) old"
+              )
+
+          print("Session date: " + str(session["date"]))
           PY
 
       - name: Save updated prices
