@@ -1,7 +1,7 @@
 {
   "FNV.TO": {
-    "name": "Franco-Nevada",
     "ticker": "FNV.TO",
+    "name": "Franco-Nevada",
     "price": 367.26,
     "currency": "CAD",
     "daily_change_percent": 0.43,
@@ -9,8 +9,8 @@
     "source": "Yahoo Finance daily close"
   },
   "AEM.TO": {
-    "name": "Agnico Eagle Mines",
     "ticker": "AEM.TO",
+    "name": "Agnico Eagle Mines",
     "price": 245.76,
     "currency": "CAD",
     "daily_change_percent": 0.44,
@@ -18,8 +18,8 @@
     "source": "Yahoo Finance daily close"
   },
   "AGI.TO": {
-    "name": "Alamos Gold",
     "ticker": "AGI.TO",
+    "name": "Alamos Gold",
     "price": 39.93,
     "currency": "CAD",
     "daily_change_percent": -0.1,

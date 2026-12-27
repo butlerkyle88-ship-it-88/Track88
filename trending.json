@@ -1,0 +1,127 @@
+{
+  "gold": {
+    "date": "2026-12-24",
+    "commodity_change_percent": 0.91,
+    "commodity_date": "2026-12-24",
+    "stocks": [
+      {
+        "ticker": "ABX.TO",
+        "name": "BARRICK MINING CORPORATION",
+        "price": 51.23,
+        "currency": "CAD",
+        "daily_change_percent": 0.73,
+        "date": "2026-12-24",
+        "source": "Yahoo Finance daily close"
+      },
+      {
+        "ticker": "AEM.TO",
+        "name": "AGNICO EAGLE MINES LIMITED",
+        "price": 245.76,
+        "currency": "CAD",
+        "daily_change_percent": 0.44,
+        "date": "2026-12-24",
+        "source": "Yahoo Finance daily close"
+      },
+      {
+        "ticker": "FNV.TO",
+        "name": "FRANCO-NEVADA CORPORATION",
+        "price": 367.26,
+        "currency": "CAD",
+        "daily_change_percent": 0.43,
+        "date": "2026-12-24",
+        "source": "Yahoo Finance daily close"
+      }
+    ]
+  },
+  "silver": {
+    "date": "2026-12-24",
+    "commodity_change_percent": 3.25,
+    "commodity_date": "2026-12-24",
+    "stocks": [
+      {
+        "ticker": "WPM.TO",
+        "name": "WHEATON PRECIOUS METALS CORP",
+        "price": 196.89,
+        "currency": "CAD",
+        "daily_change_percent": 1.2,
+        "date": "2026-12-24",
+        "source": "Yahoo Finance daily close"
+      },
+      {
+        "ticker": "AG",
+        "name": "First Majestic Silver Corp.",
+        "price": 11.41,
+        "currency": "USD",
+        "daily_change_percent": 0.26,
+        "date": "2026-12-24",
+        "source": "Yahoo Finance daily close"
+      },
+      {
+        "ticker": "PAAS",
+        "name": "Pan American Silver Corp.",
+        "price": 33.92,
+        "currency": "USD",
+        "daily_change_percent": 0.09,
+        "date": "2026-12-24",
+        "source": "Yahoo Finance daily close"
+      }
+    ]
+  },
+  "oil": {
+    "date": "2026-12-24",
+    "commodity_change_percent": -0.81,
+    "commodity_date": "2026-12-24",
+    "stocks": [
+      {
+        "ticker": "IMO.TO",
+        "name": "IMPERIAL OIL",
+        "price": 167.61,
+        "currency": "CAD",
+        "daily_change_percent": -0.2,
+        "date": "2026-12-24",
+        "source": "Yahoo Finance daily close"
+      }
+    ]
+  },
+  "gas": {
+    "date": "2026-12-24",
+    "commodity_change_percent": -11.77,
+    "commodity_date": "2026-12-24",
+    "stocks": [
+      {
+        "ticker": "AAV.TO",
+        "name": "ADVANTAGE ENERGY LTD",
+        "price": 13.48,
+        "currency": "CAD",
+        "daily_change_percent": -0.22,
+        "date": "2026-12-24",
+        "source": "Yahoo Finance daily close"
+      }
+    ]
+  },
+  "copper": {
+    "date": "2026-12-24",
+    "commodity_change_percent": 1.88,
+    "commodity_date": "2026-12-24",
+    "stocks": [
+      {
+        "ticker": "CS.TO",
+        "name": "CAPSTONE COPPER CORP",
+        "price": 9.0,
+        "currency": "CAD",
+        "daily_change_percent": 1.01,
+        "date": "2026-12-24",
+        "source": "Yahoo Finance daily close"
+      },
+      {
+        "ticker": "FM.TO",
+        "name": "FIRST QUANTUM MINERALS LTD",
+        "price": 28.14,
+        "currency": "CAD",
+        "daily_change_percent": 0.54,
+        "date": "2026-12-24",
+        "source": "Yahoo Finance daily close"
+      }
+    ]
+  }
+}
