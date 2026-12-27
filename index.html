@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'sha256-dVonIudAAVwEtttPWadLNPf8U7uoet2sPm2W+T7ug38='; style-src 'self' 'sha256-5c3cgZBOYypFUfsaw8GFCXz4bDXqL/ZmoE6rENHaCYA='; img-src 'self' data:; connect-src 'self'; font-src 'self'; frame-src 'none'; form-action 'self'; worker-src 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'sha256-BMWvGzh88V31dpBjChvIwyN7hCUR8scni8cZtxNeVdM='; style-src 'self' 'sha256-Htb/rgez+FZwxEQwlCGAaYvW5y1vgXIwE7QC8wd4b7E='; img-src 'self' data:; connect-src 'self'; font-src 'self'; frame-src 'none'; form-action 'self'; worker-src 'self'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="theme-color" content="#07111f">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22><rect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%230d1928%22/><text x=%2232%22 y=%2241%22 text-anchor=%22middle%22 font-family=%22Arial%22 font-size=%2224%22 font-weight=%22700%22 fill=%22%2379a9ff%22>88</text></svg>">
@@ -885,7 +885,44 @@
         grid-template-columns: 1fr;
       }
     }
-  </style>
+  
+    .gold-stocks {
+      margin-top: 16px;
+      padding: 22px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--panel);
+    }
+
+    .gold-stock-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .gold-stock {
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--panel-strong);
+    }
+
+    .gold-stock strong {
+      color: var(--gold);
+    }
+
+    .gold-stock p {
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    @media (max-width: 600px) {
+      .gold-stock-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+</style>
 </head>
 <body>
   <div class="shell">
@@ -1174,7 +1211,16 @@
         </article>
       </section>
 
-      <footer class="market-footer">
+      
+    <section class="gold-stocks">
+      <h2>Gold Mining Stocks</h2>
+      <p id="gold-stock-status" aria-live="polite">
+        Loading latest available quotes...
+      </p>
+      <div id="gold-stock-prices" class="gold-stock-grid"></div>
+    </section>
+
+<footer class="market-footer">
         <div>
           <span class="rate-date" id="currency-rate-date">Exchange rates are loading...</span>
         </div>
@@ -1515,7 +1561,73 @@
         "%). Latest daily benchmark changes; dates and sources shown by sector.";
     }
 
-    async function loadExchangeRates() {
+    
+    async function loadGoldStocks() {
+      const container =
+        document.getElementById("gold-stock-prices");
+      const status =
+        document.getElementById("gold-stock-status");
+
+      if (!container || !status) return;
+
+      try {
+        const response = await fetch("./stock-prices.json", {
+          cache: "no-store"
+        });
+
+        if (!response.ok) {
+          throw new Error("Stock data unavailable");
+        }
+
+        const data = await response.json();
+        const stocks = data.stocks || data.prices || data;
+
+        container.replaceChildren();
+
+        for (const ticker of [
+          "FNV.TO", "AEM.TO", "AGI.TO"
+        ]) {
+          const stock = Array.isArray(stocks)
+            ? stocks.find(s =>
+                (s.ticker || s.symbol) === ticker)
+            : stocks[ticker];
+
+          const card = document.createElement("div");
+          card.className = "gold-stock";
+
+          const name = document.createElement("strong");
+          name.textContent = ticker;
+
+          const price = document.createElement("p");
+
+          const value =
+            stock && stock.price != null
+              ? Number(stock.price)
+              : NaN;
+
+          price.textContent =
+            Number.isFinite(value) && value > 0
+              ? new Intl.NumberFormat("en-CA", {
+                  style: "currency",
+                  currency: stock.currency || "CAD"
+                }).format(value)
+              : "Price unavailable";
+
+          card.append(name, price);
+          container.appendChild(card);
+        }
+
+        status.textContent =
+          "Latest available stock prices";
+
+      } catch (error) {
+        status.textContent =
+          "Stock prices unavailable";
+        console.error(error);
+      }
+    }
+
+async function loadExchangeRates() {
       const currencySelect = document.getElementById("currency-select");
       const rateDateElement = document.getElementById("currency-rate-date");
 
@@ -1712,6 +1824,7 @@
       loadedCommodities.length = 0;
       await Promise.all([
         loadExchangeRates(),
+        loadGoldStocks(),
         ...commodities.map(loadCommodity)
       ]);
       renderSectorPerformance();
