@@ -28,13 +28,14 @@ jobs:
 
           GOLD_CARDS = {"FNV.TO": "Franco-Nevada", "AEM.TO": "Agnico Eagle Mines", "AGI.TO": "Alamos Gold"}
 
-          # sector: (commodity futures symbol, companies to compare)
+          # sector: (commodity symbol, companies to compare)
           SECTORS = {
               "gold": ("GC=F", ["FNV.TO", "AEM.TO", "AGI.TO", "ABX.TO", "K.TO"]),
               "silver": ("SI=F", ["PAAS", "WPM.TO", "AG", "HL", "CDE", "FSM"]),
               "oil": ("CL=F", ["CNQ.TO", "CVE.TO", "SU.TO", "IMO.TO", "WCP.TO", "BTE.TO"]),
               "gas": ("NG=F", ["TOU.TO", "OVV.TO", "PEY.TO", "BIR.TO", "AAV.TO"]),
               "copper": ("HG=F", ["FCX", "SCCO", "BHP", "TECK-B.TO", "FM.TO", "CS.TO"]),
+              "uranium": ("U-U.TO", ["CCO.TO", "NXE.TO", "DML.TO", "EFR.TO", "UEC", "PDN.TO"]),
           }
 
           def quote(ticker):
@@ -53,7 +54,8 @@ jobs:
               change = None
               if len(days) >= 2:
                   change = round((price - days[-2][1]) / days[-2][1] * 100, 2)
-              return {"ticker": ticker, "name": meta.get("shortName", ticker),
+              return {"previous_date": days[-2][0] if len(days) >= 2 else None,
+                      "ticker": ticker, "name": meta.get("shortName", ticker),
                       "price": round(price, 2), "currency": meta["currency"],
                       "daily_change_percent": change, "date": date,
                       "source": "Yahoo Finance daily close"}
@@ -83,6 +85,9 @@ jobs:
 
           for sector, (future, tickers) in SECTORS.items():
               commodity = try_quote(future)
+              if sector == "uranium" and commodity:
+                  save("uranium.json", {**commodity, "unit": "trust unit",
+                                        "source": "Sprott Physical Uranium Trust"})
               quotes = [q for q in map(try_quote, tickers) if q]
               updated += len(quotes)
               if sector == "gold":
@@ -114,6 +119,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
           git add stock-prices.json trending.json
+          if [ -f uranium.json ]; then git add uranium.json; fi
 
           if ! git diff --cached --quiet; then
             git commit -m "Update stock prices"
