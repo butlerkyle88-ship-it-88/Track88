@@ -35,7 +35,7 @@ jobs:
               "oil": ("CL=F", ["CNQ.TO", "CVE.TO", "SU.TO", "IMO.TO", "WCP.TO", "BTE.TO"]),
               "gas": ("NG=F", ["TOU.TO", "OVV.TO", "PEY.TO", "BIR.TO", "AAV.TO"]),
               "copper": ("HG=F", ["FCX", "SCCO", "BHP", "TECK-B.TO", "FM.TO", "CS.TO"]),
-            "uranium": ("URA", ["CCO.TO", "NXE.TO", "DML.TO", "EFR.TO", "UEC", "PDN.TO"]),
+              "uranium": ("URA", ["CCO.TO", "NXE.TO", "DML.TO", "EFR.TO", "UEC", "PDN.TO"]),
           }
 
           def quote(ticker):
