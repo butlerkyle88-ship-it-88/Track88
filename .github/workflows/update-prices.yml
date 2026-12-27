@@ -16,9 +16,6 @@ jobs:
   update-prices:
     runs-on: ubuntu-latest
 
-    env:
-      ALERT_THRESHOLD: "5"
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -51,6 +48,28 @@ jobs:
                   if math.isfinite(value):
                       observations.append((item["observation_date"], value))
               return observations
+
+          def fetch_stooq_daily(symbol):
+              """Daily closes from Stooq, which carries LME metals without a key."""
+              url = "https://stooq.com/q/d/l/?s=" + symbol + "&i=d"
+              with urllib.request.urlopen(url, timeout=30) as response:
+                  text = response.read().decode("utf-8", "replace")
+              rows = []
+              for line in text.splitlines()[1:]:
+                  parts = line.split(",")
+                  if len(parts) < 5:
+                      continue
+                  try:
+                      close = float(parts[4])
+                  except ValueError:
+                      continue
+                  day = parts[0]
+                  if len(day) == 10 and math.isfinite(close) and close > 0:
+                      rows.append((day, close))
+              if not rows:
+                  raise ValueError("No Stooq rows for " + symbol)
+              rows.sort()
+              return rows[-30:]
 
           def fetch_yahoo_observations(symbol):
               encoded_symbol = urllib.parse.quote(symbol, safe="")
@@ -299,7 +318,7 @@ jobs:
                   "https://icsg.org/"
               ),
               (
-                  None, "Nickel", "lb", "nickel.json", None, "NI=F",
+                  None, "Nickel", "lb", "nickel.json", None, "NI.F",
                   "Mine production from laterite and sulphide deposits, plus scrap.",
                   "Stainless steel is the largest use, followed by batteries and alloys.",
                   "https://insg.org/"
@@ -322,6 +341,20 @@ jobs:
 
               if not benchmark_observations and futures_symbol:
                   try:
+                      benchmark_observations = fetch_stooq_daily(futures_symbol)
+                      benchmark_source = "Stooq daily close"
+                      print(name + " daily series loaded from Stooq")
+                  except (
+                      urllib.error.URLError,
+                      urllib.error.HTTPError,
+                      ValueError,
+                      KeyError,
+                      TypeError
+                  ) as error:
+                      print(name + " Stooq series unavailable: " + str(error))
+
+              if not benchmark_observations and futures_symbol:
+                  try:
                       benchmark_observations = fetch_yahoo_observations(futures_symbol)
                       benchmark_source = "Yahoo Finance futures benchmark"
                   except (
@@ -331,7 +364,7 @@ jobs:
                       KeyError,
                       TypeError
                   ) as error:
-                      print(name + " futures benchmark unavailable: " + str(error))
+                      print(name + " Yahoo series unavailable: " + str(error))
 
               if spot_symbol:
                   spot_url = "https://api.gold-api.com/price/" + spot_symbol
@@ -366,7 +399,17 @@ jobs:
                       }
 
               if latest is None:
-                  print("Skipping " + name + ": No valid price found")
+                  # Do not drop the file: keep the last good one so the card
+                  # still shows something rather than vanishing.
+                  try:
+                      with open(filename) as previous_file:
+                          carried = json.load(previous_file)
+                      carried["stale_days"] = carried.get("stale_days", 0)
+                      carried["refresh_failed"] = True
+                      written.append((filename, carried))
+                      print(name + ": no new price, kept last known values")
+                  except (FileNotFoundError, ValueError):
+                      print("Skipping " + name + ": No valid price found")
                   continue
 
               result = {
@@ -408,50 +451,6 @@ jobs:
               )
 
           print("Session date: " + str(session["date"]))
-          PY
-
-      - name: Flag large moves
-        run: |
-          python - <<'PY'
-          import json
-          import os
-
-          threshold = float(os.environ.get("ALERT_THRESHOLD", "5"))
-          files = {
-              "Gold": "gold.json",
-              "Silver": "silver.json",
-              "Copper": "copper.json",
-              "Nickel": "nickel.json",
-              "WTI Crude Oil": "prices.json",
-              "Natural Gas": "natural-gas.json",
-              "Uranium": "uranium.json",
-          }
-
-          movers = []
-          for name, path in files.items():
-              try:
-                  with open(path) as handle:
-                      data = json.load(handle)
-              except (FileNotFoundError, ValueError):
-                  continue
-              change = data.get("daily_change_percent")
-              if change is None:
-                  continue
-              try:
-                  change = float(change)
-              except (TypeError, ValueError):
-                  continue
-              if abs(change) >= threshold:
-                  movers.append((abs(change), name, change, data.get("session_date") or data.get("date")))
-
-          movers.sort(reverse=True)
-          if not movers:
-              print("No moves of " + str(threshold) + "% or more this session.")
-          else:
-              print("Large moves (" + str(threshold) + "% or more):")
-              for _, name, change, day in movers:
-                  sign = "+" if change >= 0 else ""
-                  print("  " + name + " " + sign + f"{change:.2f}%" + " on " + str(day))
           PY
 
       - name: Save updated prices
