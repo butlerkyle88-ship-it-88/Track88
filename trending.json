@@ -136,16 +136,36 @@
   },
   "uranium": {
     "date": "2026-12-24",
-    "commodity_change_percent": -0.57,
+    "commodity_change_percent": 0.59,
     "commodity_date": "2026-12-24",
     "stocks": [
       {
         "previous_date": "2026-12-23",
-        "ticker": "CCO.TO",
-        "name": "CAMECO CORP",
-        "price": 97.15,
+        "ticker": "EFR.TO",
+        "name": "ENERGY FUELS INC.",
+        "price": 9.68,
         "currency": "CAD",
-        "daily_change_percent": -0.04,
+        "daily_change_percent": 3.31,
+        "date": "2026-12-24",
+        "source": "Yahoo Finance daily close"
+      },
+      {
+        "previous_date": "2026-12-23",
+        "ticker": "UEC",
+        "name": "Uranium Energy Corp.",
+        "price": 5.95,
+        "currency": "USD",
+        "daily_change_percent": 2.94,
+        "date": "2026-12-24",
+        "source": "Yahoo Finance daily close"
+      },
+      {
+        "previous_date": "2026-12-23",
+        "ticker": "DML.TO",
+        "name": "DENISON MINES CORP.",
+        "price": 2.93,
+        "currency": "CAD",
+        "daily_change_percent": 1.03,
         "date": "2026-12-24",
         "source": "Yahoo Finance daily close"
       }

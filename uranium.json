@@ -1,10 +1,10 @@
 {
   "previous_date": "2026-12-23",
-  "ticker": "U-U.TO",
-  "name": "SPROTT PHYSICAL URANIUM TRUST U",
-  "price": 17.3,
+  "ticker": "URA",
+  "name": "Global X Uranium ETF",
+  "price": 30.71,
   "currency": "USD",
-  "daily_change_percent": -0.57,
+  "daily_change_percent": 0.59,
   "date": "2026-12-24",
   "source": "Sprott Physical Uranium Trust",
   "unit": "trust unit"
