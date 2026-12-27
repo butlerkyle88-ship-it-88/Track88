@@ -4,9 +4,9 @@
   "currency": "USD",
   "unit": "barrel",
   "date": "2026-12-22",
-  "daily_change_percent": -0.8119,
-  "change_date": "2026-12-24",
-  "previous_date": "2026-12-23",
+  "daily_change_percent": -0.5808,
+  "change_date": "2026-12-27",
+  "previous_date": "2026-12-24",
   "change_source": "Yahoo Finance futures benchmark",
   "fundamentals": {
     "supply": "U.S. crude production and commercial stock levels.",

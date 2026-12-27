@@ -1,13 +1,13 @@
 {
   "commodity": "Copper",
-  "price": 5.512499809265137,
+  "price": 5.55049991607666,
   "currency": "USD",
   "unit": "lb",
-  "date": "2026-12-24",
+  "date": "2026-12-27",
   "source": "Yahoo Finance futures benchmark",
-  "daily_change_percent": 1.8758,
-  "change_date": "2026-12-24",
-  "previous_date": "2026-12-23",
+  "daily_change_percent": 1.7507,
+  "change_date": "2026-12-27",
+  "previous_date": "2026-12-24",
   "change_source": "Yahoo Finance futures benchmark",
   "fundamentals": {
     "supply": "Mine production and recycling, including scrap recovery.",
@@ -18,5 +18,5 @@
   },
   "group": "metals",
   "session_date": "2026-12-22",
-  "stale_days": 3
+  "stale_days": 0
 }

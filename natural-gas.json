@@ -4,9 +4,9 @@
   "currency": "USD",
   "unit": "MMBtu",
   "date": "2026-12-22",
-  "daily_change_percent": -11.7697,
-  "change_date": "2026-12-24",
-  "previous_date": "2026-12-23",
+  "daily_change_percent": -13.0372,
+  "change_date": "2026-12-27",
+  "previous_date": "2026-12-24",
   "change_source": "Yahoo Finance futures benchmark",
   "fundamentals": {
     "supply": "Domestic dry-gas production, imports, and withdrawals from storage.",
