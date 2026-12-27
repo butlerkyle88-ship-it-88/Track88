@@ -1,0 +1,262 @@
+name: Finish Track88 Gold Stocks
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  finish-gold-stocks:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Get repository
+        uses: actions/checkout@v4
+
+      - name: Update dashboard and security hashes
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          import base64
+          import re
+
+          path = Path("index.html")
+          html = path.read_text(encoding="utf-8")
+
+          section = """
+              <section class="gold-stocks">
+                <h2>Gold Mining Stocks</h2>
+                <p id="gold-stock-status" aria-live="polite">
+                  Loading latest available quotes...
+                </p>
+                <div id="gold-stock-prices" class="gold-stock-grid"></div>
+              </section>
+          """
+
+          css = """
+              .gold-stocks {
+                margin-top: 16px;
+                padding: 22px;
+                border: 1px solid var(--line);
+                border-radius: 16px;
+                background: var(--panel);
+              }
+
+              .gold-stock-grid {
+                display: grid;
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 12px;
+              }
+
+              .gold-stock {
+                padding: 16px;
+                border: 1px solid var(--line);
+                border-radius: 12px;
+                background: var(--panel-strong);
+              }
+
+              .gold-stock strong {
+                color: var(--gold);
+              }
+
+              .gold-stock p {
+                font-size: 18px;
+                font-weight: 800;
+              }
+
+              @media (max-width: 600px) {
+                .gold-stock-grid {
+                  grid-template-columns: 1fr;
+                }
+              }
+          """
+
+          javascript = """
+              async function loadGoldStocks() {
+                const container =
+                  document.getElementById("gold-stock-prices");
+                const status =
+                  document.getElementById("gold-stock-status");
+
+                if (!container || !status) return;
+
+                try {
+                  const response = await fetch("./stock-prices.json", {
+                    cache: "no-store"
+                  });
+
+                  if (!response.ok) {
+                    throw new Error("Stock data unavailable");
+                  }
+
+                  const data = await response.json();
+                  const stocks = data.stocks || data.prices || data;
+
+                  container.replaceChildren();
+
+                  for (const ticker of [
+                    "FNV.TO", "AEM.TO", "AGI.TO"
+                  ]) {
+                    const stock = Array.isArray(stocks)
+                      ? stocks.find(s =>
+                          (s.ticker || s.symbol) === ticker)
+                      : stocks[ticker];
+
+                    const card = document.createElement("div");
+                    card.className = "gold-stock";
+
+                    const name = document.createElement("strong");
+                    name.textContent = ticker;
+
+                    const price = document.createElement("p");
+
+                    const value =
+                      stock && stock.price != null
+                        ? Number(stock.price)
+                        : NaN;
+
+                    price.textContent =
+                      Number.isFinite(value) && value > 0
+                        ? new Intl.NumberFormat("en-CA", {
+                            style: "currency",
+                            currency: stock.currency || "CAD"
+                          }).format(value)
+                        : "Price unavailable";
+
+                    card.append(name, price);
+                    container.appendChild(card);
+                  }
+
+                  status.textContent =
+                    "Latest available stock prices";
+
+                } catch (error) {
+                  status.textContent =
+                    "Stock prices unavailable";
+                  console.error(error);
+                }
+              }
+          """
+
+          def insert_once(marker, content):
+              global html
+              if marker not in html:
+                  raise RuntimeError("Missing insertion point: " + marker)
+              html = html.replace(marker, content + "\n" + marker, 1)
+
+          # Stop rather than risk damaging duplicate code.
+          if html.count('id="gold-stock-prices"') > 1:
+              raise RuntimeError("Duplicate gold stock HTML detected")
+
+          if len(re.findall(
+              r"async function loadGoldStocks\s*\(", html
+          )) > 1:
+              raise RuntimeError("Duplicate stock loaders detected")
+
+          if 'id="gold-stock-prices"' not in html:
+              insert_once(
+                  '<footer class="market-footer">',
+                  section
+              )
+
+          if ".gold-stock-grid {" not in html:
+              insert_once("</style>", css)
+
+          if not re.search(
+              r"async function loadGoldStocks\s*\(", html
+          ):
+              insert_once(
+                  "async function loadExchangeRates() {",
+                  javascript
+              )
+
+          if "loadGoldStocks()," not in html:
+              marker = "loadExchangeRates(),"
+              if marker not in html:
+                  raise RuntimeError("Initialization not found")
+              html = html.replace(
+                  marker,
+                  marker + "\n        loadGoldStocks(),",
+                  1
+              )
+
+          # Calculate CSP hashes from exact inline content.
+          for tag, directive in [
+              ("script", "script-src"),
+              ("style", "style-src")
+          ]:
+              matches = list(re.finditer(
+                  rf"<{tag}>(.*?)</{tag}>",
+                  html,
+                  re.DOTALL
+              ))
+
+              if len(matches) != 1:
+                  raise RuntimeError(
+                      f"Expected one inline {tag} block"
+                  )
+
+              content = matches[0].group(1).encode("utf-8")
+
+              digest = base64.b64encode(
+                  hashlib.sha256(content).digest()
+              ).decode("ascii")
+
+              pattern = (
+                  rf"({directive}\s+[^;\"']*"
+                  rf"(?:'[^']+'\s*)*)"
+              )
+
+              # Replace the existing hash within its directive.
+              directive_pattern = (
+                  rf"({directive}\s+[^;\"]*)"
+              )
+
+              def update_directive(match):
+                  value = match.group(1)
+                  updated, count = re.subn(
+                      r"'sha256-[^']+'",
+                      "'sha256-" + digest + "'",
+                      value,
+                      count=1
+                  )
+                  if count != 1:
+                      raise RuntimeError(
+                          "Missing CSP hash: " + directive
+                      )
+                  return updated
+
+              html, count = re.subn(
+                  directive_pattern,
+                  update_directive,
+                  html,
+                  count=1
+              )
+
+              if count != 1:
+                  raise RuntimeError(
+                      "Missing CSP directive: " + directive
+                  )
+
+              print(directive, digest)
+
+          path.write_text(html, encoding="utf-8")
+          print("Track88 gold stock integration complete")
+          PY
+
+      - name: Commit changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add index.html
+
+          if git diff --cached --quiet; then
+            echo "No changes required"
+          else
+            git commit -m "Finish Track88 gold stock integration"
+            git push
+          fi
