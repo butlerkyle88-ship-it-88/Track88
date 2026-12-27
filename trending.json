@@ -1,36 +1,16 @@
 {
   "gold": {
     "date": "2026-12-24",
-    "commodity_change_percent": 0.91,
-    "commodity_date": "2026-12-24",
+    "commodity_change_percent": -0.11,
+    "commodity_date": "2026-12-27",
     "stocks": [
       {
         "previous_date": "2026-12-23",
-        "ticker": "ABX.TO",
-        "name": "BARRICK MINING CORPORATION",
-        "price": 51.23,
+        "ticker": "AGI.TO",
+        "name": "ALAMOS GOLD INC CLS A",
+        "price": 39.93,
         "currency": "CAD",
-        "daily_change_percent": 0.73,
-        "date": "2026-12-24",
-        "source": "Yahoo Finance daily close"
-      },
-      {
-        "previous_date": "2026-12-23",
-        "ticker": "AEM.TO",
-        "name": "AGNICO EAGLE MINES LIMITED",
-        "price": 245.76,
-        "currency": "CAD",
-        "daily_change_percent": 0.44,
-        "date": "2026-12-24",
-        "source": "Yahoo Finance daily close"
-      },
-      {
-        "previous_date": "2026-12-23",
-        "ticker": "FNV.TO",
-        "name": "FRANCO-NEVADA CORPORATION",
-        "price": 367.26,
-        "currency": "CAD",
-        "daily_change_percent": 0.43,
+        "daily_change_percent": -0.1,
         "date": "2026-12-24",
         "source": "Yahoo Finance daily close"
       }
@@ -38,8 +18,8 @@
   },
   "silver": {
     "date": "2026-12-24",
-    "commodity_change_percent": 3.25,
-    "commodity_date": "2026-12-24",
+    "commodity_change_percent": 0.76,
+    "commodity_date": "2026-12-27",
     "stocks": [
       {
         "previous_date": "2026-12-23",
@@ -75,8 +55,8 @@
   },
   "oil": {
     "date": "2026-12-24",
-    "commodity_change_percent": -0.81,
-    "commodity_date": "2026-12-24",
+    "commodity_change_percent": -0.77,
+    "commodity_date": "2026-12-27",
     "stocks": [
       {
         "previous_date": "2026-12-23",
@@ -92,8 +72,8 @@
   },
   "gas": {
     "date": "2026-12-24",
-    "commodity_change_percent": -11.77,
-    "commodity_date": "2026-12-24",
+    "commodity_change_percent": -12.98,
+    "commodity_date": "2026-12-27",
     "stocks": [
       {
         "previous_date": "2026-12-23",
@@ -109,8 +89,8 @@
   },
   "copper": {
     "date": "2026-12-24",
-    "commodity_change_percent": 1.88,
-    "commodity_date": "2026-12-24",
+    "commodity_change_percent": 1.7,
+    "commodity_date": "2026-12-27",
     "stocks": [
       {
         "previous_date": "2026-12-23",
