@@ -23,6 +23,12 @@
       --gas: #56d9a3;
       --copper: #d99462;
       --nickel: #9fb3c8;
+      --platinum: #d9e2ec;
+      --palladium: #c8b6e2;
+      --aluminium: #9fd8d0;
+      --zinc: #a8b8d8;
+      --lithium: #8fd3c7;
+      --cobalt: #b9a7e0;
       --accent: #79a9ff;
     }
 
@@ -481,6 +487,12 @@
 
     .card.nickel { --card-accent: var(--nickel); --card-glow: #9fb3c8; }
     .card.uranium { --card-accent: #c3e66b; --card-glow: #c3e66b; }
+    .card.platinum { --card-accent: var(--platinum); --card-glow: #d9e2ec; }
+    .card.palladium { --card-accent: var(--palladium); --card-glow: #c8b6e2; }
+    .card.aluminium { --card-accent: var(--aluminium); --card-glow: #9fd8d0; }
+    .card.zinc { --card-accent: var(--zinc); --card-glow: #a8b8d8; }
+    .card.lithium { --card-accent: var(--lithium); --card-glow: #8fd3c7; }
+    .card.cobalt { --card-accent: var(--cobalt); --card-glow: #b9a7e0; }
 
     .card-inner {
       position: relative;
@@ -1311,6 +1323,300 @@
           </div>
         </article>
 
+        <article class="card platinum" data-commodity="platinum">
+          <div class="card-inner">
+            <div class="card-top">
+              <div class="asset-name">
+                <span class="asset-icon" aria-hidden="true">Pt</span>
+                <div>
+                  <h2>Platinum</h2>
+                  <span class="instrument">Global price, daily benchmark</span>
+                </div>
+              </div>
+              <span class="live-label">Latest</span>
+            </div>
+            <p class="price" id="platinum-price">Loading...</p>
+            <p class="unit" id="platinum-unit">USD / troy oz</p>
+            <p class="daily-change" id="platinum-change">Daily benchmark loading…</p>
+            <details class="fundamentals">
+              <summary>Supply &amp; demand fundamentals</summary>
+              <div class="fundamental-content">
+                <div class="fundamental-drivers">
+                  <div><h3>Supply</h3><p id="platinum-supply">Loading…</p></div>
+                  <div><h3>Demand</h3><p id="platinum-demand">Loading…</p></div>
+                </div>
+                <div class="fundamental-metrics" id="platinum-metrics"></div>
+                <div class="fundamental-sector" id="platinum-sector"></div>
+                <p class="fundamental-note" id="platinum-fundamental-note"></p>
+                <a class="fundamental-source" id="platinum-fundamental-source" target="_blank" rel="noopener noreferrer">Latest industry data ↗</a>
+              </div>
+            </details>
+            <div class="card-bottom">
+              <div class="source-block">
+                <span class="source-label">Source &amp; updated</span>
+                <p class="date" id="platinum-date">Fetching market data</p>
+              </div>
+              <div class="asset-list" aria-label="Related platinum assets">
+                <span class="ticker">SBSW</span>
+                <span class="ticker">ANG.JO</span>
+                <span class="ticker">IMPUY</span>
+              </div>
+            </div>
+            <div class="card-actions">
+              <button class="watchlist-link" type="button" data-watchlist="platinum">Open watchlist →</button>
+              <form class="stock-search" data-stock-search>
+                <input type="search" name="query" required placeholder="Ticker or company name" aria-label="Search platinum stocks on TradingView">
+                <button type="submit">TradingView ↗</button>
+              </form>
+            </div>
+          </div>
+        </article>
+
+        <article class="card palladium" data-commodity="palladium">
+          <div class="card-inner">
+            <div class="card-top">
+              <div class="asset-name">
+                <span class="asset-icon" aria-hidden="true">Pd</span>
+                <div>
+                  <h2>Palladium</h2>
+                  <span class="instrument">Global price, daily benchmark</span>
+                </div>
+              </div>
+              <span class="live-label">Latest</span>
+            </div>
+            <p class="price" id="palladium-price">Loading...</p>
+            <p class="unit" id="palladium-unit">USD / troy oz</p>
+            <p class="daily-change" id="palladium-change">Daily benchmark loading…</p>
+            <details class="fundamentals">
+              <summary>Supply &amp; demand fundamentals</summary>
+              <div class="fundamental-content">
+                <div class="fundamental-drivers">
+                  <div><h3>Supply</h3><p id="palladium-supply">Loading…</p></div>
+                  <div><h3>Demand</h3><p id="palladium-demand">Loading…</p></div>
+                </div>
+                <div class="fundamental-metrics" id="palladium-metrics"></div>
+                <div class="fundamental-sector" id="palladium-sector"></div>
+                <p class="fundamental-note" id="palladium-fundamental-note"></p>
+                <a class="fundamental-source" id="palladium-fundamental-source" target="_blank" rel="noopener noreferrer">Latest industry data ↗</a>
+              </div>
+            </details>
+            <div class="card-bottom">
+              <div class="source-block">
+                <span class="source-label">Source &amp; updated</span>
+                <p class="date" id="palladium-date">Fetching market data</p>
+              </div>
+              <div class="asset-list" aria-label="Related palladium assets">
+                <span class="ticker">SBSW</span>
+                <span class="ticker">ANG.JO</span>
+                <span class="ticker">NILSY</span>
+              </div>
+            </div>
+            <div class="card-actions">
+              <button class="watchlist-link" type="button" data-watchlist="palladium">Open watchlist →</button>
+              <form class="stock-search" data-stock-search>
+                <input type="search" name="query" required placeholder="Ticker or company name" aria-label="Search palladium stocks on TradingView">
+                <button type="submit">TradingView ↗</button>
+              </form>
+            </div>
+          </div>
+        </article>
+
+        <article class="card aluminium" data-commodity="aluminium">
+          <div class="card-inner">
+            <div class="card-top">
+              <div class="asset-name">
+                <span class="asset-icon" aria-hidden="true">Al</span>
+                <div>
+                  <h2>Aluminium</h2>
+                  <span class="instrument">Global price, daily benchmark</span>
+                </div>
+              </div>
+              <span class="live-label">Latest</span>
+            </div>
+            <p class="price" id="aluminium-price">Loading...</p>
+            <p class="unit" id="aluminium-unit">USD / tonne</p>
+            <p class="daily-change" id="aluminium-change">Daily benchmark loading…</p>
+            <details class="fundamentals">
+              <summary>Supply &amp; demand fundamentals</summary>
+              <div class="fundamental-content">
+                <div class="fundamental-drivers">
+                  <div><h3>Supply</h3><p id="aluminium-supply">Loading…</p></div>
+                  <div><h3>Demand</h3><p id="aluminium-demand">Loading…</p></div>
+                </div>
+                <div class="fundamental-metrics" id="aluminium-metrics"></div>
+                <div class="fundamental-sector" id="aluminium-sector"></div>
+                <p class="fundamental-note" id="aluminium-fundamental-note"></p>
+                <a class="fundamental-source" id="aluminium-fundamental-source" target="_blank" rel="noopener noreferrer">Latest industry data ↗</a>
+              </div>
+            </details>
+            <div class="card-bottom">
+              <div class="source-block">
+                <span class="source-label">Source &amp; updated</span>
+                <p class="date" id="aluminium-date">Fetching market data</p>
+              </div>
+              <div class="asset-list" aria-label="Related aluminium assets">
+                <span class="ticker">AA</span>
+                <span class="ticker">RIO</span>
+                <span class="ticker">NHYDY</span>
+              </div>
+            </div>
+            <div class="card-actions">
+              <button class="watchlist-link" type="button" data-watchlist="aluminium">Open watchlist →</button>
+              <form class="stock-search" data-stock-search>
+                <input type="search" name="query" required placeholder="Ticker or company name" aria-label="Search aluminium stocks on TradingView">
+                <button type="submit">TradingView ↗</button>
+              </form>
+            </div>
+          </div>
+        </article>
+
+        <article class="card zinc" data-commodity="zinc">
+          <div class="card-inner">
+            <div class="card-top">
+              <div class="asset-name">
+                <span class="asset-icon" aria-hidden="true">Zn</span>
+                <div>
+                  <h2>Zinc</h2>
+                  <span class="instrument">Global price, daily benchmark</span>
+                </div>
+              </div>
+              <span class="live-label">Latest</span>
+            </div>
+            <p class="price" id="zinc-price">Loading...</p>
+            <p class="unit" id="zinc-unit">USD / tonne</p>
+            <p class="daily-change" id="zinc-change">Daily benchmark loading…</p>
+            <details class="fundamentals">
+              <summary>Supply &amp; demand fundamentals</summary>
+              <div class="fundamental-content">
+                <div class="fundamental-drivers">
+                  <div><h3>Supply</h3><p id="zinc-supply">Loading…</p></div>
+                  <div><h3>Demand</h3><p id="zinc-demand">Loading…</p></div>
+                </div>
+                <div class="fundamental-metrics" id="zinc-metrics"></div>
+                <div class="fundamental-sector" id="zinc-sector"></div>
+                <p class="fundamental-note" id="zinc-fundamental-note"></p>
+                <a class="fundamental-source" id="zinc-fundamental-source" target="_blank" rel="noopener noreferrer">Latest industry data ↗</a>
+              </div>
+            </details>
+            <div class="card-bottom">
+              <div class="source-block">
+                <span class="source-label">Source &amp; updated</span>
+                <p class="date" id="zinc-date">Fetching market data</p>
+              </div>
+              <div class="asset-list" aria-label="Related zinc assets">
+                <span class="ticker">TECK</span>
+                <span class="ticker">BOL.ST</span>
+                <span class="ticker">VEDL</span>
+              </div>
+            </div>
+            <div class="card-actions">
+              <button class="watchlist-link" type="button" data-watchlist="zinc">Open watchlist →</button>
+              <form class="stock-search" data-stock-search>
+                <input type="search" name="query" required placeholder="Ticker or company name" aria-label="Search zinc stocks on TradingView">
+                <button type="submit">TradingView ↗</button>
+              </form>
+            </div>
+          </div>
+        </article>
+
+        <article class="card lithium" data-commodity="lithium">
+          <div class="card-inner">
+            <div class="card-top">
+              <div class="asset-name">
+                <span class="asset-icon" aria-hidden="true">Li</span>
+                <div>
+                  <h2>Lithium</h2>
+                  <span class="instrument">Carbonate reference price, not spot</span>
+                </div>
+              </div>
+              <span class="live-label">Latest</span>
+            </div>
+            <p class="price" id="lithium-price">Loading...</p>
+            <p class="unit" id="lithium-unit">USD / tonne</p>
+            <p class="daily-change" id="lithium-change">Daily benchmark loading…</p>
+            <details class="fundamentals">
+              <summary>Supply &amp; demand fundamentals</summary>
+              <div class="fundamental-content">
+                <div class="fundamental-drivers">
+                  <div><h3>Supply</h3><p id="lithium-supply">Loading…</p></div>
+                  <div><h3>Demand</h3><p id="lithium-demand">Loading…</p></div>
+                </div>
+                <div class="fundamental-metrics" id="lithium-metrics"></div>
+                <div class="fundamental-sector" id="lithium-sector"></div>
+                <p class="fundamental-note" id="lithium-fundamental-note"></p>
+                <a class="fundamental-source" id="lithium-fundamental-source" target="_blank" rel="noopener noreferrer">Latest industry data ↗</a>
+              </div>
+            </details>
+            <div class="card-bottom">
+              <div class="source-block">
+                <span class="source-label">Source &amp; updated</span>
+                <p class="date" id="lithium-date">Fetching market data</p>
+              </div>
+              <div class="asset-list" aria-label="Related lithium assets">
+                <span class="ticker">ALB</span>
+                <span class="ticker">SQM</span>
+                <span class="ticker">PLS.AX</span>
+              </div>
+            </div>
+            <div class="card-actions">
+              <button class="watchlist-link" type="button" data-watchlist="lithium">Open watchlist →</button>
+              <form class="stock-search" data-stock-search>
+                <input type="search" name="query" required placeholder="Ticker or company name" aria-label="Search lithium stocks on TradingView">
+                <button type="submit">TradingView ↗</button>
+              </form>
+            </div>
+          </div>
+        </article>
+
+        <article class="card cobalt" data-commodity="cobalt">
+          <div class="card-inner">
+            <div class="card-top">
+              <div class="asset-name">
+                <span class="asset-icon" aria-hidden="true">Co</span>
+                <div>
+                  <h2>Cobalt</h2>
+                  <span class="instrument">Standard-grade reference price, not spot</span>
+                </div>
+              </div>
+              <span class="live-label">Latest</span>
+            </div>
+            <p class="price" id="cobalt-price">Loading...</p>
+            <p class="unit" id="cobalt-unit">USD / tonne</p>
+            <p class="daily-change" id="cobalt-change">Daily benchmark loading…</p>
+            <details class="fundamentals">
+              <summary>Supply &amp; demand fundamentals</summary>
+              <div class="fundamental-content">
+                <div class="fundamental-drivers">
+                  <div><h3>Supply</h3><p id="cobalt-supply">Loading…</p></div>
+                  <div><h3>Demand</h3><p id="cobalt-demand">Loading…</p></div>
+                </div>
+                <div class="fundamental-metrics" id="cobalt-metrics"></div>
+                <div class="fundamental-sector" id="cobalt-sector"></div>
+                <p class="fundamental-note" id="cobalt-fundamental-note"></p>
+                <a class="fundamental-source" id="cobalt-fundamental-source" target="_blank" rel="noopener noreferrer">Latest industry data ↗</a>
+              </div>
+            </details>
+            <div class="card-bottom">
+              <div class="source-block">
+                <span class="source-label">Source &amp; updated</span>
+                <p class="date" id="cobalt-date">Fetching market data</p>
+              </div>
+              <div class="asset-list" aria-label="Related cobalt assets">
+                <span class="ticker">GLEN.L</span>
+                <span class="ticker">CMCL.KL</span>
+                <span class="ticker">VALE</span>
+              </div>
+            </div>
+            <div class="card-actions">
+              <button class="watchlist-link" type="button" data-watchlist="cobalt">Open watchlist →</button>
+              <form class="stock-search" data-stock-search>
+                <input type="search" name="query" required placeholder="Ticker or company name" aria-label="Search cobalt stocks on TradingView">
+                <button type="submit">TradingView ↗</button>
+              </form>
+            </div>
+          </div>
+        </article>
+
         <article class="card uranium" data-commodity="uranium">
           <div class="card-inner">
             <div class="card-top">
@@ -1405,6 +1711,12 @@
       { key: "copper", file: "./copper.json", unit: "lb" },
       { key: "nickel", file: "./nickel.json", unit: "lb" },
       { key: "uranium", file: "./uranium.json", unit: "trust unit" }
+      { key: "platinum", file: "./platinum.json", unit: "troy oz" },
+      { key: "palladium", file: "./palladium.json", unit: "troy oz" },
+      { key: "aluminium", file: "./aluminium.json", unit: "tonne" },
+      { key: "zinc", file: "./zinc.json", unit: "tonne" },
+      { key: "lithium", file: "./lithium.json", unit: "tonne" },
+      { key: "cobalt", file: "./cobalt.json", unit: "tonne" },
     ];
 
     const watchlists = {
@@ -1461,6 +1773,54 @@
           { ticker: "BHP", name: "BHP Group", lens: "Diversified miner", description: "Global diversified miner with substantial copper operations." }
         ]
       }
+      platinum: {
+        title: "Platinum · Related producers",
+        stocks: [
+          { ticker: "SBSW", name: "Sibanye-Stillwater", lens: "Primary producer", description: "South African platinum-group metals producer with mining and processing assets." },
+          { ticker: "ANG.JO", name: "Anglo American Platinum", lens: "Primary producer", description: "Large platinum-group metals producer, priced for its operating cost position." },
+          { ticker: "IMPUY", name: "Impala Platinum", lens: "Primary producer", description: "Platinum-group metals miner with exposure to South African power and labour costs." }
+        ]
+      },
+      palladium: {
+        title: "Palladium · Related producers",
+        stocks: [
+          { ticker: "SBSW", name: "Sibanye-Stillwater", lens: "Primary producer", description: "One of the largest palladium producers, with direct exposure to the metal's price." },
+          { ticker: "ANG.JO", name: "Anglo American Platinum", lens: "Primary producer", description: "Produces palladium alongside platinum and rhodium from the same ore." },
+          { ticker: "NILSY", name: "Nornickel", lens: "Diversified miner", description: "Russian base and platinum-group metals producer, and a major palladium source." }
+        ]
+      },
+      aluminium: {
+        title: "Aluminium · Related producers",
+        stocks: [
+          { ticker: "AA", name: "Alcoa", lens: "Integrated producer", description: "Bauxite, alumina and smelting assets, with direct exposure to the aluminium price." },
+          { ticker: "RIO", name: "Rio Tinto", lens: "Diversified miner", description: "Diversified miner with a large aluminium division alongside iron ore and copper." },
+          { ticker: "NHYDY", name: "Norsk Hydro", lens: "Integrated producer", description: "Integrated aluminium producer with hydro-powered smelting and downstream operations." }
+        ]
+      },
+      zinc: {
+        title: "Zinc · Related producers",
+        stocks: [
+          { ticker: "TECK", name: "Teck Resources", lens: "Base-metals miner", description: "Miner with substantial zinc production alongside copper and steelmaking coal." },
+          { ticker: "BOL.ST", name: "Boliden", lens: "Integrated producer", description: "Nordic miner and smelter with integrated zinc operations." },
+          { ticker: "VEDL", name: "Vedanta", lens: "Diversified producer", description: "Diversified resources group with zinc mining and smelting assets." }
+        ]
+      },
+      lithium: {
+        title: "Lithium · Related producers",
+        stocks: [
+          { ticker: "ALB", name: "Albemarle", lens: "Integrated producer", description: "Large lithium producer with brine and hard-rock assets and downstream conversion." },
+          { ticker: "SQM", name: "Sociedad Química y Minera", lens: "Brine producer", description: "Chilean producer with low-cost brine operations in the Atacama." },
+          { ticker: "PLS.AX", name: "Pilbara Minerals", lens: "Hard-rock producer", description: "Australian spodumene producer, geared to concentrate prices and mine expansion." }
+        ]
+      },
+      cobalt: {
+        title: "Cobalt · Related producers",
+        stocks: [
+          { ticker: "GLEN.L", name: "Glencore", lens: "Major producer", description: "One of the largest cobalt producers, with assets in the Democratic Republic of the Congo." },
+          { ticker: "CMCL.KL", name: "China Molybdenum", lens: "Diversified miner", description: "Diversified miner with a large cobalt and copper operation in the DRC." },
+          { ticker: "VALE", name: "Vale", lens: "Diversified miner", description: "Diversified miner that produces cobalt as a by-product of nickel operations." }
+        ]
+      },
     };
 
     const supportedCurrencies = ["CAD", "EUR", "GBP", "AUD", "JPY"];
@@ -1728,6 +2088,102 @@
           "back into service. Developers hold projects rather than production, so their " +
           "shares move on permitting, financing and construction news as much as price."
       }
+      platinum: {
+        overview:
+          "Platinum is a precious metal whose price is set more by industrial use than by investment demand, so it trades less like gold than its look suggests. Most of the world's supply comes from two countries, which makes the market unusually exposed to a handful of mines and their electricity supply.",
+        supply:
+          "South Africa dominates mine supply, with Russia the second source. The ore bodies are deep, labour-intensive and power-hungry, so output responds to electricity availability, wage settlements and mine restructuring rather than to price. Recycling from scrapped vehicles is a material secondary source.",
+        demand:
+          "Autocatalysts are the largest single use, followed by jewellery and industrial applications such as glass and chemicals. Investment demand through bars and funds is small in tonnage but can set the marginal price, because the physical market is thin.",
+        drivers: [
+          ["Substitution", "Autocatalyst makers switch between platinum, palladium and rhodium on price."],
+          ["South African power", "Load shedding and electricity costs hit mine output directly."],
+          ["Diesel share", "Platinum's autocatalyst use is tied to diesel vehicles, whose share is shrinking."],
+          ["Hydrogen demand", "Fuel cells and electrolysers are a small but growing use."]
+        ],
+        equities:
+          "Producers carry the basket price of all the platinum-group metals at once, plus their own cost position. South African miners are highly geared to the rand and to electricity supply, so a metal price move rarely reaches the share price cleanly."
+      },
+      palladium: {
+        overview:
+          "Palladium is the most industrial of the precious metals: nearly all of its demand comes from one application, and that is what makes its price so volatile. It is mined as a by-product, so supply barely reacts when the price moves.",
+        supply:
+          "Russia and South Africa together account for almost all mine supply, and nearly all of it comes out of ore bodies worked primarily for other metals. That means palladium output is a by-product decision, not a palladium decision, and it stays flat when the price falls. Recycling of scrapped autocatalysts is a major secondary source and rises with scrap volumes.",
+        demand:
+          "Autocatalysts for petrol vehicles take the overwhelming majority. That makes demand a function of car production, emissions rules and the platinum-to-palladium substitution ratio that manufacturers tune to the relative prices. Electronics and dental uses are small.",
+        drivers: [
+          ["Substitution", "Manufacturers shift catalyst loadings toward whichever metal is cheaper."],
+          ["Petrol car output", "Global vehicle production, especially in China, drives demand."],
+          ["Russian supply", "Sanctions and export disruption can tighten a very thin market."],
+          ["Scrap supply", "Recycled autocatalysts respond to price and to scrappage rates."]
+        ],
+        equities:
+          "Most palladium reaches the market as a by-product of nickel and platinum mining, so there are few pure plays. Diversified producers dilute the exposure across the whole metals basket, and the gearing to palladium alone is correspondingly lower."
+      },
+      aluminium: {
+        overview:
+          "Aluminium is the most widely used base metal after steel, and its price sits on two very different cost curves: mining bauxite and refining alumina on one side, and smelting on the other. Smelting is the part that ties the metal to electricity.",
+        supply:
+          "Bauxite and alumina are widely distributed, but smelting is concentrated in China, which both produces and consumes more than half of the world's metal. Smelting is extremely electricity-intensive, so output follows power prices and policy: capacity has been curtailed in Europe on energy costs and capped in China for emissions reasons. Recycling uses a small fraction of the energy of primary metal and is a growing share of supply.",
+        demand:
+          "Construction, transport and packaging are the main uses, with power transmission and machinery taking the rest. Lightweighting in vehicles and grid build-out are the structural sources of growth, and both tie the metal to the same electrification trend that drives copper.",
+        drivers: [
+          ["Energy prices", "Power is the largest single input cost for a smelter."],
+          ["Chinese production cap", "Policy limits on smelting capacity set the supply ceiling."],
+          ["Alumina supply", "Refinery disruptions feed through to the metal price with a lag."],
+          ["LME stocks", "Exchange inventories and warehouse rules move the near-term spread."]
+        ],
+        equities:
+          "Integrated producers own bauxite, alumina and smelting, so their margins depend on the spread between the metal price and their own energy and alumina costs. Smelters on cheap hydro power have a structurally lower cost position."
+      },
+      zinc: {
+        overview:
+          "Zinc is the cleanest supply story on the base-metals board: a handful of very large mines account for much of the world's output, so a single closure can move the price. Its demand is tied almost entirely to one use.",
+        supply:
+          "Mine supply is concentrated in a small number of large operations, and several of those are ageing or reaching the end of their economic life. Because smelters need concentrate, treatment charges move sharply when mines close and concentrate tightens. New projects take years to permit, and grades at existing mines decline.",
+        demand:
+          "Galvanising steel accounts for the great majority of zinc use, which makes the metal a proxy for construction and infrastructure spending as much as for manufacturing. Brass, die-casting and batteries take the remainder, with some growth from zinc-based battery chemistry.",
+        drivers: [
+          ["Mine closures", "A few large mines supply much of the world, so outages move price fast."],
+          ["Treatment charges", "Concentrate tightness shows up in smelter fees before the metal price."],
+          ["Chinese steel", "Galvanised steel demand follows construction activity."],
+          ["Energy costs", "Smelting and refining are electricity-intensive, especially in Europe."]
+        ],
+        equities:
+          "Producers are geared to the metal price against their own mine grade and cost position, and integrated miners also carry the smelting margin. Concentration risk cuts both ways: a single operational problem at a large mine can lift every producer, and a restart can do the reverse."
+      },
+      lithium: {
+        overview:
+          "Lithium is sold as a chemical rather than traded as a metal on an exchange, so there is no single official price. The market quotes carbonate and spodumene concentrate under separate contracts, and the gaps between those quotes can be wide. Treat any single figure as a reference, not a settlement price.",
+        supply:
+          "Two very different sources dominate: brine operations, which are cheap to run but slow to expand, and hard-rock spodumene mines, which scale faster and cost more. Australia supplies most hard-rock material and Chile much of the brine. Because new supply takes years and prices overshoot in both directions, capacity tends to arrive after the shortage has already passed.",
+        demand:
+          "Batteries take the great majority of lithium, so demand is a direct function of electric-vehicle production and grid storage. Cathode chemistry matters as much as battery volume, because lithium intensity per kilowatt-hour differs across LFP and nickel-rich chemistries. Glass, ceramics and greases are small non-battery uses.",
+        drivers: [
+          ["EV production", "Battery demand follows vehicle output and battery sizes."],
+          ["Cathode chemistry", "LFP versus nickel-rich cathodes changes how much lithium is needed."],
+          ["New mine supply", "Projects commissioned during a shortage arrive after it ends."],
+          ["Contract structure", "Indexed and spot-linked contracts price the same metal very differently."]
+        ],
+        equities:
+          "Producers differ far more than their metal exposure suggests: brine operators have low cash costs and slow growth, hard-rock miners have higher costs and faster ramp-ups, and both are exposed to the spread between concentrate and converted chemical prices. Equity moves routinely outrun the metal in both directions."
+      },
+      cobalt: {
+        overview:
+          "Cobalt is almost entirely a by-product metal, and that is the fact that governs everything about its market. Producers decide how much nickel and copper to mine; the cobalt comes out with it and is sold at whatever price it fetches. There is no benchmark exchange contract, only published reference prices for the various grades.",
+        supply:
+          "The Democratic Republic of the Congo supplies the large majority of mined cobalt, mostly as a by-product of copper operations, with a smaller share from nickel mining elsewhere. Because output is a by-product decision, supply does not fall when cobalt prices do. Artisanal mining is a material and hard-to-verify share, and supply-chain due diligence rules affect how that material reaches buyers.",
+        demand:
+          "Battery cathodes take most of the cobalt, with superalloys for aerospace and gas turbines next, and smaller amounts in hard materials and catalysts. Demand depends as much on battery chemistry as on battery volume: nickel-rich cathodes use more cobalt, LFP uses none, and that choice moves with price and policy.",
+        drivers: [
+          ["By-product supply", "Cobalt output follows nickel and copper mine plans, not the cobalt price."],
+          ["Battery chemistry", "A shift to LFP cathodes removes cobalt demand entirely."],
+          ["DRC policy", "Export rules and royalties in the Congo change the cost of supply."],
+          ["Due diligence", "Traceability requirements affect which material can be sold to Western buyers."]
+        ],
+        equities:
+          "Few companies are pure cobalt plays, so most listed exposure comes through diversified copper and nickel miners that treat cobalt as a credit against their main metal's costs. That makes the equity far less geared to the cobalt price than the headlines suggest, and it makes cobalt policy news noisier than it is material."
+      },
     };
 
     function renderSectorDetail(key) {
@@ -1894,6 +2350,12 @@
         gas: "Natural gas",
         copper: "Copper",
         nickel: "Nickel",
+        platinum: "Platinum",
+        palladium: "Palladium",
+        aluminium: "Aluminium",
+        zinc: "Zinc",
+        lithium: "Lithium",
+        cobalt: "Cobalt",
         uranium: "Uranium"
       };
       const { loaded: loadedByKey, newest, allSame } = sessionInfo();
@@ -2108,17 +2570,21 @@ async function loadExchangeRates() {
       const dateElement = document.getElementById(key + "-date");
       if (!priceElement || !dateElement) return;
 
+      const changeElement = document.getElementById(key + "-change");
+      // Declared outside the try block so the catch handler can still read it
+      // when the request itself fails and there is no payload.
+      let data = null;
+
       try {
         const response = await fetch(file, { cache: "no-store" });
         if (!response.ok) throw new Error("Unable to load " + file);
 
-        const data = await response.json();
+        data = await response.json();
         if (data.price_pending === true) {
           priceElement.textContent = "Pending";
           dateElement.textContent = data.source || "Awaiting first automated quote";
           document.getElementById(key + "-unit").textContent =
             selectedCurrency + " / " + (data.unit || unit);
-          const changeElement = document.getElementById(key + "-change");
           if (changeElement) {
             changeElement.textContent = "Daily benchmark change pending";
           }
@@ -2138,12 +2604,13 @@ async function loadExchangeRates() {
       } catch (error) {
         priceElement.textContent = "Unavailable";
         dateElement.textContent = "Run the data workflow to refresh";
-        const changeElement = document.getElementById(key + "-change");
         if (changeElement) {
           changeElement.textContent =
-          data.period === "monthly average"
-            ? "Monthly average · " + (data.date || "")
-            : "Daily benchmark change unavailable";
+            data && data.period === "monthly average"
+              ? "Monthly average · " + (data.date || "")
+              : "Daily benchmark change unavailable";
+          changeElement.className = "daily-change";
+          changeElement.removeAttribute("title");
         }
         console.error(error);
       }
