@@ -1,0 +1,1932 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'sha256-p8Ykbq5TyxxAmrEVDSTQdtVQZwBOjFfdXncMM0s9yxc='; style-src 'self' 'sha256-Htb/rgez+FZwxEQwlCGAaYvW5y1vgXIwE7QC8wd4b7E='; img-src 'self' data:; connect-src 'self'; font-src 'self'; frame-src 'none'; form-action 'self'; worker-src 'self'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="theme-color" content="#07111f">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22><rect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%230d1928%22/><text x=%2232%22 y=%2241%22 text-anchor=%22middle%22 font-family=%22Arial%22 font-size=%2224%22 font-weight=%22700%22 fill=%22%2379a9ff%22>88</text></svg>">
+  <title>Track88 — Commodity Market Dashboard</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #07111f;
+      --panel: rgba(16, 29, 47, 0.82);
+      --panel-strong: #101d2f;
+      --line: rgba(148, 163, 184, 0.14);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --gold: #f6c768;
+      --silver: #aab8c8;
+      --oil: #69a7ff;
+      --gas: #56d9a3;
+      --copper: #d99462;
+      --accent: #79a9ff;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at 85% 8%, rgba(56, 112, 183, 0.16), transparent 28rem),
+        radial-gradient(circle at 12% 95%, rgba(42, 99, 91, 0.12), transparent 24rem),
+        var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      opacity: 0.32;
+      background-image:
+        linear-gradient(rgba(148, 163, 184, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.025) 1px, transparent 1px);
+      background-size: 32px 32px;
+      mask-image: linear-gradient(to bottom, black, transparent 82%);
+    }
+
+    .shell {
+      width: min(1180px, calc(100% - 48px));
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 82px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 36px;
+      height: 36px;
+      border: 1px solid rgba(121, 169, 255, 0.34);
+      border-radius: 10px;
+      background: linear-gradient(145deg, rgba(121, 169, 255, 0.2), rgba(121, 169, 255, 0.04));
+      color: var(--accent);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .header-tools {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .market-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #4ade80;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .market-status::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #4ade80;
+      box-shadow: 0 0 12px rgba(74, 222, 128, 0.7);
+    }
+
+    .market-status.closed {
+      color: #fb7185;
+    }
+
+    .market-status.closed::before {
+      background: #fb7185;
+      box-shadow: 0 0 12px rgba(251, 113, 133, 0.55);
+    }
+
+    .local-clock {
+      color: #cbd5e1;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .currency-select {
+      height: 38px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: #0d1928;
+      color: var(--text);
+      padding: 0 34px 0 12px;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      outline: none;
+      cursor: pointer;
+    }
+
+    main {
+      padding: 44px 0 28px;
+    }
+
+    .intro {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 26px;
+    }
+
+    .eyebrow {
+      margin: 0 0 8px;
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(34px, 5vw, 52px);
+      line-height: 1;
+      letter-spacing: -0.055em;
+    }
+
+    .intro-copy {
+      max-width: 360px;
+      margin: 0 0 2px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.65;
+      text-align: right;
+    }
+
+    .performance-panel {
+      display: grid;
+      grid-template-columns: minmax(210px, 0.8fr) minmax(0, 1.2fr);
+      align-items: center;
+      gap: 24px;
+      margin-bottom: 16px;
+      padding: 19px 22px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: linear-gradient(120deg, rgba(121, 169, 255, 0.08), transparent 58%), var(--panel);
+    }
+
+    .performance-panel h2 {
+      margin: 0;
+      font-size: 17px;
+      letter-spacing: -0.02em;
+    }
+
+    .performance-summary {
+      margin: 7px 0 0;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.5;
+    }
+
+    .performance-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .performance-row {
+      display: grid;
+      grid-template-columns: 24px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      padding: 9px 10px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: rgba(3, 10, 20, 0.32);
+    }
+
+    .performance-rank {
+      color: #64748b;
+      font-size: 9px;
+      font-weight: 800;
+    }
+
+    .performance-name {
+      overflow: hidden;
+      color: #e2e8f0;
+      font-size: 10px;
+      font-weight: 750;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .performance-date {
+      display: block;
+    }
+
+    .watchlist-modal.fallback-open {
+      position: fixed;
+      inset: 28px 0 auto;
+      margin: 0 auto;
+      z-index: 100;
+      margin-top: 3px;
+      color: #64748b;
+      font-size: 8px;
+      font-weight: 500;
+    }
+
+    .performance-value {
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 850;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .performance-value.positive,
+    .daily-change.positive {
+      color: #4ade80;
+    }
+
+    .performance-value.negative,
+    .daily-change.negative {
+      color: #fb7185;
+    }
+
+    .fundamentals {
+      margin-top: 14px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: rgba(3, 10, 20, 0.24);
+    }
+
+    .fundamentals summary {
+      padding: 11px 12px;
+      color: #cbd5e1;
+      font-size: 10px;
+      font-weight: 800;
+      cursor: pointer;
+      list-style-position: inside;
+    }
+
+    .fundamental-content {
+      display: grid;
+      gap: 11px;
+      padding: 0 12px 13px;
+    }
+
+    .fundamental-drivers {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .fundamental-drivers h3 {
+      margin: 0 0 4px;
+      color: var(--card-accent);
+      font-size: 9px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .fundamental-drivers p,
+    .fundamental-note {
+      margin: 0;
+      color: var(--muted);
+      font-size: 10px;
+      line-height: 1.5;
+    }
+
+    .fundamental-metrics {
+      display: grid;
+      gap: 6px;
+    }
+
+    .fundamental-metric {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      border-top: 1px solid var(--line);
+      padding-top: 7px;
+    }
+
+    .fundamental-metric-label,
+    .fundamental-metric-value {
+      font-size: 10px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .fundamental-metric-label {
+      color: #cbd5e1;
+    }
+
+    .fundamental-metric-value {
+      color: var(--text);
+      font-weight: 800;
+      text-align: right;
+    }
+
+    .fundamental-metric-date {
+      display: block;
+      margin-top: 2px;
+      color: #64748b;
+      font-size: 8px;
+      font-weight: 500;
+    }
+
+    .fundamental-source {
+      width: fit-content;
+      color: var(--card-accent);
+      font-size: 10px;
+      font-weight: 750;
+      text-decoration: none;
+    }
+
+    .fundamental-source:hover {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .daily-change {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 750;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      position: relative;
+      min-height: 276px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.035), transparent 40%),
+        var(--panel);
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.16);
+      backdrop-filter: blur(14px);
+      cursor: pointer;
+      transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+    }
+
+    .card:hover,
+    .card:focus-visible {
+      transform: translateY(-3px);
+      border-color: color-mix(in srgb, var(--card-accent, #79a9ff) 38%, transparent);
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.24);
+      outline: none;
+    }
+
+    .card::after {
+      content: "";
+      position: absolute;
+      width: 220px;
+      height: 220px;
+      right: -120px;
+      bottom: -150px;
+      border-radius: 50%;
+      background: var(--card-glow);
+      filter: blur(20px);
+      opacity: 0.14;
+    }
+
+    .card.gold { --card-accent: var(--gold); --card-glow: #f6c768; }
+    .card.silver { --card-accent: var(--silver); --card-glow: #94a3b8; }
+    .card.oil { --card-accent: var(--oil); --card-glow: #69a7ff; }
+    .card.gas { --card-accent: var(--gas); --card-glow: #56d9a3; }
+    .card.copper { --card-accent: var(--copper); --card-glow: #d99462; }
+
+    .card-inner {
+      position: relative;
+      z-index: 1;
+      height: 100%;
+      padding: 24px;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 28px;
+    }
+
+    .asset-name {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .asset-icon {
+      display: grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      border: 1px solid color-mix(in srgb, var(--card-accent) 35%, transparent);
+      border-radius: 50%;
+      background: color-mix(in srgb, var(--card-accent) 10%, transparent);
+      color: var(--card-accent);
+      font-size: 14px;
+      font-weight: 900;
+    }
+
+    .card h2 {
+      margin: 0;
+      font-size: 15px;
+      letter-spacing: -0.01em;
+    }
+
+    .instrument {
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .live-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .live-label::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--card-accent);
+      box-shadow: 0 0 8px var(--card-accent);
+    }
+
+    .price {
+      margin: 0;
+      color: var(--text);
+      font-size: clamp(32px, 4.2vw, 46px);
+      line-height: 1;
+      font-weight: 760;
+      letter-spacing: -0.045em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .unit {
+      margin: 9px 0 0;
+      color: var(--card-accent);
+      font-size: 12px;
+      font-weight: 750;
+    }
+
+    .spot-estimate {
+      margin: 10px 0 0;
+      color: #94a3b8;
+      font-size: 10px;
+      line-height: 1.5;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .card-bottom {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-top: 32px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+    }
+
+    .source-block {
+      min-width: 0;
+    }
+
+    .source-label {
+      display: block;
+      margin-bottom: 5px;
+      color: #64748b;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .date {
+      overflow: hidden;
+      max-width: 280px;
+      margin: 0;
+      color: #cbd5e1;
+      font-size: 11px;
+      line-height: 1.4;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .asset-list {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .ticker {
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.035);
+      color: #e2e8f0;
+      padding: 7px 8px;
+      font-size: 10px;
+      font-weight: 800;
+    }
+
+    .watchlist-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 0;
+      background: transparent;
+      color: var(--card-accent);
+      padding: 0;
+      font-size: 11px;
+      font-weight: 800;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .card-actions {
+      display: flex;
+      align-items: flex-start;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .stock-search {
+      display: flex;
+      width: 100%;
+      gap: 8px;
+    }
+
+    .stock-search input {
+      min-width: 0;
+      height: 38px;
+      flex: 1;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      outline: none;
+      background: rgba(3, 10, 20, 0.42);
+      color: var(--text);
+      padding: 0 11px;
+      font: inherit;
+      font-size: 11px;
+    }
+
+    .stock-search input::placeholder {
+      color: #718096;
+    }
+
+    .stock-search input:focus {
+      border-color: color-mix(in srgb, var(--card-accent) 65%, transparent);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--card-accent) 12%, transparent);
+    }
+
+    .stock-search button {
+      height: 38px;
+      border: 1px solid color-mix(in srgb, var(--card-accent) 35%, transparent);
+      border-radius: 8px;
+      background: color-mix(in srgb, var(--card-accent) 12%, transparent);
+      color: var(--card-accent);
+      padding: 0 12px;
+      font: inherit;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .stock-search button:hover {
+      background: color-mix(in srgb, var(--card-accent) 20%, transparent);
+    }
+
+    .watchlist-link:hover {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .watchlist-modal {
+      width: min(680px, calc(100% - 28px));
+      max-height: calc(100vh - 56px);
+      padding: 0;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: #0d1928;
+      color: var(--text);
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.48);
+    }
+
+    .watchlist-modal::backdrop {
+      background: rgba(2, 8, 18, 0.78);
+      backdrop-filter: blur(8px);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 22px 24px 18px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .modal-header h2 {
+      margin: 3px 0 0;
+      font-size: 24px;
+      letter-spacing: -0.035em;
+    }
+
+    .modal-kicker {
+      color: var(--accent);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .modal-close {
+      width: 34px;
+      height: 34px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.04);
+      color: #cbd5e1;
+      font-size: 20px;
+      cursor: pointer;
+    }
+
+    .watchlist-content {
+      padding: 8px 24px 24px;
+    }
+
+    .watchlist-row {
+      display: grid;
+      grid-template-columns: 92px 1fr;
+      gap: 16px;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .watchlist-row:last-child {
+      border-bottom: 0;
+    }
+
+    .watchlist-ticker {
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 850;
+    }
+
+    .watchlist-name {
+      display: block;
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+
+    .watchlist-label {
+      display: inline-block;
+      margin-bottom: 6px;
+      border-radius: 999px;
+      background: rgba(121, 169, 255, 0.1);
+      color: #a9c5ff;
+      padding: 5px 8px;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .watchlist-description {
+      margin: 0;
+      color: #cbd5e1;
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    .watchlist-disclaimer {
+      margin: 0;
+      border-top: 1px solid var(--line);
+      color: #64748b;
+      padding: 14px 24px 18px;
+      font-size: 10px;
+      line-height: 1.5;
+    }
+
+    .market-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      margin-top: 16px;
+      padding: 14px 18px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: rgba(10, 21, 35, 0.62);
+    }
+
+    .rate-date,
+    #refreshed-at {
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .disclaimer {
+      margin: 0;
+      color: #64748b;
+      font-size: 11px;
+    }
+
+    .page-disclaimer {
+      margin: 14px 2px 0;
+    }
+
+    @media (max-width: 760px) {
+      .shell {
+        width: min(100% - 28px, 1180px);
+      }
+
+      header {
+        height: 72px;
+      }
+
+      main {
+        padding-top: 32px;
+      }
+
+      .intro {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .intro-copy {
+        text-align: left;
+      }
+
+      .performance-panel {
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .market-status {
+        font-size: 10px;
+      }
+
+      .local-clock {
+        font-size: 10px;
+      }
+
+      .market-footer {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+    }
+
+    @media (max-width: 460px) {
+      .brand {
+        font-size: 16px;
+      }
+
+      .header-tools {
+        gap: 6px;
+      }
+
+      .local-clock,
+      .market-status {
+        font-size: 9px;
+      }
+
+      .currency-select {
+        width: 68px;
+      }
+
+      .card {
+        min-height: 260px;
+      }
+
+      .card-inner {
+        padding: 20px;
+      }
+
+      .card-bottom {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .asset-list {
+        width: 100%;
+      }
+
+      .ticker {
+        flex: 1;
+        text-align: center;
+      }
+
+      .watchlist-row {
+        grid-template-columns: 82px 1fr;
+      }
+
+      .fundamental-drivers {
+        grid-template-columns: 1fr;
+      }
+
+      .performance-list {
+        grid-template-columns: 1fr;
+      }
+    }
+  
+    .gold-stocks {
+      margin-top: 16px;
+      padding: 22px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--panel);
+    }
+
+    .gold-stock-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .gold-stock {
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--panel-strong);
+    }
+
+    .gold-stock strong {
+      color: var(--gold);
+    }
+
+    .gold-stock p {
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    @media (max-width: 600px) {
+      .gold-stock-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+</style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div class="brand" aria-label="Track88">
+        <span class="brand-mark" aria-hidden="true">88</span>
+        <span>Track88</span>
+      </div>
+      <div class="header-tools">
+        <span class="local-clock" id="local-clock"></span>
+        <span class="market-status closed" id="market-status" title="U.S. stock market regular session, Eastern Time">US market closed</span>
+        <label>
+          <span class="visually-hidden">Display currency</span>
+          <select class="currency-select" id="currency-select" aria-label="Display currency">
+            <option value="USD">USD</option>
+            <option value="CAD" disabled>CAD</option>
+            <option value="EUR" disabled>EUR</option>
+            <option value="GBP" disabled>GBP</option>
+            <option value="AUD" disabled>AUD</option>
+            <option value="JPY" disabled>JPY</option>
+          </select>
+        </label>
+      </div>
+    </header>
+
+    <main>
+      <section class="intro" aria-labelledby="page-title">
+        <div>
+          <p class="eyebrow">Market overview</p>
+          <h1 id="page-title">Core commodities</h1>
+        </div>
+        <p class="intro-copy">A focused view of precious metals, copper, and energy prices with related market assets.</p>
+      </section>
+
+      <section class="performance-panel" aria-labelledby="performance-title" aria-live="polite">
+        <div>
+          <p class="eyebrow">Latest session</p>
+          <h2 id="performance-title">Commodity sector performance</h2>
+          <p class="performance-summary" id="performance-summary">Loading daily benchmark moves…</p>
+        </div>
+        <ol class="performance-list" id="performance-list">
+          <li class="performance-row">Loading sector data…</li>
+        </ol>
+      </section>
+
+      <section class="grid" aria-live="polite">
+        <article class="card gold" data-commodity="gold">
+          <div class="card-inner">
+            <div class="card-top">
+              <div class="asset-name">
+                <span class="asset-icon" aria-hidden="true">Au</span>
+                <div>
+                  <h2>Gold</h2>
+                  <span class="instrument">Spot market</span>
+                </div>
+              </div>
+              <span class="live-label">Latest</span>
+            </div>
+            <p class="price" id="gold-price">Loading...</p>
+            <p class="unit" id="gold-unit">USD / troy oz</p>
+            <p class="daily-change" id="gold-change">Daily benchmark change loading…</p>
+            <details class="fundamentals">
+              <summary>Supply &amp; demand fundamentals</summary>
+              <div class="fundamental-content">
+                <div class="fundamental-drivers">
+                  <div><h3>Supply</h3><p id="gold-supply">Loading…</p></div>
+                  <div><h3>Demand</h3><p id="gold-demand">Loading…</p></div>
+                </div>
+                <div class="fundamental-metrics" id="gold-metrics"></div>
+                <p class="fundamental-note" id="gold-fundamental-note"></p>
+                <a class="fundamental-source" id="gold-fundamental-source" target="_blank" rel="noopener noreferrer">Latest industry data ↗</a>
+              </div>
+            </details>
+            <p class="spot-estimate" id="gold-estimate">Spot-linked stock estimates loading...</p>
+            <div class="card-bottom">
+              <div class="source-block">
+                <span class="source-label">Source & updated</span>
+                <p class="date" id="gold-date">Fetching market data</p>
+              </div>
+              <div class="asset-list" aria-label="Related gold assets">
+                <span class="ticker" title="Illustrative 0.8x gold spot exposure">FNV.TO</span>
+                <span class="ticker" title="Illustrative 1.2x gold spot exposure">AEM.TO</span>
+                <span class="ticker" title="Illustrative 1.5x gold spot exposure">AGI.TO</span>
+              </div>
+            </div>
+            <div class="card-actions">
+              <button class="watchlist-link" type="button" data-watchlist="gold">Open watchlist →</button>
+              <form class="stock-search" data-stock-search>
+                <input type="search" name="query" required placeholder="Ticker or company name" aria-label="Search gold stocks on TradingView">
+                <button type="submit">TradingView ↗</button>
+              </form>
+            </div>
+          </div>
+        </article>
+
+        <article class="card silver" data-commodity="silver">
+          <div class="card-inner">
+            <div class="card-top">
+              <div class="asset-name">
+                <span class="asset-icon" aria-hidden="true">Ag</span>
+                <div>
+                  <h2>Silver</h2>
+                  <span class="instrument">Spot market</span>
+                </div>
+              </div>
+              <span class="live-label">Latest</span>
+            </div>
+            <p class="price" id="silver-price">Loading...</p>
+            <p class="unit" id="silver-unit">USD / troy oz</p>
+            <p class="daily-change" id="silver-change">Daily benchmark change loading…</p>
+            <details class="fundamentals">
+              <summary>Supply &amp; demand fundamentals</summary>
+              <div class="fundamental-content">
+                <div class="fundamental-drivers">
+                  <div><h3>Supply</h3><p id="silver-supply">Loading…</p></div>
+                  <div><h3>Demand</h3><p id="silver-demand">Loading…</p></div>
+                </div>
+                <div class="fundamental-metrics" id="silver-metrics"></div>
+                <p class="fundamental-note" id="silver-fundamental-note"></p>
+                <a class="fundamental-source" id="silver-fundamental-source" target="_blank" rel="noopener noreferrer">Latest industry data ↗</a>
+              </div>
+            </details>
+            <div class="card-bottom">
+              <div class="source-block">
+                <span class="source-label">Source & updated</span>
+                <p class="date" id="silver-date">Fetching market data</p>
+              </div>
+              <div class="asset-list" aria-label="Related silver assets">
+                <span class="ticker">SLV</span>
+                <span class="ticker">PAAS</span>
+                <span class="ticker">WPM</span>
+              </div>
+            </div>
+            <div class="card-actions">
+              <button class="watchlist-link" type="button" data-watchlist="silver">Open watchlist →</button>
+              <form class="stock-search" data-stock-search>
+                <input type="search" name="query" required placeholder="Ticker or company name" aria-label="Search silver stocks on TradingView">
+                <button type="submit">TradingView ↗</button>
+              </form>
+            </div>
+          </div>
+        </article>
+
+        <article class="card oil" data-commodity="oil">
+          <div class="card-inner">
+            <div class="card-top">
+              <div class="asset-name">
+                <span class="asset-icon" aria-hidden="true">WTI</span>
+                <div>
+                  <h2>Crude oil</h2>
+                  <span class="instrument">West Texas Intermediate</span>
+                </div>
+              </div>
+              <span class="live-label">Latest</span>
+            </div>
+            <p class="price" id="oil-price">Loading...</p>
+            <p class="unit" id="oil-unit">USD / barrel</p>
+            <p class="daily-change" id="oil-change">Daily benchmark change loading…</p>
+            <details class="fundamentals">
+              <summary>Supply &amp; demand fundamentals</summary>
+              <div class="fundamental-content">
+                <div class="fundamental-drivers">
+                  <div><h3>Supply</h3><p id="oil-supply">Loading…</p></div>
+                  <div><h3>Demand</h3><p id="oil-demand">Loading…</p></div>
+                </div>
+                <div class="fundamental-metrics" id="oil-metrics"></div>
+                <p class="fundamental-note" id="oil-fundamental-note"></p>
+                <a class="fundamental-source" id="oil-fundamental-source" target="_blank" rel="noopener noreferrer">Latest industry data ↗</a>
+              </div>
+            </details>
+            <div class="card-bottom">
+              <div class="source-block">
+                <span class="source-label">Source & updated</span>
+                <p class="date" id="oil-date">Fetching market data</p>
+              </div>
+              <div class="asset-list" aria-label="Related oil assets">
+                <span class="ticker">USO</span>
+                <span class="ticker">XOM</span>
+                <span class="ticker">CVX</span>
+              </div>
+            </div>
+            <div class="card-actions">
+              <button class="watchlist-link" type="button" data-watchlist="oil">Open watchlist →</button>
+              <form class="stock-search" data-stock-search>
+                <input type="search" name="query" required placeholder="Ticker or company name" aria-label="Search oil stocks on TradingView">
+                <button type="submit">TradingView ↗</button>
+              </form>
+            </div>
+          </div>
+        </article>
+
+        <article class="card gas" data-commodity="gas">
+          <div class="card-inner">
+            <div class="card-top">
+              <div class="asset-name">
+                <span class="asset-icon" aria-hidden="true">NG</span>
+                <div>
+                  <h2>Natural gas</h2>
+                  <span class="instrument">Henry Hub</span>
+                </div>
+              </div>
+              <span class="live-label">Latest</span>
+            </div>
+            <p class="price" id="gas-price">Loading...</p>
+            <p class="unit" id="gas-unit">USD / MMBtu</p>
+            <p class="daily-change" id="gas-change">Daily benchmark change loading…</p>
+            <details class="fundamentals">
+              <summary>Supply &amp; demand fundamentals</summary>
+              <div class="fundamental-content">
+                <div class="fundamental-drivers">
+                  <div><h3>Supply</h3><p id="gas-supply">Loading…</p></div>
+                  <div><h3>Demand</h3><p id="gas-demand">Loading…</p></div>
+                </div>
+                <div class="fundamental-metrics" id="gas-metrics"></div>
+                <p class="fundamental-note" id="gas-fundamental-note"></p>
+                <a class="fundamental-source" id="gas-fundamental-source" target="_blank" rel="noopener noreferrer">Latest industry data ↗</a>
+              </div>
+            </details>
+            <div class="card-bottom">
+              <div class="source-block">
+                <span class="source-label">Source & updated</span>
+                <p class="date" id="gas-date">Fetching market data</p>
+              </div>
+              <div class="asset-list" aria-label="Related natural gas assets">
+                <span class="ticker">UNG</span>
+                <span class="ticker">EQNR</span>
+                <span class="ticker">OXY</span>
+              </div>
+            </div>
+            <div class="card-actions">
+              <button class="watchlist-link" type="button" data-watchlist="gas">Open watchlist →</button>
+              <form class="stock-search" data-stock-search>
+                <input type="search" name="query" required placeholder="Ticker or company name" aria-label="Search natural-gas stocks on TradingView">
+                <button type="submit">TradingView ↗</button>
+              </form>
+            </div>
+          </div>
+        </article>
+
+        <article class="card copper" data-commodity="copper">
+          <div class="card-inner">
+            <div class="card-top">
+              <div class="asset-name">
+                <span class="asset-icon" aria-hidden="true">Cu</span>
+                <div>
+                  <h2>Copper</h2>
+                  <span class="instrument">COMEX futures</span>
+                </div>
+              </div>
+              <span class="live-label">Latest</span>
+            </div>
+            <p class="price" id="copper-price">Loading...</p>
+            <p class="unit" id="copper-unit">USD / lb</p>
+            <p class="daily-change" id="copper-change">Daily benchmark change loading…</p>
+            <details class="fundamentals">
+              <summary>Supply &amp; demand fundamentals</summary>
+              <div class="fundamental-content">
+                <div class="fundamental-drivers">
+                  <div><h3>Supply</h3><p id="copper-supply">Loading…</p></div>
+                  <div><h3>Demand</h3><p id="copper-demand">Loading…</p></div>
+                </div>
+                <div class="fundamental-metrics" id="copper-metrics"></div>
+                <p class="fundamental-note" id="copper-fundamental-note"></p>
+                <a class="fundamental-source" id="copper-fundamental-source" target="_blank" rel="noopener noreferrer">Latest industry data ↗</a>
+              </div>
+            </details>
+            <div class="card-bottom">
+              <div class="source-block">
+                <span class="source-label">Source & updated</span>
+                <p class="date" id="copper-date">Fetching market data</p>
+              </div>
+              <div class="asset-list" aria-label="Related copper assets">
+                <span class="ticker">FCX</span>
+                <span class="ticker">SCCO</span>
+                <span class="ticker">BHP</span>
+              </div>
+            </div>
+            <div class="card-actions">
+              <button class="watchlist-link" type="button" data-watchlist="copper">Open watchlist →</button>
+              <form class="stock-search" data-stock-search>
+                <input type="search" name="query" required placeholder="Ticker or company name" aria-label="Search copper stocks on TradingView">
+                <button type="submit">TradingView ↗</button>
+              </form>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      
+    <section class="gold-stocks">
+      <h2>Gold Mining Stocks</h2>
+      <p id="gold-stock-status" aria-live="polite">
+        Loading latest available quotes...
+      </p>
+      <div id="gold-stock-prices" class="gold-stock-grid"></div>
+    </section>
+
+<footer class="market-footer">
+        <div>
+          <span class="rate-date" id="currency-rate-date">Exchange rates are loading...</span>
+        </div>
+        <span id="refreshed-at">Checking for updates...</span>
+      </footer>
+      <p class="disclaimer page-disclaimer">
+        Market-reference data may be delayed. Currency conversions use daily ECB reference rates. For informational purposes only; not investment advice.
+      </p>
+    </main>
+  </div>
+
+  <dialog class="watchlist-modal" id="watchlist-modal">
+    <div class="modal-header">
+      <div>
+        <span class="modal-kicker">Low-price watchlist</span>
+        <h2 id="watchlist-title">Commodity stocks</h2>
+      </div>
+      <button class="modal-close" id="watchlist-close" type="button" aria-label="Close watchlist">×</button>
+    </div>
+    <div class="watchlist-content" id="watchlist-content"></div>
+    <p class="watchlist-disclaimer">
+      Curated watchlist for research only. “Value” and “low-price” are descriptive labels, not real-time filters or investment recommendations. Verify current prices and fundamentals before trading.
+    </p>
+  </dialog>
+
+  <script>
+    const commodities = [
+      { key: "gold", file: "./gold.json", unit: "troy oz" },
+      { key: "silver", file: "./silver.json", unit: "troy oz" },
+      { key: "oil", file: "./prices.json", unit: "barrel" },
+      { key: "gas", file: "./natural-gas.json", unit: "MMBtu" },
+      { key: "copper", file: "./copper.json", unit: "lb" }
+    ];
+
+    const watchlists = {
+      gold: {
+        title: "Gold · Low-price value watchlist",
+        stocks: [
+          { ticker: "FNV.TO", name: "Franco-Nevada", lens: "Royalty & streaming", description: "Lower operating intensity and long-duration gold and precious-metal royalty exposure." },
+          { ticker: "AEM.TO", name: "Agnico Eagle Mines", lens: "Established producer", description: "Large Canadian gold producer with operating assets and a material gold-price sensitivity." },
+          { ticker: "AGI.TO", name: "Alamos Gold", lens: "Growth value", description: "Mid-tier producer offering higher operating leverage, subject to mine execution and jurisdiction risk." }
+        ]
+      },
+      silver: {
+        title: "Silver · Low-price value watchlist",
+        stocks: [
+          { ticker: "PAAS", name: "Pan American Silver", lens: "Established producer", description: "Diversified Americas producer with substantial silver exposure and operating scale." },
+          { ticker: "WPM.TO", name: "Wheaton Precious Metals", lens: "Streaming", description: "Precious-metal streaming model with lower direct operating costs and exposure across mine partners." }
+        ]
+      },
+      oil: {
+        title: "Crude oil · Low-price value watchlist",
+        stocks: [
+          { ticker: "CNQ.TO", name: "Canadian Natural Resources", lens: "Large-cap value", description: "Integrated upstream scale, long-life assets, and direct sensitivity to crude benchmarks." },
+          { ticker: "CVE.TO", name: "Cenovus Energy", lens: "Integrated value", description: "Canadian upstream and refining exposure, with leverage to oil demand and realized commodity prices." }
+        ]
+      },
+      gas: {
+        title: "Natural gas · Low-price value watchlist",
+        stocks: [
+          { ticker: "TOU.TO", name: "Tourmaline Oil", lens: "Low-cost producer", description: "Large Canadian gas producer with lower-cost operations and exposure to North American gas markets." },
+          { ticker: "ARX.TO", name: "ARC Resources", lens: "Montney producer", description: "Natural-gas-focused producer with long-duration assets and LNG-market upside potential." },
+          { ticker: "OVV.TO", name: "Ovintiv", lens: "Diversified producer", description: "North American energy producer with gas and liquids exposure across multiple operating basins." }
+        ]
+      },
+      copper: {
+        title: "Copper · Related producers",
+        stocks: [
+          { ticker: "FCX", name: "Freeport-McMoRan", lens: "Copper producer", description: "Large global copper producer with assets across the Americas and Indonesia." },
+          { ticker: "SCCO", name: "Southern Copper", lens: "Integrated miner", description: "Copper-focused miner with operations in Mexico and Peru." },
+          { ticker: "BHP", name: "BHP Group", lens: "Diversified miner", description: "Global diversified miner with substantial copper operations." }
+        ]
+      }
+    };
+
+    const supportedCurrencies = ["CAD", "EUR", "GBP", "AUD", "JPY"];
+    let exchangeRates = { USD: 1 };
+    let selectedCurrency = "USD";
+    const loadedCommodities = [];
+
+    function renderGoldEstimate(spotChange) {
+      const el = document.getElementById("gold-estimate");
+      if (!el) return;
+      if (!Number.isFinite(spotChange)) {
+        el.textContent = "Illustrative spot response unavailable";
+        return;
+      }
+      const exposures = { "FNV.TO": 0.8, "AEM.TO": 1.2, "AGI.TO": 1.5 };
+      el.textContent = "Illustrative spot response · " + Object.entries(exposures)
+        .map(([ticker, x]) => ticker + " " + (spotChange >= 0 ? "+" : "") + (spotChange * x).toFixed(1) + "%")
+        .join(" · ");
+    }
+
+    function renderCommodity({ key, unit, data }) {
+      const priceElement = document.getElementById(key + "-price");
+      const dateElement = document.getElementById(key + "-date");
+      const unitElement = document.getElementById(key + "-unit");
+      const changeElement = document.getElementById(key + "-change");
+
+      const convertedValue = Number(data.price) * exchangeRates[selectedCurrency];
+      priceElement.textContent = new Intl.NumberFormat("en-US", {
+        style: "currency",
+        currency: selectedCurrency,
+        currencyDisplay: "code",
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      }).format(convertedValue);
+      unitElement.textContent = selectedCurrency + " / " + (data.unit || unit);
+
+      const dailyChange = Number(data.daily_change_percent);
+      if (
+        Number.isFinite(dailyChange) &&
+        data.daily_change_percent !== undefined &&
+        data.previous_date
+      ) {
+        const sign = dailyChange >= 0 ? "+" : "";
+        const sourceLabel = data.change_source === "Yahoo Finance futures benchmark"
+          ? "Yahoo futures"
+          : "FRED benchmark";
+        const changeDate = data.change_date || data.date;
+        changeElement.textContent =
+          "Daily " + sign + dailyChange.toFixed(2) +
+          "% · " + sourceLabel + " " + changeDate + " vs " + data.previous_date;
+        changeElement.className =
+          "daily-change " + (dailyChange > 0 ? "positive" : dailyChange < 0 ? "negative" : "");
+        changeElement.title =
+          (data.change_source || "Daily benchmark") + " · " +
+          data.previous_date + " to " + changeDate;
+      } else {
+        changeElement.textContent = "Daily benchmark change unavailable";
+        changeElement.className = "daily-change";
+        changeElement.removeAttribute("title");
+      }
+
+      if (data.updated_at) {
+        const updatedAt = new Date(data.updated_at);
+        dateElement.textContent = Number.isNaN(updatedAt.getTime())
+          ? (data.source || "Market data") + " · " + data.date
+          : (data.source || "Market data") + " · " +
+            updatedAt.toLocaleString([], {
+              month: "short",
+              day: "numeric",
+              hour: "numeric",
+              minute: "2-digit"
+            });
+      } else {
+        dateElement.textContent = data.date
+          ? (data.source ? data.source + " · " : "") + data.date
+          : "Market data date unavailable";
+      }
+
+      if (key === "gold") {
+        renderGoldEstimate(
+          data.previous_date ? Number(data.daily_change_percent ?? NaN) : NaN
+        );
+      }
+
+      renderFundamentals(key, data.fundamentals);
+    }
+
+    function renderFundamentals(key, fundamentals) {
+      if (!fundamentals) return;
+
+      document.getElementById(key + "-supply").textContent =
+        fundamentals.supply || "No supply summary available.";
+      document.getElementById(key + "-demand").textContent =
+        fundamentals.demand || "No demand summary available.";
+
+      const metricsElement = document.getElementById(key + "-metrics");
+      metricsElement.replaceChildren();
+      (fundamentals.metrics || []).forEach((metric) => {
+        const row = document.createElement("div");
+        row.className = "fundamental-metric";
+
+        const label = document.createElement("span");
+        label.className = "fundamental-metric-label";
+        label.textContent = metric.label;
+        const date = document.createElement("span");
+        date.className = "fundamental-metric-date";
+        date.textContent = metric.date + " · " + metric.source;
+        label.appendChild(date);
+
+        const value = document.createElement("span");
+        value.className = "fundamental-metric-value";
+        value.textContent =
+          new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 })
+            .format(Number(metric.value)) + " " + metric.unit;
+
+        row.append(label, value);
+        metricsElement.appendChild(row);
+      });
+
+      const note = document.getElementById(key + "-fundamental-note");
+      note.textContent = fundamentals.report_note ||
+        (fundamentals.metrics && fundamentals.metrics.length
+          ? "Latest reported weekly figures; publication dates are shown."
+          : "No numeric series returned; open the source for its latest published data.");
+
+      const source = document.getElementById(key + "-fundamental-source");
+      if (fundamentals.source_url) {
+        source.href = fundamentals.source_url;
+        source.textContent = fundamentals.metrics && fundamentals.metrics.length
+          ? "Latest EIA weekly data ↗"
+          : "Latest industry data ↗";
+        source.hidden = false;
+      } else {
+        source.removeAttribute("href");
+        source.hidden = true;
+      }
+    }
+
+    function renderSectorPerformance() {
+      const sectorNames = {
+        gold: "Gold",
+        silver: "Silver",
+        oil: "Crude oil",
+        gas: "Natural gas",
+        copper: "Copper"
+      };
+      const loadedByKey = new Map(
+        loadedCommodities.map((commodity) => [commodity.key, commodity.data])
+      );
+      const items = commodities.map(({ key }) => {
+        const data = loadedByKey.get(key);
+        const change = data ? Number(data.daily_change_percent) : Number.NaN;
+        const hasChange = Number.isFinite(change) &&
+          data.daily_change_percent !== undefined &&
+          Boolean(data.previous_date);
+        return { key, data, change, hasChange };
+      }).sort((left, right) => {
+        if (left.hasChange !== right.hasChange) return left.hasChange ? -1 : 1;
+        return left.hasChange ? right.change - left.change : 0;
+      });
+
+      const list = document.getElementById("performance-list");
+      list.replaceChildren();
+      items.forEach((item, index) => {
+        const row = document.createElement("li");
+        row.className = "performance-row";
+
+        const rank = document.createElement("span");
+        rank.className = "performance-rank";
+        rank.textContent = item.hasChange
+          ? String(index + 1).padStart(2, "0")
+          : "—";
+
+        const name = document.createElement("span");
+        name.className = "performance-name";
+        name.textContent = sectorNames[item.key];
+        if (item.data && item.data.date) {
+          const dates = document.createElement("span");
+          dates.className = "performance-date";
+          dates.textContent = item.hasChange
+            ? (item.data.change_date || item.data.date) + " vs " + item.data.previous_date +
+              " · " + item.data.change_source
+            : "Daily change unavailable";
+          name.appendChild(dates);
+        } else {
+          const unavailable = document.createElement("span");
+          unavailable.className = "performance-date";
+          unavailable.textContent = "Market data unavailable";
+          name.appendChild(unavailable);
+        }
+
+        const value = document.createElement("span");
+        value.className = "performance-value";
+        if (item.hasChange) {
+          const sign = item.change >= 0 ? "+" : "";
+          value.textContent = sign + item.change.toFixed(2) + "%";
+          if (item.change > 0) value.classList.add("positive");
+          if (item.change < 0) value.classList.add("negative");
+        } else {
+          value.textContent = "—";
+        }
+
+        row.append(rank, name, value);
+        list.appendChild(row);
+      });
+
+      const available = items.filter((item) => item.hasChange);
+      const summary = document.getElementById("performance-summary");
+      if (available.length === 0) {
+        summary.textContent =
+          "Daily benchmark changes are unavailable until historical data is refreshed.";
+        return;
+      }
+
+      const leader = available[0];
+      const sign = leader.change >= 0 ? "+" : "";
+      const lead = available.length === commodities.length
+        ? "Leading sector: "
+        : "Leading available sector: ";
+      summary.textContent =
+        lead + sectorNames[leader.key] + " (" + sign +
+        leader.change.toFixed(2) +
+        "%). Latest daily benchmark changes; dates and sources shown by sector.";
+    }
+
+    
+    async function loadGoldStocks() {
+      const container =
+        document.getElementById("gold-stock-prices");
+      const status =
+        document.getElementById("gold-stock-status");
+
+      if (!container || !status) return;
+
+      try {
+        const response = await fetch("./stock-prices.json", {
+          cache: "no-store"
+        });
+
+        if (!response.ok) {
+          throw new Error("Stock data unavailable");
+        }
+
+        const data = await response.json();
+        const stocks = data.stocks || data.prices || data;
+
+        container.replaceChildren();
+
+        for (const ticker of [
+          "FNV.TO", "AEM.TO", "AGI.TO"
+        ]) {
+          const stock = Array.isArray(stocks)
+            ? stocks.find(s =>
+                (s.ticker || s.symbol) === ticker)
+            : stocks[ticker];
+
+          const card = document.createElement("div");
+          card.className = "gold-stock";
+
+          const name = document.createElement("strong");
+          name.textContent = ticker;
+
+          const price = document.createElement("p");
+
+          const value =
+            stock && stock.price != null
+              ? Number(stock.price)
+              : NaN;
+
+          price.textContent =
+            Number.isFinite(value) && value > 0
+              ? new Intl.NumberFormat("en-CA", {
+                  style: "currency",
+                  currency: stock.currency || "CAD"
+                }).format(value)
+              : "Price unavailable";
+
+          card.append(name, price);
+          container.appendChild(card);
+        }
+
+        status.textContent =
+          "Latest available stock prices";
+
+      } catch (error) {
+        status.textContent =
+          "Stock prices unavailable";
+        console.error(error);
+      }
+    }
+
+async function loadExchangeRates() {
+      const currencySelect = document.getElementById("currency-select");
+      const rateDateElement = document.getElementById("currency-rate-date");
+
+      try {
+        const response = await fetch("./exchange-rates.json", { cache: "no-store" });
+        if (!response.ok) throw new Error("Unable to load exchange rates");
+
+        const data = await response.json();
+        if (data.base !== "USD" || !data.rates || !data.date) {
+          throw new Error("Invalid exchange-rate data");
+        }
+
+        const rates = { USD: 1 };
+        for (const currency of supportedCurrencies) {
+          const rate = Number(data.rates[currency]);
+          if (!Number.isFinite(rate) || rate <= 0) {
+            throw new Error("Missing valid " + currency + " exchange rate");
+          }
+          rates[currency] = rate;
+        }
+
+        exchangeRates = rates;
+        currencySelect.querySelectorAll("option").forEach((option) => {
+          option.disabled = false;
+        });
+        rateDateElement.textContent =
+          (data.source || "Exchange rates") + " · Rate date " + data.date;
+      } catch (error) {
+        currencySelect.value = "USD";
+        selectedCurrency = "USD";
+        exchangeRates = { USD: 1 };
+        currencySelect.querySelectorAll("option").forEach((option) => {
+          option.disabled = option.value !== "USD";
+        });
+        rateDateElement.textContent =
+          "Exchange rates unavailable · Displaying prices in USD";
+        console.error(error);
+      }
+
+      loadedCommodities.forEach(renderCommodity);
+    }
+
+    async function loadCommodity({ key, file, unit }) {
+      const priceElement = document.getElementById(key + "-price");
+      const dateElement = document.getElementById(key + "-date");
+
+      try {
+        const response = await fetch(file, { cache: "no-store" });
+        if (!response.ok) throw new Error("Unable to load " + file);
+
+        const data = await response.json();
+        if (data.price_pending === true) {
+          priceElement.textContent = "Pending";
+          dateElement.textContent = data.source || "Awaiting first automated quote";
+          document.getElementById(key + "-unit").textContent =
+            selectedCurrency + " / " + (data.unit || unit);
+          const changeElement = document.getElementById(key + "-change");
+          if (changeElement) {
+            changeElement.textContent = "Daily benchmark change pending";
+          }
+          renderFundamentals(key, data.fundamentals);
+          return;
+        }
+        if (data.price == null) {
+          throw new Error("Missing price in " + file);
+        }
+        if (!Number.isFinite(Number(data.price))) {
+          throw new Error("Invalid price in " + file);
+        }
+
+        const commodity = { key, unit, data };
+        loadedCommodities.push(commodity);
+        renderCommodity(commodity);
+      } catch (error) {
+        priceElement.textContent = "Unavailable";
+        dateElement.textContent = "Run the data workflow to refresh";
+        const changeElement = document.getElementById(key + "-change");
+        if (changeElement) {
+          changeElement.textContent = "Daily benchmark change unavailable";
+        }
+        console.error(error);
+      }
+    }
+
+    function getMarketHolidays(year) {
+      const dates = new Set();
+      const dateKey = (date) => date.toISOString().slice(0, 10);
+      const nthWeekday = (targetYear, month, weekday, occurrence) =>
+        new Date(Date.UTC(
+          targetYear, month,
+          1 + (weekday - new Date(Date.UTC(targetYear, month, 1)).getUTCDay() + 7) % 7 +
+            (occurrence - 1) * 7
+        ));
+      const lastWeekday = (targetYear, month, weekday) => {
+        const last = new Date(Date.UTC(targetYear, month + 1, 0));
+        return new Date(Date.UTC(
+          targetYear, month,
+          last.getUTCDate() - (last.getUTCDay() - weekday + 7) % 7
+        ));
+      };
+
+      for (let targetYear = year - 1; targetYear <= year + 1; targetYear++) {
+        for (const [month, day] of [[0, 1], [6, 4], [11, 25]]) {
+          const holiday = new Date(Date.UTC(targetYear, month, day));
+          const weekday = holiday.getUTCDay();
+          if (weekday === 0) holiday.setUTCDate(day + 1);
+          if (weekday === 6 && month !== 0) holiday.setUTCDate(day - 1);
+          dates.add(dateKey(holiday));
+        }
+        if (targetYear >= 2022) {
+          const juneteenth = new Date(Date.UTC(targetYear, 5, 19));
+          if (juneteenth.getUTCDay() === 0) juneteenth.setUTCDate(20);
+          if (juneteenth.getUTCDay() === 6) juneteenth.setUTCDate(18);
+          dates.add(dateKey(juneteenth));
+        }
+
+        dates.add(dateKey(nthWeekday(targetYear, 0, 1, 3)));
+        dates.add(dateKey(nthWeekday(targetYear, 1, 1, 3)));
+        dates.add(dateKey(lastWeekday(targetYear, 4, 1)));
+        dates.add(dateKey(nthWeekday(targetYear, 8, 1, 1)));
+        dates.add(dateKey(nthWeekday(targetYear, 10, 4, 4)));
+
+        const a = targetYear % 19;
+        const b = Math.floor(targetYear / 100);
+        const c = targetYear % 100;
+        const d = Math.floor(b / 4);
+        const e = b % 4;
+        const f = Math.floor((b + 8) / 25);
+        const g = Math.floor((b - f + 1) / 3);
+        const h = (19 * a + b - d - g + 15) % 30;
+        const i = Math.floor(c / 4);
+        const k = c % 4;
+        const l = (32 + 2 * e + 2 * i - h - k) % 7;
+        const m = Math.floor((a + 11 * h + 22 * l) / 451);
+        const easterMonth = Math.floor((h + l - 7 * m + 114) / 31);
+        const easterDay = (h + l - 7 * m + 114) % 31 + 1;
+        dates.add(dateKey(new Date(Date.UTC(
+          targetYear, easterMonth - 1, easterDay - 2
+        ))));
+      }
+      return dates;
+    }
+
+    function updateMarketClock() {
+      const now = new Date();
+      document.getElementById("local-clock").textContent =
+        new Intl.DateTimeFormat(undefined, {
+          weekday: "short",
+          month: "short",
+          day: "numeric",
+          hour: "numeric",
+          minute: "2-digit"
+        }).format(now);
+
+      const easternParts = new Intl.DateTimeFormat("en-US", {
+        timeZone: "America/New_York",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        weekday: "short",
+        hour: "2-digit",
+        minute: "2-digit",
+        hourCycle: "h23"
+      }).formatToParts(now);
+      const part = (type) => easternParts.find((item) => item.type === type).value;
+      const weekday = part("weekday");
+      const year = Number(part("year"));
+      const month = Number(part("month"));
+      const day = Number(part("day"));
+      const minutes = Number(part("hour")) * 60 + Number(part("minute"));
+      const marketDate = `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+      const holidays = getMarketHolidays(year);
+      const isHoliday = holidays.has(marketDate);
+      let julyEarlyCloseDay = 3;
+      while ([0, 6].includes(new Date(Date.UTC(year, 6, julyEarlyCloseDay)).getUTCDay()) ||
+        holidays.has(new Date(Date.UTC(year, 6, julyEarlyCloseDay)).toISOString().slice(0, 10))) {
+        julyEarlyCloseDay--;
+      }
+      const earlyClose = (month === 12 && day === 24) ||
+        (month === 7 && day === julyEarlyCloseDay) ||
+        (weekday === "Fri" && month === 11 &&
+          new Date(Date.UTC(year, 10, day)).getUTCDate() >= 23 &&
+          new Date(Date.UTC(year, 10, day)).getUTCDate() <= 29);
+      const closingTime = earlyClose ? 13 * 60 : 16 * 60;
+      const isOpen = !isHoliday &&
+        !["Sat", "Sun"].includes(weekday) &&
+        minutes >= 9 * 60 + 30 &&
+        minutes < closingTime;
+      const status = document.getElementById("market-status");
+      status.textContent = isOpen ? "US market open" : "US market closed";
+      status.classList.toggle("closed", !isOpen);
+      status.title = "U.S. stock market · 9:30 AM–4:00 PM Eastern on trading days; holiday and early closes observed";
+    }
+
+    async function initialize() {
+      loadedCommodities.length = 0;
+      await Promise.all([
+        loadExchangeRates(),
+        loadGoldStocks(),
+        ...commodities.map(loadCommodity)
+      ]);
+      renderSectorPerformance();
+      updateMarketClock();
+      document.getElementById("refreshed-at").textContent =
+        "Checked " + new Date().toLocaleString([], {
+          month: "short",
+          day: "numeric",
+          hour: "numeric",
+          minute: "2-digit"
+        });
+    }
+
+    let refreshInProgress = false;
+
+    async function refreshOnOpen() {
+      if (refreshInProgress) return;
+      refreshInProgress = true;
+      document.getElementById("refreshed-at").textContent =
+        "Checking for updates...";
+      try {
+        await initialize();
+      } finally {
+        refreshInProgress = false;
+      }
+    }
+
+    function openWatchlist(commodity) {
+      const watchlist = watchlists[commodity];
+      if (!watchlist) return;
+
+      document.getElementById("watchlist-title").textContent = watchlist.title;
+      const content = document.getElementById("watchlist-content");
+      content.replaceChildren();
+      watchlist.stocks.forEach((stock) => {
+        const row = document.createElement("div");
+        row.className = "watchlist-row";
+
+        const identity = document.createElement("div");
+        const ticker = document.createElement("span");
+        ticker.className = "watchlist-ticker";
+        ticker.textContent = stock.ticker;
+        const name = document.createElement("span");
+        name.className = "watchlist-name";
+        name.textContent = stock.name;
+        identity.append(ticker, name);
+
+        const details = document.createElement("div");
+        const lens = document.createElement("span");
+        lens.className = "watchlist-label";
+        lens.textContent = stock.lens;
+        const description = document.createElement("p");
+        description.className = "watchlist-description";
+        description.textContent = stock.description;
+        details.append(lens, description);
+
+        row.append(identity, details);
+        content.appendChild(row);
+      });
+
+      const modal = document.getElementById("watchlist-modal");
+      if (typeof modal.showModal === "function") {
+        if (!modal.open) {
+          modal.showModal();
+        }
+      } else {
+        modal.setAttribute("open", "");
+        modal.classList.add("fallback-open");
+      }
+    }
+
+    document.querySelectorAll("[data-watchlist]").forEach((button) => {
+      button.addEventListener("click", () => openWatchlist(button.dataset.watchlist));
+    });
+
+    document.querySelectorAll("[data-commodity]").forEach((card) => {
+      card.addEventListener("click", (event) => {
+        if (event.target.closest(".fundamentals, a, button, form, input")) return;
+        openWatchlist(card.dataset.commodity);
+      });
+    });
+
+    document.querySelectorAll("[data-stock-search]").forEach((form) => {
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const query = form.querySelector('input[name="query"]').value.trim();
+        if (!query) return;
+
+        const searchUrl = new URL("https://www.tradingview.com/search/");
+        searchUrl.searchParams.set("query", query);
+        window.open(searchUrl.toString(), "_blank", "noopener,noreferrer");
+      });
+    });
+
+    document.getElementById("watchlist-close").addEventListener("click", () => {
+      document.getElementById("watchlist-modal").close();
+    });
+
+    document.getElementById("watchlist-modal").addEventListener("click", (event) => {
+      if (event.target === event.currentTarget) {
+        event.currentTarget.close();
+      }
+    });
+
+    document.getElementById("currency-select").addEventListener("change", (event) => {
+      selectedCurrency = event.target.value;
+      loadedCommodities.forEach(renderCommodity);
+    });
+
+    updateMarketClock();
+    window.setInterval(updateMarketClock, 30 * 1000);
+    refreshOnOpen();
+
+    window.setInterval(refreshOnOpen, 5 * 60 * 1000);
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") refreshOnOpen();
+    });
+    window.addEventListener("pageshow", (event) => {
+      if (event.persisted) refreshOnOpen();
+    });
+
+    if ("serviceWorker" in navigator) {
+      const updateReloadKey = "track88-app-reloaded";
+      if (sessionStorage.getItem(updateReloadKey) === "1") {
+        sessionStorage.removeItem(updateReloadKey);
+      }
+      navigator.serviceWorker.addEventListener("controllerchange", () => {
+        if (sessionStorage.getItem(updateReloadKey) === "1") return;
+        sessionStorage.setItem(updateReloadKey, "1");
+        window.location.reload();
+      });
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js", {
+          updateViaCache: "none"
+        }).then((registration) => {
+          registration.update();
+        }).catch((error) => {
+          console.warn("Could not register the app update worker", error);
+        });
+      });
+    }
+  
+  </script>
+</body>
+</html>
