@@ -1,7 +1,7 @@
 {
   "gold": {
     "date": "2026-12-24",
-    "commodity_change_percent": -1.31,
+    "commodity_change_percent": -1.23,
     "commodity_date": "2026-12-28",
     "stocks": [
       {
@@ -18,16 +18,16 @@
   },
   "silver": {
     "date": "2026-12-28",
-    "commodity_change_percent": -1.27,
+    "commodity_change_percent": -1.29,
     "commodity_date": "2026-12-28",
     "stocks": [
       {
         "previous_date": "2026-12-24",
         "ticker": "CDE",
         "name": "Coeur Mining, Inc.",
-        "price": 12.09,
+        "price": 12.08,
         "currency": "USD",
-        "daily_change_percent": -2.89,
+        "daily_change_percent": -2.96,
         "date": "2026-12-28",
         "source": "Yahoo Finance daily close"
       },
@@ -35,9 +35,9 @@
         "previous_date": "2026-12-24",
         "ticker": "HL",
         "name": "Hecla Mining Company",
-        "price": 11.44,
+        "price": 11.42,
         "currency": "USD",
-        "daily_change_percent": -2.18,
+        "daily_change_percent": -2.31,
         "date": "2026-12-28",
         "source": "Yahoo Finance daily close"
       },
@@ -45,9 +45,9 @@
         "previous_date": "2026-12-24",
         "ticker": "AG",
         "name": "First Majestic Silver Corp.",
-        "price": 11.22,
+        "price": 11.2,
         "currency": "USD",
-        "daily_change_percent": -1.67,
+        "daily_change_percent": -1.84,
         "date": "2026-12-28",
         "source": "Yahoo Finance daily close"
       }
@@ -55,7 +55,7 @@
   },
   "oil": {
     "date": "2026-12-24",
-    "commodity_change_percent": -1.57,
+    "commodity_change_percent": -1.69,
     "commodity_date": "2026-12-28",
     "stocks": [
       {
@@ -72,7 +72,7 @@
   },
   "gas": {
     "date": "2026-12-24",
-    "commodity_change_percent": -20.62,
+    "commodity_change_percent": -20.03,
     "commodity_date": "2026-12-28",
     "stocks": [
       {
@@ -89,22 +89,22 @@
   },
   "copper": {
     "date": "2026-12-28",
-    "commodity_change_percent": 0.12,
+    "commodity_change_percent": 0.05,
     "commodity_date": "2026-12-28",
     "stocks": []
   },
   "uranium": {
     "date": "2026-12-28",
-    "commodity_change_percent": -2.13,
+    "commodity_change_percent": -1.84,
     "commodity_date": "2026-12-28",
     "stocks": [
       {
         "previous_date": "2026-12-24",
         "ticker": "UEC",
         "name": "Uranium Energy Corp.",
-        "price": 5.77,
+        "price": 5.88,
         "currency": "USD",
-        "daily_change_percent": -3.02,
+        "daily_change_percent": -1.26,
         "date": "2026-12-28",
         "source": "Yahoo Finance daily close"
       }
