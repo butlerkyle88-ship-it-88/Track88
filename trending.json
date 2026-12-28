@@ -1,7 +1,7 @@
 {
   "gold": {
     "date": "2026-12-24",
-    "commodity_change_percent": -1.13,
+    "commodity_change_percent": -1.27,
     "commodity_date": "2026-12-28",
     "stocks": [
       {
@@ -18,7 +18,7 @@
   },
   "silver": {
     "date": "2026-12-24",
-    "commodity_change_percent": -1.42,
+    "commodity_change_percent": -1.28,
     "commodity_date": "2026-12-28",
     "stocks": [
       {
@@ -35,16 +35,36 @@
   },
   "oil": {
     "date": "2026-12-24",
-    "commodity_change_percent": -0.15,
+    "commodity_change_percent": 0.38,
     "commodity_date": "2026-12-28",
     "stocks": [
       {
         "previous_date": "2026-12-23",
-        "ticker": "IMO.TO",
-        "name": "IMPERIAL OIL",
-        "price": 167.61,
+        "ticker": "BTE.TO",
+        "name": "BAYTEX ENERGY CORP.",
+        "price": 5.62,
         "currency": "CAD",
-        "daily_change_percent": -0.2,
+        "daily_change_percent": 1.26,
+        "date": "2026-12-24",
+        "source": "Yahoo Finance daily close"
+      },
+      {
+        "previous_date": "2026-12-23",
+        "ticker": "CNQ.TO",
+        "name": "CDN NATURAL RES",
+        "price": 66.03,
+        "currency": "CAD",
+        "daily_change_percent": 0.46,
+        "date": "2026-12-24",
+        "source": "Yahoo Finance daily close"
+      },
+      {
+        "previous_date": "2026-12-23",
+        "ticker": "SU.TO",
+        "name": "SUNCOR ENERGY INC.",
+        "price": 97.2,
+        "currency": "CAD",
+        "daily_change_percent": 0.16,
         "date": "2026-12-24",
         "source": "Yahoo Finance daily close"
       }
@@ -52,7 +72,7 @@
   },
   "gas": {
     "date": "2026-12-24",
-    "commodity_change_percent": -15.65,
+    "commodity_change_percent": -15.82,
     "commodity_date": "2026-12-28",
     "stocks": [
       {
@@ -69,7 +89,7 @@
   },
   "copper": {
     "date": "2026-12-24",
-    "commodity_change_percent": 0.25,
+    "commodity_change_percent": 0.02,
     "commodity_date": "2026-12-28",
     "stocks": [
       {
