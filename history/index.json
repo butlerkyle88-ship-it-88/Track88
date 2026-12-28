@@ -3,17 +3,17 @@
     {
       "name": "Gold",
       "slug": "gold",
-      "days": 1
+      "days": 2
     },
     {
       "name": "Silver",
       "slug": "silver",
-      "days": 1
+      "days": 2
     },
     {
       "name": "Copper",
       "slug": "copper",
-      "days": 2
+      "days": 3
     },
     {
       "name": "WTI Crude Oil",

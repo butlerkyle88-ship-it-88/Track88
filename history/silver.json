@@ -3,5 +3,10 @@
     "date": "2026-12-27",
     "price": 42.6385,
     "unit": "troy oz"
+  },
+  {
+    "date": "2026-12-28",
+    "price": 42.474,
+    "unit": "troy oz"
   }
 ]

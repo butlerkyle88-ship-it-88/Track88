@@ -1,22 +1,22 @@
 {
   "commodity": "Copper",
-  "price": 5.55049991607666,
+  "price": 5.498499870300293,
   "currency": "USD",
   "unit": "lb",
-  "date": "2026-12-27",
+  "date": "2026-12-28",
   "source": "Yahoo Finance futures benchmark",
-  "daily_change_percent": 1.7507,
-  "change_date": "2026-12-27",
-  "previous_date": "2026-12-24",
-  "change_source": "Yahoo Finance futures benchmark",
+  "group": "metals",
   "fundamentals": {
-    "supply": "Mine production and recycling, including scrap recovery.",
-    "demand": "Construction, power infrastructure, transport, and electronics.",
+    "supply": "Mining and recycling.",
+    "demand": "Construction, power grids and electronics.",
     "metrics": [],
     "source_url": "https://icsg.org/",
-    "report_note": "Use the linked periodic industry report for the latest published estimates."
+    "report_note": "See the linked industry report for periodic data."
   },
-  "group": "metals",
-  "session_date": "2026-12-22",
-  "stale_days": 0
+  "daily_change_percent": 0.7974,
+  "change_date": "2026-12-28",
+  "previous_date": "2026-12-24",
+  "change_source": "Yahoo Finance futures benchmark",
+  "stale_days": 0,
+  "session_date": "2026-12-28"
 }
