@@ -1,16 +1,36 @@
 {
   "gold": {
     "date": "2026-12-24",
-    "commodity_change_percent": -1.14,
-    "commodity_date": "2026-12-27",
+    "commodity_change_percent": 0.78,
+    "commodity_date": "2026-12-24",
     "stocks": [
       {
         "previous_date": "2026-12-23",
-        "ticker": "AGI.TO",
-        "name": "ALAMOS GOLD INC CLS A",
-        "price": 39.93,
+        "ticker": "ABX.TO",
+        "name": "BARRICK MINING CORPORATION",
+        "price": 51.23,
         "currency": "CAD",
-        "daily_change_percent": -0.1,
+        "daily_change_percent": 0.73,
+        "date": "2026-12-24",
+        "source": "Yahoo Finance daily close"
+      },
+      {
+        "previous_date": "2026-12-23",
+        "ticker": "AEM.TO",
+        "name": "AGNICO EAGLE MINES LIMITED",
+        "price": 245.76,
+        "currency": "CAD",
+        "daily_change_percent": 0.44,
+        "date": "2026-12-24",
+        "source": "Yahoo Finance daily close"
+      },
+      {
+        "previous_date": "2026-12-23",
+        "ticker": "FNV.TO",
+        "name": "FRANCO-NEVADA CORPORATION",
+        "price": 367.26,
+        "currency": "CAD",
+        "daily_change_percent": 0.43,
         "date": "2026-12-24",
         "source": "Yahoo Finance daily close"
       }
@@ -18,16 +38,36 @@
   },
   "silver": {
     "date": "2026-12-24",
-    "commodity_change_percent": -1.12,
-    "commodity_date": "2026-12-27",
+    "commodity_change_percent": 2.32,
+    "commodity_date": "2026-12-24",
     "stocks": [
       {
         "previous_date": "2026-12-23",
-        "ticker": "HL",
-        "name": "Hecla Mining Company",
-        "price": 11.69,
+        "ticker": "WPM.TO",
+        "name": "WHEATON PRECIOUS METALS CORP",
+        "price": 196.89,
+        "currency": "CAD",
+        "daily_change_percent": 1.2,
+        "date": "2026-12-24",
+        "source": "Yahoo Finance daily close"
+      },
+      {
+        "previous_date": "2026-12-23",
+        "ticker": "AG",
+        "name": "First Majestic Silver Corp.",
+        "price": 11.41,
         "currency": "USD",
-        "daily_change_percent": -0.43,
+        "daily_change_percent": 0.26,
+        "date": "2026-12-24",
+        "source": "Yahoo Finance daily close"
+      },
+      {
+        "previous_date": "2026-12-23",
+        "ticker": "PAAS",
+        "name": "Pan American Silver Corp.",
+        "price": 33.92,
+        "currency": "USD",
+        "daily_change_percent": 0.09,
         "date": "2026-12-24",
         "source": "Yahoo Finance daily close"
       }
@@ -35,8 +75,8 @@
   },
   "oil": {
     "date": "2026-12-24",
-    "commodity_change_percent": -0.05,
-    "commodity_date": "2026-12-27",
+    "commodity_change_percent": -0.44,
+    "commodity_date": "2026-12-24",
     "stocks": [
       {
         "previous_date": "2026-12-23",
@@ -52,8 +92,8 @@
   },
   "gas": {
     "date": "2026-12-24",
-    "commodity_change_percent": -14.05,
-    "commodity_date": "2026-12-27",
+    "commodity_change_percent": -2.79,
+    "commodity_date": "2026-12-24",
     "stocks": [
       {
         "previous_date": "2026-12-23",
@@ -69,8 +109,8 @@
   },
   "copper": {
     "date": "2026-12-24",
-    "commodity_change_percent": 0.3,
-    "commodity_date": "2026-12-27",
+    "commodity_change_percent": 0.81,
+    "commodity_date": "2026-12-24",
     "stocks": [
       {
         "previous_date": "2026-12-23",
