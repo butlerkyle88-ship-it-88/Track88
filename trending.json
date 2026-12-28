@@ -1,7 +1,7 @@
 {
   "gold": {
     "date": "2026-12-24",
-    "commodity_change_percent": -1.02,
+    "commodity_change_percent": -1.31,
     "commodity_date": "2026-12-28",
     "stocks": [
       {
@@ -18,7 +18,7 @@
   },
   "silver": {
     "date": "2026-12-28",
-    "commodity_change_percent": -0.82,
+    "commodity_change_percent": -1.27,
     "commodity_date": "2026-12-28",
     "stocks": [
       {
@@ -45,9 +45,9 @@
         "previous_date": "2026-12-24",
         "ticker": "AG",
         "name": "First Majestic Silver Corp.",
-        "price": 11.21,
+        "price": 11.22,
         "currency": "USD",
-        "daily_change_percent": -1.75,
+        "daily_change_percent": -1.67,
         "date": "2026-12-28",
         "source": "Yahoo Finance daily close"
       }
@@ -55,7 +55,7 @@
   },
   "oil": {
     "date": "2026-12-24",
-    "commodity_change_percent": -1.79,
+    "commodity_change_percent": -1.57,
     "commodity_date": "2026-12-28",
     "stocks": [
       {
@@ -72,7 +72,7 @@
   },
   "gas": {
     "date": "2026-12-24",
-    "commodity_change_percent": -19.57,
+    "commodity_change_percent": -20.62,
     "commodity_date": "2026-12-28",
     "stocks": [
       {
@@ -89,22 +89,22 @@
   },
   "copper": {
     "date": "2026-12-28",
-    "commodity_change_percent": 0.16,
+    "commodity_change_percent": 0.12,
     "commodity_date": "2026-12-28",
     "stocks": []
   },
   "uranium": {
     "date": "2026-12-28",
-    "commodity_change_percent": -1.89,
+    "commodity_change_percent": -2.13,
     "commodity_date": "2026-12-28",
     "stocks": [
       {
         "previous_date": "2026-12-24",
         "ticker": "UEC",
         "name": "Uranium Energy Corp.",
-        "price": 5.83,
+        "price": 5.77,
         "currency": "USD",
-        "daily_change_percent": -2.05,
+        "daily_change_percent": -3.02,
         "date": "2026-12-28",
         "source": "Yahoo Finance daily close"
       }
