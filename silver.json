@@ -1,6 +1,6 @@
 {
   "commodity": "Silver",
-  "price": 41.709499,
+  "price": 41.796001,
   "currency": "USD",
   "unit": "troy oz",
   "date": "2026-12-28",
@@ -13,8 +13,8 @@
     "source_url": "https://silverinstitute.org/silver-supply-demand/",
     "report_note": "See the linked industry report for periodic data."
   },
-  "updated_at": "2026-12-28T11:07:17Z",
-  "daily_change_percent": -1.1291,
+  "updated_at": "2026-12-28T12:02:21Z",
+  "daily_change_percent": -0.9994,
   "change_date": "2026-12-28",
   "previous_date": "2026-12-24",
   "change_source": "Yahoo Finance futures benchmark",
