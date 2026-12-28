@@ -1,0 +1,36 @@
+{
+  "commodity": "WTI Crude Oil",
+  "price": 86.64,
+  "currency": "USD",
+  "unit": "barrel",
+  "date": "2026-12-22",
+  "daily_change_percent": -0.5808,
+  "change_date": "2026-12-27",
+  "previous_date": "2026-12-24",
+  "change_source": "Yahoo Finance futures benchmark",
+  "fundamentals": {
+    "supply": "U.S. crude production and commercial stock levels.",
+    "demand": "Refinery crude inputs provide a weekly proxy for U.S. processing demand.",
+    "metrics": [
+      {
+        "label": "U.S. crude oil stocks",
+        "value": 423309.0,
+        "unit": "thousand barrels",
+        "date": "2026-12-18",
+        "source": "U.S. Energy Information Administration"
+      },
+      {
+        "label": "U.S. refinery crude inputs",
+        "value": 17483.0,
+        "unit": "thousand barrels/day",
+        "date": "2026-12-18",
+        "source": "U.S. Energy Information Administration"
+      }
+    ],
+    "source_url": "https://www.eia.gov/petroleum/supply/weekly/"
+  },
+  "group": "energy",
+  "session_date": "2026-12-27",
+  "stale_days": 6,
+  "refresh_failed": true
+}
