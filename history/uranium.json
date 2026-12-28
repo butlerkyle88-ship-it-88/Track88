@@ -3,5 +3,10 @@
     "date": "2026-12-24",
     "price": 30.71,
     "unit": "trust unit"
+  },
+  {
+    "date": "2026-12-28",
+    "price": 30.25,
+    "unit": "trust unit"
   }
 ]
