@@ -24,44 +24,62 @@ jobs:
           python - <<'PY'
           import csv
           import datetime as dt
+          import io
           import json
           import math
+          import socket
+          import time
           import urllib.error
           import urllib.parse
           import urllib.request
 
+          NETWORK_ERRORS = (OSError, TimeoutError, socket.timeout,
+                            urllib.error.URLError, ValueError, KeyError, TypeError)
+
+          def download(url):
+              last_error = None
+              for attempt in range(3):
+                  try:
+                      request = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
+                      with urllib.request.urlopen(request, timeout=60) as response:
+                          return response.read()
+                  except (OSError, TimeoutError, urllib.error.URLError) as error:
+                      last_error = error
+                      print('Download attempt', attempt + 1, 'failed:', str(error))
+                      if attempt < 2:
+                          time.sleep(2 * (attempt + 1))
+              raise RuntimeError('Download failed: ' + str(last_error))
+
           def get_json(url):
-              request = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
-              with urllib.request.urlopen(request, timeout=30) as response:
-                  return json.load(response)
+              return json.loads(download(url).decode('utf-8'))
 
           def fred(series):
               url = 'https://fred.stlouisfed.org/graph/fredgraph.csv?id=' + urllib.parse.quote(series)
-              request = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
-              with urllib.request.urlopen(request, timeout=30) as response:
-                  text = response.read().decode('utf-8-sig')
+              text = download(url).decode('utf-8-sig')
               rows = []
-              for item in csv.DictReader(text.splitlines()):
+              for row in csv.DictReader(io.StringIO(text)):
                   try:
-                      day = item['observation_date']
-                      value = float(item[series])
-                      if math.isfinite(value) and value > 0:
+                      day = row.get('observation_date') or row.get('DATE')
+                      value = float(row[series])
+                      if day and math.isfinite(value) and value > 0:
                           rows.append((day, value))
-                  except (KeyError, TypeError, ValueError):
+                  except (KeyError, ValueError, TypeError):
                       continue
+              if not rows:
+                  raise ValueError('No valid FRED observations for ' + series)
               return sorted(rows)
 
           def yahoo(symbol):
               url = ('https://query1.finance.yahoo.com/v8/finance/chart/'
                      + urllib.parse.quote(symbol, safe='') + '?range=10d&interval=1d')
-              chart = get_json(url)['chart']
+              chart = get_json(url).get('chart') or {}
               if chart.get('error') or not chart.get('result'):
                   raise ValueError('Yahoo chart unavailable: ' + symbol)
               result = chart['result'][0]
-              quotes = result.get('indicators', {}).get('quote') or []
-              closes = quotes[0].get('close') if quotes else []
+              quotes = (result.get('indicators') or {}).get('quote') or []
+              closes = (quotes[0].get('close') or []) if quotes else []
               rows = []
-              for timestamp, close in zip(result.get('timestamp') or [], closes or []):
+              for timestamp, close in zip(result.get('timestamp') or [], closes):
                   if close is None:
                       continue
                   value = float(close)
@@ -69,56 +87,57 @@ jobs:
                       day = dt.datetime.fromtimestamp(timestamp, dt.timezone.utc).date().isoformat()
                       rows.append((day, value))
               if not rows:
-                  raise ValueError('No valid Yahoo observations: ' + symbol)
+                  raise ValueError('No Yahoo prices for ' + symbol)
               return sorted(rows)
 
-          def change(record, rows, source):
-              if len(rows) < 2:
+          def add_change(record, observations, source):
+              if len(observations) < 2:
                   return
-              previous_day, previous = rows[-2]
-              current_day, current = rows[-1]
+              previous_date, previous = observations[-2]
+              current_date, current = observations[-1]
               if previous <= 0:
                   return
-              record.update({
-                  'daily_change_percent': round((current - previous) / previous * 100, 4),
-                  'change_date': current_day,
-                  'previous_date': previous_day,
-                  'change_source': source
-              })
+              record.update({'daily_change_percent': round((current - previous) / previous * 100, 4),
+                             'change_date': current_date, 'previous_date': previous_date,
+                             'change_source': source})
 
           def save(filename, record):
               today = dt.datetime.now(dt.timezone.utc).date()
-              observed = dt.date.fromisoformat(str(record['date'])[:10])
-              record['stale_days'] = max(0, (today - observed).days)
-              record['session_date'] = record.get('change_date') or record['date']
+              try:
+                  observed = dt.date.fromisoformat(str(record['date'])[:10])
+                  record['stale_days'] = max(0, (today - observed).days)
+              except (KeyError, ValueError, TypeError):
+                  record['stale_days'] = None
+              record['session_date'] = record.get('change_date') or record.get('date')
               with open(filename, 'w', encoding='utf-8') as output:
                   json.dump(record, output, indent=2)
-              print('Saved', filename, record['date'])
+              print('Saved', filename, record.get('date'))
 
           def retain(filename, error):
-              print('Unable to refresh', filename, ':', error)
+              print('Could not refresh', filename, ':', error)
               try:
                   with open(filename, encoding='utf-8') as handle:
-                      previous = json.load(handle)
-                  previous['refresh_failed'] = True
-                  save(filename, previous)
+                      record = json.load(handle)
+                  if not isinstance(record, dict) or not record.get('price'):
+                      raise ValueError('No valid previous price')
+                  record['refresh_failed'] = True
+                  save(filename, record)
               except (OSError, ValueError, KeyError, TypeError) as exc:
-                  print('No existing valid file for', filename, ':', exc)
+                  print('No previous usable', filename, ':', exc)
 
-          def fundamental(route, series, label, unit):
+          def fundamentals(route, series, label, unit):
               query = urllib.parse.urlencode([
                   ('api_key', 'DEMO_KEY'), ('frequency', 'weekly'),
                   ('data[0]', 'value'), ('facets[series][]', series),
                   ('sort[0][column]', 'period'),
-                  ('sort[0][direction]', 'desc'), ('length', '1')
-              ])
-              payload = get_json('https://api.eia.gov/v2/' + route + '/data/?' + query)
-              item = payload['response']['data'][0]
-              value = float(item['value'])
+                  ('sort[0][direction]', 'desc'), ('length', '1')])
+              rows = get_json('https://api.eia.gov/v2/' + route + '/data/?' + query)['response']['data']
+              row = rows[0]
+              value = float(row['value'])
               if not math.isfinite(value):
-                  raise ValueError('Invalid EIA metric')
-              return {'label': label, 'value': value, 'unit': unit,
-                      'date': item['period'], 'source': 'U.S. Energy Information Administration'}
+                  raise ValueError('Invalid metric')
+              return {'label': label, 'value': value, 'unit': unit, 'date': row['period'],
+                      'source': 'U.S. Energy Information Administration'}
 
           currencies = ('CAD', 'EUR', 'GBP', 'AUD', 'JPY')
           try:
@@ -127,14 +146,14 @@ jobs:
               if fx.get('base') != 'USD' or not fx.get('date'):
                   raise ValueError('Unexpected FX response')
               rates = {code: float(fx['rates'][code]) for code in currencies}
-              if not all(math.isfinite(rate) and rate > 0 for rate in rates.values()):
-                  raise ValueError('Invalid exchange rates')
+              if not all(math.isfinite(x) and x > 0 for x in rates.values()):
+                  raise ValueError('Invalid FX rate')
               with open('exchange-rates.json', 'w', encoding='utf-8') as output:
                   json.dump({'base': 'USD', 'date': fx['date'], 'rates': rates,
                              'source': 'Frankfurter (ECB reference rates)'}, output, indent=2)
               print('Exchange rates downloaded successfully')
-          except (urllib.error.URLError, ValueError, KeyError, TypeError) as error:
-              print('Exchange rates unavailable; retaining previous file:', error)
+          except (RuntimeError, OSError, ValueError, KeyError, TypeError) as error:
+              print('Exchange-rate update unavailable:', error)
 
           energy = [
               ('DCOILWTICO', 'WTI Crude Oil', 'barrel', 'prices.json', 'CL=F',
@@ -145,7 +164,7 @@ jobs:
                 ('petroleum/sum/sndw', 'WCRRIUS2', 'U.S. refinery crude inputs', 'thousand barrels/day')]),
               ('DHHNGSP', 'Natural Gas', 'MMBtu', 'natural-gas.json', 'NG=F',
                'Domestic gas production and storage withdrawals.',
-               'Heating, power generation, industry and LNG exports.',
+               'Heating, electricity, industry and LNG exports.',
                'https://www.eia.gov/naturalgas/storage/',
                [('natural-gas/stor/wkly', 'NW2_EPG0_SWO_R48_BCF',
                  'U.S. working gas in storage', 'billion cubic feet')])
@@ -153,33 +172,31 @@ jobs:
           for series, name, unit, filename, symbol, supply, demand, source_url, metric_specs in energy:
               try:
                   observations = fred(series)
-                  if not observations:
-                      raise ValueError('No FRED observations')
                   record = {'commodity': name, 'price': observations[-1][1],
                             'currency': 'USD', 'unit': unit, 'date': observations[-1][0],
                             'source': 'FRED benchmark', 'group': 'energy'}
-                  benchmark, benchmark_source = observations, 'FRED daily benchmark'
+                  benchmark, source = observations, 'FRED daily benchmark'
                   try:
                       benchmark = yahoo(symbol)
-                      benchmark_source = 'Yahoo Finance futures benchmark'
-                  except (urllib.error.URLError, ValueError, KeyError, TypeError) as error:
+                      source = 'Yahoo Finance futures benchmark'
+                  except (RuntimeError, OSError, ValueError, KeyError, TypeError) as error:
                       print(name, 'futures unavailable, using FRED:', error)
-                  change(record, benchmark, benchmark_source)
+                  add_change(record, benchmark, source)
                   metrics = []
                   for route, code, label, metric_unit in metric_specs:
                       try:
-                          metrics.append(fundamental(route, code, label, metric_unit))
-                      except (urllib.error.URLError, ValueError, KeyError, TypeError, IndexError) as error:
+                          metrics.append(fundamentals(route, code, label, metric_unit))
+                      except (RuntimeError, OSError, ValueError, KeyError, TypeError, IndexError) as error:
                           print(label, 'unavailable:', error)
                   record['fundamentals'] = {'supply': supply, 'demand': demand,
                                             'metrics': metrics, 'source_url': source_url}
                   save(filename, record)
-              except (urllib.error.URLError, ValueError, KeyError, TypeError) as error:
+              except (RuntimeError, OSError, ValueError, KeyError, TypeError) as error:
                   retain(filename, error)
 
           metals = [
               ('GOLDAMGBD228NLBM', 'Gold', 'troy oz', 'gold.json', 'XAU', 'GC=F',
-               'Mine production and recycling.', 'Jewellery, investment and central-bank buying.',
+               'Mine production and recycling.', 'Jewellery, investment and central-bank purchases.',
                'https://www.gold.org/goldhub/research/gold-demand-trends'),
               ('SLVPRUSD', 'Silver', 'troy oz', 'silver.json', 'XAG', 'SI=F',
                'Mine and by-product production plus recycling.', 'Industrial uses and investment.',
@@ -195,38 +212,32 @@ jobs:
               if name == 'Nickel':
                   try:
                       observations = fred(series)
-                      if not observations:
-                          raise ValueError('No nickel observations')
                       day, price_per_tonne = observations[-1]
                       record = {
-                          'commodity': 'Nickel', 'price': round(price_per_tonne / 2204.62262185, 4),
+                          'commodity': name, 'price': round(price_per_tonne / 2204.62262185, 4),
                           'currency': 'USD', 'unit': 'lb', 'date': day,
-                          'source': 'IMF via FRED', 'period': 'monthly average',
-                          'group': 'metals',
-                          'fundamentals': {
-                              'supply': supply, 'demand': demand, 'metrics': [],
-                              'source_url': source_url,
-                              'report_note': 'Monthly average benchmark, not a daily spot price.'
-                          }
-                      }
+                          'source': 'IMF via FRED', 'period': 'monthly average', 'group': 'metals',
+                          'fundamentals': {'supply': supply, 'demand': demand, 'metrics': [],
+                                           'source_url': source_url,
+                                           'report_note': 'Monthly average benchmark, not a daily spot price.'}}
                       save(filename, record)
                       print('Nickel monthly price updated successfully')
-                  except (urllib.error.URLError, ValueError, KeyError, TypeError) as error:
+                  except (RuntimeError, OSError, ValueError, KeyError, TypeError) as error:
                       retain(filename, error)
                   continue
 
               benchmark = []
-              benchmark_source = 'FRED daily benchmark'
+              source = 'FRED daily benchmark'
               if series:
                   try:
                       benchmark = fred(series)
-                  except (urllib.error.URLError, ValueError, KeyError, TypeError) as error:
+                  except (RuntimeError, OSError, ValueError, KeyError, TypeError) as error:
                       print(name, 'FRED unavailable:', error)
               if not benchmark and symbol:
                   try:
                       benchmark = yahoo(symbol)
-                      benchmark_source = 'Yahoo Finance futures benchmark'
-                  except (urllib.error.URLError, ValueError, KeyError, TypeError) as error:
+                      source = 'Yahoo Finance futures benchmark'
+                  except (RuntimeError, OSError, ValueError, KeyError, TypeError) as error:
                       print(name, 'Yahoo unavailable:', error)
               latest = None
               if spot_symbol:
@@ -238,11 +249,10 @@ jobs:
                           raise ValueError('Invalid spot quote')
                       latest = {'price': price, 'date': updated[:10],
                                 'updated_at': updated, 'source': 'Gold-API spot'}
-                  except (urllib.error.URLError, ValueError, KeyError, TypeError) as error:
+                  except (RuntimeError, OSError, ValueError, KeyError, TypeError) as error:
                       print(name, 'spot unavailable:', error)
               if latest is None and benchmark:
-                  latest = {'price': benchmark[-1][1], 'date': benchmark[-1][0],
-                            'source': benchmark_source}
+                  latest = {'price': benchmark[-1][1], 'date': benchmark[-1][0], 'source': source}
               if latest is None:
                   retain(filename, 'No price source available')
                   continue
@@ -254,7 +264,7 @@ jobs:
                             'report_note': 'See the linked industry report for periodic data.'}}
               if latest.get('updated_at'):
                   record['updated_at'] = latest['updated_at']
-              change(record, benchmark, benchmark_source)
+              add_change(record, benchmark, source)
               save(filename, record)
           PY
 
@@ -264,7 +274,6 @@ jobs:
           import json
           import math
           import os
-
           sources = {
               'Gold': 'gold.json', 'Silver': 'silver.json',
               'Copper': 'copper.json', 'Nickel': 'nickel.json',
@@ -302,7 +311,7 @@ jobs:
                       json.dump(rows, handle, indent=2)
                   index.append({'name': name, 'slug': slug, 'days': len(rows)})
               except (FileNotFoundError, ValueError, TypeError, KeyError) as error:
-                  print('History skipped for', name, error)
+                  print('History skipped:', name, error)
           if index:
               with open('history/index.json', 'w', encoding='utf-8') as handle:
                   json.dump({'series': index}, handle, indent=2)
