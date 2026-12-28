@@ -234,13 +234,56 @@ jobs:
                'Mine production and recycling.',
                'Construction, power infrastructure and electronics.',
                'https://icsg.org/'),
-              (None, 'Nickel', 'lb', 'nickel.json', None, 'NI.F',
+             ('PNICKUSDM', 'Nickel', 'lb', 'nickel.json', None, None,
                'Laterite and sulphide mining and scrap.',
                'Stainless steel, batteries and alloys.',
-               'https://insg.org/')
+               'https://insg.org/') 
           ]
           for series, name, unit, filename, spot_symbol, symbol, supply, demand, source_url in metals:
-              benchmark = []
+                         if name == 'Nickel':
+                  try:
+                      observations = fetch_fred_observations(series)
+
+                      if not observations:
+                          raise ValueError('No nickel observations available')
+
+                      date, price_per_tonne = observations[-1]
+
+                      # Convert USD per metric ton to USD per pound
+                      price_per_lb = price_per_tonne / 2204.62262185
+
+                      record = {
+                          'commodity': 'Nickel',
+                          'price': round(price_per_lb, 4),
+                          'currency': 'USD',
+                          'unit': 'lb',
+                          'date': date,
+                          'source': 'IMF via FRED',
+                          'period': 'monthly average',
+                          'group': 'metals',
+                          'fundamentals': {
+                              'supply': supply,
+                              'demand': demand,
+                              'metrics': [],
+                              'source_url': source_url,
+                              'report_note': 'Monthly average benchmark, not a daily spot price.'
+                          }
+                      }
+
+                      save_record(filename, record)
+                      print('Nickel monthly price updated successfully')
+
+                  except (
+                      urllib.error.URLError,
+                      ValueError,
+                      KeyError,
+                      TypeError
+                  ) as error:
+                      print('Nickel monthly price unavailable:', error)
+                      carry_existing(filename)
+
+                  continue
+          benchmark = []
               source = 'FRED daily benchmark'
               if series:
                   try:
