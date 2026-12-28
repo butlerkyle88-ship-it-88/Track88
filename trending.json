@@ -1,7 +1,7 @@
 {
   "gold": {
     "date": "2026-12-24",
-    "commodity_change_percent": -0.44,
+    "commodity_change_percent": -0.7,
     "commodity_date": "2026-12-27",
     "stocks": [
       {
@@ -18,36 +18,16 @@
   },
   "silver": {
     "date": "2026-12-24",
-    "commodity_change_percent": 0.57,
+    "commodity_change_percent": -0.58,
     "commodity_date": "2026-12-27",
     "stocks": [
       {
         "previous_date": "2026-12-23",
-        "ticker": "WPM.TO",
-        "name": "WHEATON PRECIOUS METALS CORP",
-        "price": 196.89,
-        "currency": "CAD",
-        "daily_change_percent": 1.2,
-        "date": "2026-12-24",
-        "source": "Yahoo Finance daily close"
-      },
-      {
-        "previous_date": "2026-12-23",
-        "ticker": "AG",
-        "name": "First Majestic Silver Corp.",
-        "price": 11.41,
+        "ticker": "HL",
+        "name": "Hecla Mining Company",
+        "price": 11.69,
         "currency": "USD",
-        "daily_change_percent": 0.26,
-        "date": "2026-12-24",
-        "source": "Yahoo Finance daily close"
-      },
-      {
-        "previous_date": "2026-12-23",
-        "ticker": "PAAS",
-        "name": "Pan American Silver Corp.",
-        "price": 33.92,
-        "currency": "USD",
-        "daily_change_percent": 0.09,
+        "daily_change_percent": -0.43,
         "date": "2026-12-24",
         "source": "Yahoo Finance daily close"
       }
@@ -55,7 +35,7 @@
   },
   "oil": {
     "date": "2026-12-24",
-    "commodity_change_percent": -1.09,
+    "commodity_change_percent": -0.16,
     "commodity_date": "2026-12-27",
     "stocks": [
       {
@@ -72,7 +52,7 @@
   },
   "gas": {
     "date": "2026-12-24",
-    "commodity_change_percent": -13.21,
+    "commodity_change_percent": -13.56,
     "commodity_date": "2026-12-27",
     "stocks": [
       {
@@ -89,7 +69,7 @@
   },
   "copper": {
     "date": "2026-12-24",
-    "commodity_change_percent": 1.25,
+    "commodity_change_percent": 0.48,
     "commodity_date": "2026-12-27",
     "stocks": [
       {
