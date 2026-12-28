@@ -1,0 +1,29 @@
+{
+  "commodity": "Natural Gas",
+  "price": 2.7,
+  "currency": "USD",
+  "unit": "MMBtu",
+  "date": "2026-12-22",
+  "daily_change_percent": -13.0372,
+  "change_date": "2026-12-27",
+  "previous_date": "2026-12-24",
+  "change_source": "Yahoo Finance futures benchmark",
+  "fundamentals": {
+    "supply": "Domestic dry-gas production, imports, and withdrawals from storage.",
+    "demand": "Power generation, industrial use, buildings, and LNG exports.",
+    "metrics": [
+      {
+        "label": "U.S. working gas in storage",
+        "value": 3655.0,
+        "unit": "billion cubic feet",
+        "date": "2026-12-18",
+        "source": "U.S. Energy Information Administration"
+      }
+    ],
+    "source_url": "https://www.eia.gov/naturalgas/storage/"
+  },
+  "group": "energy",
+  "session_date": "2026-12-27",
+  "stale_days": 6,
+  "refresh_failed": true
+}
