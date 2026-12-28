@@ -54,10 +54,219 @@ async function loadRates(){const select=$('currency-select');try{const d=await j
 async function loadOne(c){try{const data=await json(c.file);loaded.set(c.key,data);renderCommodity(c,data);}catch(e){console.warn(e);$(c.key+'-price').textContent='Unavailable';$(c.key+'-change').textContent='Benchmark change unavailable';$(c.key+'-date').textContent='Data file unavailable';}}
 async function loadGoldStocks(){const container=$('gold-stock-prices'),status=$('gold-stock-status');container.replaceChildren();try{const data=await json('stock-prices.json');const stocks=data.stocks||data.prices||data;for(const ticker of ['FNV.TO','AEM.TO','AGI.TO']){const s=Array.isArray(stocks)?stocks.find(x=>(x.ticker||x.symbol)===ticker):stocks[ticker];const card=node('div','gold-stock');card.append(node('strong','',ticker),node('p','',s&&validPrice(s.price)?formatMoney(Number(s.price),s.currency||'CAD'):'Price unavailable'));container.append(card);}status.textContent='Latest available stock prices'+(data.date?' · '+data.date:'')+'. Quotes may be delayed.';}catch(e){console.warn(e);status.textContent='Stock prices unavailable. Check stock-prices.json.';}}
 async function loadMovers(){const el=$('movers-summary');try{const data=await json('movers.json');const movers=Array.isArray(data.movers)?data.movers:[];const threshold=Number(data.threshold)||5;el.textContent=movers.length?'Largest moves: '+movers.slice(0,4).map(m=>m.name+' '+(Number(m.change)>=0?'+':'')+Number(m.change).toFixed(2)+'%').join(' · '):'No commodity moved '+threshold+'% or more in the latest session.';}catch(_){el.textContent='';}}
-async function openWatchlist(key){const c=configs.find(x=>x.key===key);if(!c)return;let stocks=watchlists[key]||[],title=c.name+' · Related stocks';try{const trend=(await json('trending.json'))[key];if(trend&&Array.isArray(trend.stocks)){stocks=trend.stocks.map(s=>[s.ticker,s.name,'Last close: '+(s.currency||'')+' '+(validPrice(s.price)?Number(s.price).toFixed(2):'unavailable')+' · Daily '+(Number.isFinite(Number(s.daily_change_percent))?Number(s.daily_change_percent).toFixed(2)+'%':'unavailable')]);title=c.name+' · Top movers '+(trend.date||'');}}catch(_){ }$('watchlist-title').textContent=title;const box=$('watchlist-content');box.replaceChildren();stocks.forEach(s=>{const row=node('div','watchlist-row');row.append(node('strong','',s[0]+' · '+s[1]),node('p','',s[2]));box.append(row);});if(!stocks.length)box.append(node('p','muted','No stocks available.'));const modal=$('watchlist-modal');if(!modal.open)modal.showModal();}
-$('watchlist-close').addEventListener('click',()=>$('watchlist-modal').close());$('watchlist-modal').addEventListener('click',e=>{if(e.target===e.currentTarget)e.target.close();});$('currency-select').addEventListener('change',e=>{if(!rates[e.target.value])return;currency=e.target.value;configs.forEach(c=>{const d=loaded.get(c.key);if(d)renderCommodity(c,d);});});
-function clock(){const now=new Date();$('local-clock').textContent=now.toLocaleString([],{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});const parts=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit',weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(now);const p=t=>parts.find(x=>x.type===t).value;const y=+p('year'),m=+p('month'),d=+p('day'),minutes=+p('hour')*60 + +p('minute');const holiday=holidays(y).has([y,String(m).padStart(2,'0'),String(d).padStart(2,'0')].join('-'));const open=!['Sat','Sun'].includes(p('weekday'))&&!holiday&&minutes>=570&&minutes<960;const el=$('market-status');el.textContent=open?'US market open':'US market closed';el.classList.toggle('open',open);}
-function holidays(year){const result=new Set();const key=d=>d.toISOString().slice(0,10);const nth=(y,m,w,n)=>new Date(Date.UTC(y,m,1+(w-new Date(Date.UTC(y,m,1)).getUTCDay()+7)%7+(n-1)*7));const last=(y,m,w)=>{const d=new Date(Date.UTC(y,m+1,0));return new Date(Date.UTC(y,m,d.getUTCDate()-(d.getUTCDay()-w+7)%7));};for(let y=year-1;y<=year+1;y++){for(const [m,day] of [[0,1],[5,19],[6,4],[11,25]]){if(m===5&&y<2022)continue;const d=new Date(Date.UTC(y,m,day));if(d.getUTCDay()===0)d.setUTCDate(day+1);if(d.getUTCDay()===6)d.setUTCDate(day-1);result.add(key(d));}for(const d of [nth(y,0,1,3),nth(y,1,1,3),last(y,4,1),nth(y,8,1,1),nth(y,10,4,4)])result.add(key(d));const a=y%19,b=Math.floor(y/100),c=y%100,e=b%4,h=(19*a+b-Math.floor(b/4)-Math.floor((b-Math.floor((b+8)/25)+1)/3)+15)%30,l=(32+2*e+2*Math.floor(c/4)-h-c%4)%7,mm=Math.floor((a+11*h+22*l)/451),v=h+l-7*mm+114;result.add(key(new Date(Date.UTC(y,Math.floor(v/31)-1,v%31+1-2))));}return result;}
-async function refresh(){if(busy)return;busy=true;$('refreshed-at').textContent='Checking for updates...';try{loaded.clear();await loadRates();await Promise.all([...configs.map(loadOne),loadGoldStocks(),loadMovers()]);renderPerformance();$('refreshed-at').textContent='Checked '+new Date().toLocaleString();}finally{busy=false;}}
-clock();setInterval(clock,30000);refresh();setInterval(refresh,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});window.addEventListener('pageshow',e=>{if(e.persisted)refresh();});if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(e=>console.warn('Service worker:',e)));}
+let watchlistRequestId = 0;
+let lastRefreshTime = 0;
+const holidayCache = new Map();
+const REFRESH_INTERVAL_MS = 300_000;
+const FOCUS_COOLDOWN_MS = 60_000;
+
+function formatNumber(value, decimals = 2, suffix = '') {
+  if (value === null || value === undefined || value === '') return 'unavailable';
+  const num = Number(value);
+  return Number.isFinite(num) ? `${num.toFixed(decimals)}${suffix}` : 'unavailable';
+}
+
+async function openWatchlist(key) {
+  const c = configs.find((x) => x.key === key);
+  if (!c) return;
+
+  const requestId = ++watchlistRequestId;
+  let stocks = watchlists[key] || [];
+  let title = `${c.name} · Related stocks`;
+
+  try {
+    const trending = await json('trending.json');
+    const trend = trending?.[key];
+    if (trend && Array.isArray(trend.stocks)) {
+      stocks = trend.stocks.map((s) => {
+        const priceText = validPrice(s.price) ? Number(s.price).toFixed(2) : 'unavailable';
+        const lastClose = [s.currency, priceText].filter(Boolean).join(' ');
+        const daily = formatNumber(s.daily_change_percent, 2, '%');
+        return [s.ticker, s.name, `Last close: ${lastClose} · Daily ${daily}`];
+      });
+      title = `${c.name} · Top movers${trend.date ? ` ${trend.date}` : ''}`;
+    }
+  } catch (err) {
+    console.warn('Could not load trending watchlist:', err);
+  }
+
+  // Ignore if another watchlist was opened while this request was in flight
+  if (requestId !== watchlistRequestId) return;
+
+  $('watchlist-title').textContent = title;
+  const box = $('watchlist-content');
+  box.replaceChildren();
+
+  if (!stocks.length) {
+    box.append(node('p', 'muted', 'No stocks available.'));
+  } else {
+    for (const [ticker, name, details] of stocks) {
+      const row = node('div', 'watchlist-row');
+      row.append(node('strong', '', `${ticker} · ${name}`), node('p', '', details));
+      box.append(row);
+    }
+  }
+
+  const modal = $('watchlist-modal');
+  if (!modal.open) modal.showModal();
+}
+
+$('watchlist-close').addEventListener('click', () => $('watchlist-modal').close());
+$('watchlist-modal').addEventListener('click', (e) => {
+  if (e.target === e.currentTarget) e.currentTarget.close();
+});
+
+$('currency-select').addEventListener('change', (e) => {
+  if (!rates[e.target.value]) return;
+  currency = e.target.value;
+  configs.forEach((c) => {
+    const d = loaded.get(c.key);
+    if (d) renderCommodity(c, d);
+  });
+});
+
+function getHolidays(year) {
+  if (holidayCache.has(year)) return holidayCache.get(year);
+
+  const result = new Set();
+  const key = (d) => d.toISOString().slice(0, 10);
+  const nth = (y, m, w, n) =>
+    new Date(Date.UTC(y, m, 1 + ((w - new Date(Date.UTC(y, m, 1)).getUTCDay() + 7) % 7) + (n - 1) * 7));
+  const last = (y, m, w) => {
+    const d = new Date(Date.UTC(y, m + 1, 0));
+    return new Date(Date.UTC(y, m, d.getUTCDate() - ((d.getUTCDay() - w + 7) % 7)));
+  };
+
+  for (let y = year - 1; y <= year + 1; y++) {
+    // Fixed-date holidays: New Year's, Juneteenth, Independence Day, Christmas
+    for (const [m, day] of [[0, 1], [5, 19], [6, 4], [11, 25]]) {
+      if (m === 5 && y < 2022) continue;
+      const d = new Date(Date.UTC(y, m, day));
+      const dow = d.getUTCDay();
+      if (dow === 0) {
+        d.setUTCDate(day + 1);
+      } else if (dow === 6 && m !== 0) {
+        // US markets do not observe Saturday New Year's Day on Dec 31
+        d.setUTCDate(day - 1);
+      } else if (dow === 6 && m === 0) {
+        continue;
+      }
+      result.add(key(d));
+    }
+
+    // Floating Monday/Thursday holidays
+    for (const d of [
+      nth(y, 0, 1, 3),  // MLK Day
+      nth(y, 1, 1, 3),  // Presidents' Day
+      last(y, 4, 1),    // Memorial Day
+      nth(y, 8, 1, 1),  // Labor Day
+      nth(y, 10, 4, 4), // Thanksgiving
+    ]) {
+      result.add(key(d));
+    }
+
+    // Good Friday (Anonymous Gregorian computus, minus 2 days)
+    const a = y % 19;
+    const b = Math.floor(y / 100);
+    const c = y % 100;
+    const e = b % 4;
+    const h = (19 * a + b - Math.floor(b / 4) - Math.floor((b - Math.floor((b + 8) / 25) + 1) / 3) + 15) % 30;
+    const l = (32 + 2 * e + 2 * Math.floor(c / 4) - h - (c % 4)) % 7;
+    const mm = Math.floor((a + 11 * h + 22 * l) / 451);
+    const v = h + l - 7 * mm + 114;
+    result.add(key(new Date(Date.UTC(y, Math.floor(v / 31) - 1, (v % 31) + 1 - 2))));
+  }
+
+  holidayCache.set(year, result);
+  return result;
+}
+
+const nyFormatter = new Intl.DateTimeFormat('en-US', {
+  timeZone: 'America/New_York',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+  weekday: 'short',
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+});
+
+function clock() {
+  const now = new Date();
+  $('local-clock').textContent = now.toLocaleString([], {
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+  });
+
+  const parts = Object.fromEntries(nyFormatter.formatToParts(now).map((p) => [p.type, p.value]));
+  const y = Number(parts.year);
+  const dateKey = `${parts.year}-${parts.month}-${parts.day}`;
+  const minutes = Number(parts.hour) * 60 + Number(parts.minute);
+  const isWeekend = parts.weekday === 'Sat' || parts.weekday === 'Sun';
+  const isHoliday = getHolidays(y).has(dateKey);
+  const open = !isWeekend && !isHoliday && minutes >= 570 && minutes < 960;
+
+  const el = $('market-status');
+  el.textContent = open ? 'US market open' : 'US market closed';
+  el.classList.toggle('open', open);
+}
+
+async function refresh() {
+  if (busy) return;
+  busy = true;
+  $('refreshed-at').textContent = 'Checking for updates...';
+
+  try {
+    await loadRates();
+    const results = await Promise.allSettled([
+      ...configs.map(loadOne),
+      loadGoldStocks(),
+      loadMovers(),
+    ]);
+
+    const failed = results.filter((r) => r.status === 'rejected');
+    if (failed.length) {
+      console.warn('Some updates failed:', failed.map((r) => r.reason));
+    }
+
+    renderPerformance();
+    lastRefreshTime = Date.now();
+    $('refreshed-at').textContent = failed.length
+      ? `Partially updated ${new Date().toLocaleString()}`
+      : `Checked ${new Date().toLocaleString()}`;
+  } catch (err) {
+    console.error('Refresh failed:', err);
+    $('refreshed-at').textContent = `Update failed (${new Date().toLocaleTimeString()})`;
+  } finally {
+    busy = false;
+  }
+}
+
+clock();
+setInterval(clock, 30_000);
+refresh();
+setInterval(refresh, REFRESH_INTERVAL_MS);
+
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && Date.now() - lastRefreshTime >= FOCUS_COOLDOWN_MS) {
+    refresh();
+  }
+});
+
+window.addEventListener('pageshow', (e) => {
+  if (e.persisted) refresh();
+});
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker
+      .register('./sw.js', { updateViaCache: 'none' })
+      .then((reg) => reg.update())
+      .catch((err) => console.warn('Service worker:', err));
+  });
+}
 </script></body></html>
