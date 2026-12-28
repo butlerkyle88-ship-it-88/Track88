@@ -1,7 +1,7 @@
 {
   "gold": {
     "date": "2026-12-24",
-    "commodity_change_percent": -1.32,
+    "commodity_change_percent": -1.24,
     "commodity_date": "2026-12-28",
     "stocks": [
       {
@@ -18,36 +18,36 @@
   },
   "silver": {
     "date": "2026-12-28",
-    "commodity_change_percent": -1.36,
+    "commodity_change_percent": -1.03,
     "commodity_date": "2026-12-28",
     "stocks": [
       {
         "previous_date": "2026-12-24",
         "ticker": "CDE",
         "name": "Coeur Mining, Inc.",
-        "price": 12.14,
+        "price": 12.2,
         "currency": "USD",
-        "daily_change_percent": -2.49,
+        "daily_change_percent": -2.01,
         "date": "2026-12-28",
         "source": "Yahoo Finance daily close"
       },
       {
         "previous_date": "2026-12-24",
-        "ticker": "HL",
-        "name": "Hecla Mining Company",
-        "price": 11.47,
+        "ticker": "PAAS",
+        "name": "Pan American Silver Corp.",
+        "price": 33.49,
         "currency": "USD",
-        "daily_change_percent": -1.88,
+        "daily_change_percent": -1.27,
         "date": "2026-12-28",
         "source": "Yahoo Finance daily close"
       },
       {
         "previous_date": "2026-12-24",
-        "ticker": "AG",
-        "name": "First Majestic Silver Corp.",
-        "price": 11.23,
+        "ticker": "FSM",
+        "name": "Fortuna Mining Corp.",
+        "price": 8.21,
         "currency": "USD",
-        "daily_change_percent": -1.53,
+        "daily_change_percent": -1.2,
         "date": "2026-12-28",
         "source": "Yahoo Finance daily close"
       }
@@ -55,7 +55,7 @@
   },
   "oil": {
     "date": "2026-12-24",
-    "commodity_change_percent": -1.2,
+    "commodity_change_percent": -1.19,
     "commodity_date": "2026-12-28",
     "stocks": [
       {
@@ -72,7 +72,7 @@
   },
   "gas": {
     "date": "2026-12-24",
-    "commodity_change_percent": -20.3,
+    "commodity_change_percent": -19.92,
     "commodity_date": "2026-12-28",
     "stocks": [
       {
@@ -89,16 +89,26 @@
   },
   "copper": {
     "date": "2026-12-28",
-    "commodity_change_percent": 0.12,
+    "commodity_change_percent": 0.4,
     "commodity_date": "2026-12-28",
     "stocks": [
       {
         "previous_date": "2026-12-24",
+        "ticker": "SCCO",
+        "name": "Southern Copper Corporation",
+        "price": 143.15,
+        "currency": "USD",
+        "daily_change_percent": 0.33,
+        "date": "2026-12-28",
+        "source": "Yahoo Finance daily close"
+      },
+      {
+        "previous_date": "2026-12-24",
         "ticker": "FCX",
         "name": "Freeport-McMoRan, Inc.",
-        "price": 51.19,
+        "price": 51.33,
         "currency": "USD",
-        "daily_change_percent": 0.01,
+        "daily_change_percent": 0.28,
         "date": "2026-12-28",
         "source": "Yahoo Finance daily close"
       },
@@ -106,9 +116,9 @@
         "previous_date": "2026-12-24",
         "ticker": "BHP",
         "name": "BHP Group Limited",
-        "price": 76.25,
+        "price": 76.34,
         "currency": "USD",
-        "daily_change_percent": 0.01,
+        "daily_change_percent": 0.13,
         "date": "2026-12-28",
         "source": "Yahoo Finance daily close"
       }
@@ -116,19 +126,8 @@
   },
   "uranium": {
     "date": "2026-12-28",
-    "commodity_change_percent": -1.69,
+    "commodity_change_percent": -1.19,
     "commodity_date": "2026-12-28",
-    "stocks": [
-      {
-        "previous_date": "2026-12-24",
-        "ticker": "UEC",
-        "name": "Uranium Energy Corp.",
-        "price": 5.86,
-        "currency": "USD",
-        "daily_change_percent": -1.46,
-        "date": "2026-12-28",
-        "source": "Yahoo Finance daily close"
-      }
-    ]
+    "stocks": []
   }
 }
