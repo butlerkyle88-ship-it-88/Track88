@@ -1,7 +1,7 @@
 {
   "gold": {
     "date": "2026-12-24",
-    "commodity_change_percent": -1.15,
+    "commodity_change_percent": -1.07,
     "commodity_date": "2026-12-28",
     "stocks": [
       {
@@ -18,16 +18,16 @@
   },
   "silver": {
     "date": "2026-12-28",
-    "commodity_change_percent": -0.92,
+    "commodity_change_percent": -0.82,
     "commodity_date": "2026-12-28",
     "stocks": [
       {
         "previous_date": "2026-12-24",
         "ticker": "CDE",
         "name": "Coeur Mining, Inc.",
-        "price": 12.19,
+        "price": 12.18,
         "currency": "USD",
-        "daily_change_percent": -2.13,
+        "daily_change_percent": -2.17,
         "date": "2026-12-28",
         "source": "Yahoo Finance daily close"
       },
@@ -35,19 +35,19 @@
         "previous_date": "2026-12-24",
         "ticker": "AG",
         "name": "First Majestic Silver Corp.",
-        "price": 11.27,
+        "price": 11.25,
         "currency": "USD",
-        "daily_change_percent": -1.27,
+        "daily_change_percent": -1.4,
         "date": "2026-12-28",
         "source": "Yahoo Finance daily close"
       },
       {
         "previous_date": "2026-12-24",
-        "ticker": "PAAS",
-        "name": "Pan American Silver Corp.",
-        "price": 33.51,
+        "ticker": "FSM",
+        "name": "Fortuna Mining Corp.",
+        "price": 8.21,
         "currency": "USD",
-        "daily_change_percent": -1.21,
+        "daily_change_percent": -1.2,
         "date": "2026-12-28",
         "source": "Yahoo Finance daily close"
       }
@@ -55,7 +55,7 @@
   },
   "oil": {
     "date": "2026-12-24",
-    "commodity_change_percent": -0.73,
+    "commodity_change_percent": -0.94,
     "commodity_date": "2026-12-28",
     "stocks": [
       {
@@ -72,7 +72,7 @@
   },
   "gas": {
     "date": "2026-12-24",
-    "commodity_change_percent": -20.06,
+    "commodity_change_percent": -20.41,
     "commodity_date": "2026-12-28",
     "stocks": [
       {
@@ -89,26 +89,16 @@
   },
   "copper": {
     "date": "2026-12-28",
-    "commodity_change_percent": 0.54,
+    "commodity_change_percent": 0.41,
     "commodity_date": "2026-12-28",
     "stocks": [
       {
         "previous_date": "2026-12-24",
         "ticker": "FCX",
         "name": "Freeport-McMoRan, Inc.",
-        "price": 51.35,
+        "price": 51.47,
         "currency": "USD",
-        "daily_change_percent": 0.32,
-        "date": "2026-12-28",
-        "source": "Yahoo Finance daily close"
-      },
-      {
-        "previous_date": "2026-12-24",
-        "ticker": "SCCO",
-        "name": "Southern Copper Corporation",
-        "price": 142.95,
-        "currency": "USD",
-        "daily_change_percent": 0.18,
+        "daily_change_percent": 0.57,
         "date": "2026-12-28",
         "source": "Yahoo Finance daily close"
       },
@@ -121,12 +111,22 @@
         "daily_change_percent": 0.09,
         "date": "2026-12-28",
         "source": "Yahoo Finance daily close"
+      },
+      {
+        "previous_date": "2026-12-24",
+        "ticker": "SCCO",
+        "name": "Southern Copper Corporation",
+        "price": 142.8,
+        "currency": "USD",
+        "daily_change_percent": 0.08,
+        "date": "2026-12-28",
+        "source": "Yahoo Finance daily close"
       }
     ]
   },
   "uranium": {
     "date": "2026-12-28",
-    "commodity_change_percent": -1.07,
+    "commodity_change_percent": -0.94,
     "commodity_date": "2026-12-28",
     "stocks": []
   }
