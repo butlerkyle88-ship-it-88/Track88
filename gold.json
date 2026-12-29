@@ -1,20 +1,21 @@
 {
   "commodity": "Gold",
-  "price": 3545.639893,
+  "price": 3541.560059,
   "currency": "USD",
   "unit": "troy oz",
   "date": "2026-12-29",
   "source": "Gold-API spot",
   "group": "metals",
+  "refresh_failed": false,
   "fundamentals": {
     "supply": "Mine production and recycling.",
     "demand": "Jewellery, investment and central-bank purchases.",
     "metrics": [],
     "source_url": "https://www.gold.org/goldhub/research/gold-demand-trends",
-    "report_note": "See the linked industry report for periodic data."
+    "report_note": "See linked industry report for periodic data."
   },
-  "updated_at": "2026-12-29T20:46:24Z",
-  "daily_change_percent": -1.3488,
+  "updated_at": "2026-12-29T21:34:24Z",
+  "daily_change_percent": -1.3849,
   "change_date": "2026-12-29",
   "previous_date": "2026-12-28",
   "change_source": "Yahoo Finance futures benchmark",

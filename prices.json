@@ -1,21 +1,22 @@
 {
   "commodity": "WTI Crude Oil",
-  "price": 78.77999877929688,
+  "price": 78.70999908447266,
   "currency": "USD",
   "unit": "barrel",
   "date": "2026-12-29",
-  "source": "FRED benchmark",
+  "source": "Yahoo Finance futures benchmark",
   "group": "energy",
-  "daily_change_percent": -1.3894,
-  "change_date": "2026-12-29",
-  "previous_date": "2026-12-28",
-  "change_source": "Yahoo Finance futures benchmark",
+  "refresh_failed": false,
   "fundamentals": {
     "supply": "U.S. crude production and commercial inventories.",
     "demand": "Refinery inputs and transport fuel demand.",
     "metrics": [],
     "source_url": "https://www.eia.gov/petroleum/supply/weekly/"
   },
+  "daily_change_percent": -1.477,
+  "change_date": "2026-12-29",
+  "previous_date": "2026-12-28",
+  "change_source": "Yahoo Finance futures benchmark",
   "stale_days": 0,
   "session_date": "2026-12-29"
 }
