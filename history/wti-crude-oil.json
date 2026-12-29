@@ -3,5 +3,10 @@
     "date": "2026-12-22",
     "price": 86.64,
     "unit": "barrel"
+  },
+  {
+    "date": "2026-12-29",
+    "price": 79.77,
+    "unit": "barrel"
   }
 ]

@@ -18,12 +18,12 @@
     {
       "name": "WTI Crude Oil",
       "slug": "wti-crude-oil",
-      "days": 1
+      "days": 2
     },
     {
       "name": "Natural Gas",
       "slug": "natural-gas",
-      "days": 1
+      "days": 2
     },
     {
       "name": "Uranium",
