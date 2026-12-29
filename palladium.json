@@ -1,11 +1,11 @@
 {
   "commodity": "Palladium",
-  "price": 927.25,
+  "price": 938.5,
   "currency": "USD",
   "unit": "troy ounce",
   "date": "2026-12-29",
   "session_date": "2026-12-29",
-  "updated_at": "2026-12-29T00:32:24+00:00",
+  "updated_at": "2026-12-29T13:54:55+00:00",
   "stale_days": 0,
   "source": "Gold-API spot",
   "group": "metals"
