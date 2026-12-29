@@ -31,6 +31,6 @@
   },
   "group": "energy",
   "session_date": "2026-12-27",
-  "stale_days": 6,
+  "stale_days": 7,
   "refresh_failed": true
 }
