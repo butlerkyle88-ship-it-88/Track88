@@ -1,0 +1,21 @@
+{
+  "commodity": "Natural Gas",
+  "price": 2.7760000228881836,
+  "currency": "USD",
+  "unit": "MMBtu",
+  "date": "2026-12-29",
+  "source": "FRED benchmark",
+  "group": "energy",
+  "daily_change_percent": -7.0639,
+  "change_date": "2026-12-29",
+  "previous_date": "2026-12-28",
+  "change_source": "Yahoo Finance futures benchmark",
+  "fundamentals": {
+    "supply": "Domestic gas production and storage withdrawals.",
+    "demand": "Heating, electricity, industry and LNG exports.",
+    "metrics": [],
+    "source_url": "https://www.eia.gov/naturalgas/storage/"
+  },
+  "stale_days": 0,
+  "session_date": "2026-12-29"
+}
