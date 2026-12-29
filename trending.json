@@ -1,7 +1,7 @@
 {
   "gold": {
     "date": "2026-12-24",
-    "commodity_change_percent": 0.44,
+    "commodity_change_percent": 0.45,
     "commodity_date": "2026-12-28",
     "stocks": [
       {
@@ -38,13 +38,13 @@
   },
   "silver": {
     "date": "2026-12-28",
-    "commodity_change_percent": 1.93,
+    "commodity_change_percent": 2.71,
     "commodity_date": "2026-12-28",
     "stocks": []
   },
   "oil": {
     "date": "2026-12-24",
-    "commodity_change_percent": 1.0,
+    "commodity_change_percent": 1.11,
     "commodity_date": "2026-12-28",
     "stocks": [
       {
@@ -81,7 +81,7 @@
   },
   "gas": {
     "date": "2026-12-24",
-    "commodity_change_percent": -8.0,
+    "commodity_change_percent": -8.34,
     "commodity_date": "2026-12-28",
     "stocks": [
       {
@@ -98,7 +98,7 @@
   },
   "copper": {
     "date": "2026-12-28",
-    "commodity_change_percent": 1.27,
+    "commodity_change_percent": 1.77,
     "commodity_date": "2026-12-28",
     "stocks": [
       {
