@@ -100,7 +100,7 @@ jobs:
               direction = 1 if move > 0 else -1
               latest = max(q["date"] for q in quotes)
               matches = [q for q in quotes
-                         if q["date"] == latest and (q["daily_change_percent"] or 0) * direction > 0]
+                        if (q["daily_change_percent"] or 0) * direction > 0]
               matches.sort(key=lambda q: q["daily_change_percent"] * direction, reverse=True)
               trending[sector] = {"date": latest, "commodity_change_percent": move,
                                   "commodity_date": commodity["date"], "stocks": matches[:3]}
