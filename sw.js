@@ -1,4 +1,4 @@
-const CACHE_NAME = "track88-app-v1";
+const CACHE_NAME = "track88-app-v2";
 const APP_SHELL = [
   "./",
   "./index.html"
