@@ -107,8 +107,67 @@
     function stockRow(stock){const row=node("div","stock-row"),identity=node("div"),quote=node("div","stock-quote");const details=[];if(stock.description)details.push(stock.description);details.push(stock.source||"Supplied repository quote");identity.append(node("strong","stock-name",`${stock.ticker} · ${stock.name}`),node("p","stock-description",details.join(" · ")));const price=Number(stock.price),change=Number(stock.change);if(stock.price!==null&&stock.price!==undefined&&Number.isFinite(price)){quote.append(node("strong","",formatMoney(price,stock.currency||"USD")),node("div",changeClass(change),Number.isFinite(change)?`${change>0?"+":""}${change.toFixed(2)}%`:"Daily unavailable"),node("div","muted small",safeDate(stock.date)));}else quote.append(node("span","muted","Quote unavailable"));row.append(identity,quote);return row;}    async function loadGoldStocks(){goldStockError="";const box=$("gold-stocks");box.replaceChildren();try{const payload=await fetchJson("stock-prices.json");let stocks=Array.isArray(payload)?payload:payload.stocks||payload.companies||payload.quotes||payload.data;if(!Array.isArray(stocks)&&stocks&&typeof stocks==="object")stocks=Object.values(stocks);if(!Array.isArray(stocks)&&payload&&typeof payload==="object")stocks=Object.values(payload).filter(value=>value&&typeof value==="object"&&rowPrice(value)!==null);if(!Array.isArray(stocks))throw new Error("The stock-price file has an unsupported format.");const normalized=stocks.map(normalizeStock).filter(stock=>stock.price!==null);normalized.forEach(stock=>box.append(stockRow(stock)));if(!normalized.length)throw new Error("No numeric mining-stock quotes were found.");$("gold-stocks-date").textContent=`Latest supplied session: ${normalized.map(s=>s.date).filter(Boolean).sort().at(-1)||"date unavailable"}`;}catch(error){goldStockError=error.message||"Mining-stock quotes are unavailable.";box.append(node("p","error-box",goldStockError));research.gold.map(normalizeStock).forEach(stock=>box.append(stockRow(stock)));$("gold-stocks-date").textContent="Built-in research watchlist; quotes unavailable";}}
     async function loadMovers(){try{trendingData=await fetchJson("trending.json");}catch(_){trendingData={};}}
     function renderPerformance(){const box=$("performance");box.replaceChildren();const items=configs.map(config=>({config,data:loaded.get(config.key)})).filter(item=>item.data&&!item.data.error).sort((a,b)=>(b.data.change??-Infinity)-(a.data.change??-Infinity));if(!items.length){box.append(node("p","muted","Daily benchmark moves are unavailable."));return;}items.forEach(({config,data})=>{const row=node("div","performance-row");row.append(node("span","",config.name));const track=node("div","performance-track"),fill=node("span","performance-fill"),magnitude=data.change===null?0:Math.min(Math.abs(data.change)*12,100);fill.style.width=`${Math.max(magnitude,data.change===null?0:3)}%`;if(data.change<0)fill.classList.add("negative");track.append(fill);row.append(track,node("span",`performance-value ${changeClass(data.change)}`,data.change===null?"N/A":`${data.change>0?"+":""}${data.change.toFixed(2)}%`));box.append(row);});}
-    function openWatchlist(key){const config=configs.find(item=>item.key===key);if(!config)return;const modal=$("watchlist-modal"),box=$("watchlist-content");$("watchlist-title").textContent=`${config.name} · Related stocks`;box.replaceChildren();let stocks=[];if(trendingData[key]&&Array.isArray(trendingData[key].stocks))stocks=trendingData[key].stocks;if(!stocks.length)stocks=research[key]||[];if(!stocks.length)box.append(node("p","muted","No related-stock records are available for this commodity."));stocks.map(normalizeStock).forEach(stock=>box.append(stockRow(stock)));if(typeof modal.showModal==="function")modal.showModal();else modal.setAttribute("open","");}
-    function closeWatchlist(){const modal=$("watchlist-modal");if(typeof modal.close==="function")modal.close();else modal.removeAttribute("open");}
+    async function openWatchlist(key) {
+      const config = configs.find(item => item.key === key);
+      if (!config) return;
+
+      const modal = $("watchlist-modal");
+      const box = $("watchlist-content");
+
+      $("watchlist-title").textContent = `${config.name} · Related stocks`;
+      box.replaceChildren();
+
+      if (typeof modal.showModal === "function") {
+        if (!modal.open) modal.showModal();
+      } else {
+        modal.setAttribute("open", "");
+      }
+
+      if (key === "oil") {
+        box.append(node("p", "muted", "Loading Canadian oil stocks..."));
+
+        try {
+          const data = await fetchJson("crude-stocks.json");
+          const stocks = Array.isArray(data.stocks) ? data.stocks : [];
+
+          box.replaceChildren();
+
+          if (!stocks.length) {
+            box.append(node("p", "muted", "No Canadian oil stocks available."));
+            return;
+          }
+
+          stocks.map(normalizeStock).forEach(stock => {
+            box.append(stockRow(stock));
+          });
+
+        } catch (error) {
+          box.replaceChildren();
+          box.append(node("p", "error-box", "Canadian oil stock prices unavailable."));
+          console.error(error);
+        }
+
+        return;
+      }
+
+      let stocks = [];
+
+      if (trendingData[key] && Array.isArray(trendingData[key].stocks)) {
+        stocks = trendingData[key].stocks;
+      }
+
+      if (!stocks.length) {
+        stocks = research[key] || [];
+      }
+
+      if (!stocks.length) {
+        box.append(node("p", "muted", "No related-stock records are available."));
+      }
+
+      stocks.map(normalizeStock).forEach(stock => {
+        box.append(stockRow(stock));
+      });
+    }    function closeWatchlist(){const modal=$("watchlist-modal");if(typeof modal.close==="function")modal.close();else modal.removeAttribute("open");}
     function clock(){const now=new Date();$("local-clock").textContent=now.toLocaleString([], {weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});try{const parts=new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",weekday:"short",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(now),part=type=>(parts.find(item=>item.type===type)||{}).value||"",minutes=Number(part("hour"))*60+Number(part("minute")),weekend=["Sat","Sun"].includes(part("weekday")),open=!weekend&&minutes>=570&&minutes<960;$("market-status").textContent=open?"US market open":"US market closed";$("market-status").classList.toggle("open",open);}catch(_){$("market-status").textContent="US market status unavailable";}}
     async function refresh(force=false){const now=Date.now();if(busy||(!force&&now-lastRefresh<60000))return;busy=true;lastRefresh=now;const button=$("refresh-button");button.disabled=true;button.textContent="Updating…";$("connection-status").textContent="Updating market data…";try{await Promise.allSettled([loadRates(),...configs.map(loadOne),loadGoldStocks(),loadMovers()]);configs.forEach(config=>renderCommodity(config,loaded.get(config.key)||{loading:true}));renderPerformance();renderExchangeRates();const failures=[...loaded.values()].filter(data=>data&&data.error).length+(rateError?1:0)+(goldStockError?1:0);$("refreshed-at").textContent=`Checked ${new Date().toLocaleString()}`;$("connection-status").textContent=failures?`Update completed with ${failures} unavailable data ${failures===1?"source":"sources"}.`:"All supplied market files updated.";}catch(error){$("connection-status").textContent=error.message||"Market data could not be updated.";}finally{busy=false;button.disabled=false;button.textContent="Refresh data";}}
     $("commodity-grid").addEventListener("click",event=>{const button=event.target.closest("button[data-watchlist]");if(button)openWatchlist(button.dataset.watchlist);});$("watchlist-close").addEventListener("click",closeWatchlist);$("watchlist-modal").addEventListener("click",event=>{if(event.target===event.currentTarget)closeWatchlist();});$("currency-select").addEventListener("change",event=>{if(!rates[event.target.value]){event.target.value=currency;return;}currency=event.target.value;configs.forEach(config=>{const data=loaded.get(config.key);if(data)renderCommodity(config,data);});renderExchangeRates();});$("refresh-button").addEventListener("click",()=>refresh(true));document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh(false);});window.addEventListener("error",event=>{$("connection-status").textContent=`Dashboard error: ${event.message||"unknown script error"}`;});
