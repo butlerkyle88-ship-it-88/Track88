@@ -171,7 +171,11 @@ jobs:
           ]
           for series, name, unit, filename, symbol, supply, demand, source_url, metric_specs in energy:
               try:
-                  observations = fred(series)
+                  try:
+                      observations = yahoo(symbol)
+                  except (RuntimeError, OSError, ValueError, KeyError, TypeError) as error:
+                      print(name, 'futures unavailable, using FRED:', error)
+                      observations = fred(series)
                   record = {'commodity': name, 'price': observations[-1][1],
                             'currency': 'USD', 'unit': unit, 'date': observations[-1][0],
                             'source': 'FRED benchmark', 'group': 'energy'}
@@ -193,7 +197,6 @@ jobs:
                   save(filename, record)
               except (RuntimeError, OSError, ValueError, KeyError, TypeError) as error:
                   retain(filename, error)
-
           metals = [
               ('GOLDAMGBD228NLBM', 'Gold', 'troy oz', 'gold.json', 'XAU', 'GC=F',
                'Mine production and recycling.', 'Jewellery, investment and central-bank purchases.',
