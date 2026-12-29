@@ -60,8 +60,8 @@ jobs:
               return day
 
           def monthly(name, series):
-              url =  'https://fred.stlouisfed.org/graph/fredgraph.csv?id=' + series + '&cosd=' + str(TODAY.year - 2) + '-01-01'             observations = []
-              for row in csv.DictReader(io.StringIO(download(url))):
+           url = 'https://fred.stlouisfed.org/graph/fredgraph.csv?id=' + series + '&cosd=' + str(TODAY.year - 1) + '-01-01'
+              observations = []               for row in csv.DictReader(io.StringIO(download(url))):
                   try:
                       day = valid_date(row.get('observation_date') or row['DATE'])
                       observations.append((day, valid_price(row[series])))
