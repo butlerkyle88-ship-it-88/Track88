@@ -1,16 +1,16 @@
 {
   "gold": {
     "date": "2026-12-29",
-    "commodity_change_percent": -0.41,
+    "commodity_change_percent": -0.78,
     "commodity_date": "2026-12-29",
     "stocks": [
       {
         "previous_date": "2026-12-24",
         "ticker": "K.TO",
         "name": "KINROSS GOLD CORP.",
-        "price": 26.33,
+        "price": 26.31,
         "currency": "CAD",
-        "daily_change_percent": -1.99,
+        "daily_change_percent": -2.08,
         "date": "2026-12-29",
         "source": "Yahoo Finance daily close"
       },
@@ -18,9 +18,9 @@
         "previous_date": "2026-12-24",
         "ticker": "AGI.TO",
         "name": "ALAMOS GOLD INC CLS A",
-        "price": 39.36,
+        "price": 39.25,
         "currency": "CAD",
-        "daily_change_percent": -1.43,
+        "daily_change_percent": -1.7,
         "date": "2026-12-29",
         "source": "Yahoo Finance daily close"
       },
@@ -28,9 +28,9 @@
         "previous_date": "2026-12-24",
         "ticker": "AEM.TO",
         "name": "AGNICO EAGLE MINES LIMITED",
-        "price": 242.73,
+        "price": 242.44,
         "currency": "CAD",
-        "daily_change_percent": -1.23,
+        "daily_change_percent": -1.35,
         "date": "2026-12-29",
         "source": "Yahoo Finance daily close"
       }
@@ -38,22 +38,22 @@
   },
   "silver": {
     "date": "2026-12-29",
-    "commodity_change_percent": 1.65,
+    "commodity_change_percent": 1.0,
     "commodity_date": "2026-12-29",
     "stocks": []
   },
   "oil": {
     "date": "2026-12-29",
-    "commodity_change_percent": 0.51,
+    "commodity_change_percent": 0.1,
     "commodity_date": "2026-12-29",
     "stocks": [
       {
         "previous_date": "2026-12-24",
         "ticker": "IMO.TO",
         "name": "IMPERIAL OIL",
-        "price": 172.74,
+        "price": 172.46,
         "currency": "CAD",
-        "daily_change_percent": 3.06,
+        "daily_change_percent": 2.89,
         "date": "2026-12-29",
         "source": "Yahoo Finance daily close"
       },
@@ -61,9 +61,9 @@
         "previous_date": "2026-12-24",
         "ticker": "BTE.TO",
         "name": "BAYTEX ENERGY CORP.",
-        "price": 5.77,
+        "price": 5.76,
         "currency": "CAD",
-        "daily_change_percent": 2.67,
+        "daily_change_percent": 2.49,
         "date": "2026-12-29",
         "source": "Yahoo Finance daily close"
       },
@@ -71,9 +71,9 @@
         "previous_date": "2026-12-24",
         "ticker": "SU.TO",
         "name": "SUNCOR ENERGY INC.",
-        "price": 99.64,
+        "price": 99.51,
         "currency": "CAD",
-        "daily_change_percent": 2.51,
+        "daily_change_percent": 2.38,
         "date": "2026-12-29",
         "source": "Yahoo Finance daily close"
       }
@@ -81,32 +81,22 @@
   },
   "gas": {
     "date": "2026-12-29",
-    "commodity_change_percent": -6.6,
+    "commodity_change_percent": -6.49,
     "commodity_date": "2026-12-29",
     "stocks": []
   },
   "copper": {
     "date": "2026-12-29",
-    "commodity_change_percent": 1.57,
+    "commodity_change_percent": 1.32,
     "commodity_date": "2026-12-29",
     "stocks": [
       {
         "previous_date": "2026-12-24",
         "ticker": "TECK-B.TO",
         "name": "TECK RESOURCES LIMITED CL B",
-        "price": 70.08,
+        "price": 70.33,
         "currency": "CAD",
-        "daily_change_percent": 0.53,
-        "date": "2026-12-29",
-        "source": "Yahoo Finance daily close"
-      },
-      {
-        "previous_date": "2026-12-28",
-        "ticker": "FCX",
-        "name": "Freeport-McMoRan, Inc.",
-        "price": 51.49,
-        "currency": "USD",
-        "daily_change_percent": 0.05,
+        "daily_change_percent": 0.89,
         "date": "2026-12-29",
         "source": "Yahoo Finance daily close"
       }
@@ -114,16 +104,16 @@
   },
   "uranium": {
     "date": "2026-12-29",
-    "commodity_change_percent": 0.92,
+    "commodity_change_percent": 0.69,
     "commodity_date": "2026-12-29",
     "stocks": [
       {
         "previous_date": "2026-12-24",
         "ticker": "EFR.TO",
         "name": "ENERGY FUELS INC.",
-        "price": 10.05,
+        "price": 9.96,
         "currency": "CAD",
-        "daily_change_percent": 3.82,
+        "daily_change_percent": 2.89,
         "date": "2026-12-29",
         "source": "Yahoo Finance daily close"
       },
@@ -131,9 +121,9 @@
         "previous_date": "2026-12-24",
         "ticker": "DML.TO",
         "name": "DENISON MINES CORP.",
-        "price": 2.97,
+        "price": 2.96,
         "currency": "CAD",
-        "daily_change_percent": 1.37,
+        "daily_change_percent": 1.02,
         "date": "2026-12-29",
         "source": "Yahoo Finance daily close"
       },
@@ -141,9 +131,9 @@
         "previous_date": "2026-12-24",
         "ticker": "NXE.TO",
         "name": "NEXGEN ENERGY LTD",
-        "price": 10.68,
+        "price": 10.69,
         "currency": "CAD",
-        "daily_change_percent": 0.38,
+        "daily_change_percent": 0.52,
         "date": "2026-12-29",
         "source": "Yahoo Finance daily close"
       }
