@@ -1,6 +1,6 @@
 {
   "commodity": "Gold",
-  "price": 3614.560059,
+  "price": 3606.659912,
   "currency": "USD",
   "unit": "troy oz",
   "date": "2026-12-29",
@@ -13,8 +13,8 @@
     "source_url": "https://www.gold.org/goldhub/research/gold-demand-trends",
     "report_note": "See the linked industry report for periodic data."
   },
-  "updated_at": "2026-12-29T09:04:53Z",
-  "daily_change_percent": 0.8021,
+  "updated_at": "2026-12-29T10:01:53Z",
+  "daily_change_percent": 0.4246,
   "change_date": "2026-12-29",
   "previous_date": "2026-12-28",
   "change_source": "Yahoo Finance futures benchmark",
