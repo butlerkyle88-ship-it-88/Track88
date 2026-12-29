@@ -1,0 +1,22 @@
+{
+  "stocks": [
+    {
+      "symbol": "CNQ.TO",
+      "name": "Canadian Natural Resources",
+      "price": null,
+      "currency": "CAD"
+    },
+    {
+      "symbol": "SU.TO",
+      "name": "Suncor Energy",
+      "price": null,
+      "currency": "CAD"
+    },
+    {
+      "symbol": "CVE.TO",
+      "name": "Cenovus Energy",
+      "price": null,
+      "currency": "CAD"
+    }
+  ]
+}
