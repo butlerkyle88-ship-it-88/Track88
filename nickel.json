@@ -1,15 +1,9 @@
 {
-Copy path
-commodity: "Nickel"
-Copy path
-price: null
-Copy path
-currency: "USD"
-Copy path
-unit: "tonne"
-Copy path
-status: "unavailable"
-Copy path
-source: null
-Copy path
-group: "metals"
+  "commodity": "Nickel",
+  "price": null,
+  "currency": "USD",
+  "unit": "tonne",
+  "status": "unavailable",
+  "source": null,
+  "group": "metals"
+}
