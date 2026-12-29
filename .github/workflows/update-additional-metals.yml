@@ -1,0 +1,150 @@
+name: Update Additional Metal Prices
+
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/update-additional-metals.yml']
+  workflow_dispatch:
+  schedule:
+    - cron: '41 * * * *'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: track88-price-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Update dated USD metal quotes
+        run: |
+          python3 - <<'PY'
+          import concurrent.futures
+          import csv
+          import datetime as dt
+          import io
+          import json
+          import math
+          import time
+          import urllib.request
+          from pathlib import Path
+
+          TODAY = dt.datetime.now(dt.timezone.utc).date()
+
+          def download(url):
+              for attempt in range(3):
+                  try:
+                      req = urllib.request.Request(url, headers={'User-Agent': 'Track88/1.0'})
+                      with urllib.request.urlopen(req, timeout=20) as response:
+                          return response.read().decode('utf-8-sig')
+                  except (OSError, UnicodeError):
+                      if attempt == 2:
+                          raise
+                      time.sleep(2 ** attempt)
+
+          def valid_price(value):
+              price = float(value)
+              if not math.isfinite(price) or price <= 0:
+                  raise ValueError('Invalid price')
+              return price
+
+          def valid_date(value):
+              day = dt.date.fromisoformat(value)
+              if day > TODAY:
+                  raise ValueError('Future quote date')
+              return day
+
+          def monthly(name, series):
+              url = 'https://fred.stlouisfed.org/graph/fredgraph.csv?id=' + series + '&cosd=' + str(TODAY.year - 2) + '-01-01'
+              observations = []
+              for row in csv.DictReader(io.StringIO(download(url))):
+                  try:
+                      day = valid_date(row.get('observation_date') or row['DATE'])
+                      observations.append((day, valid_price(row[series])))
+                  except (TypeError, ValueError, KeyError):
+                      continue
+              if not observations:
+                  raise ValueError('No valid FRED observations for ' + series)
+              day, price = max(observations)
+              # Match the existing nickel writer to avoid switching units between jobs.
+              unit = 'tonne'
+              if name == 'Nickel':
+                  price = round(price / 2204.62262185, 4)
+                  unit = 'lb'
+              return dict(commodity=name, price=price, currency='USD', unit=unit,
+                          date=day.isoformat(), session_date=day.isoformat(),
+                          source='IMF via FRED (monthly average)', source_url='https://fred.stlouisfed.org/series/' + series,
+                          period='monthly average', note=f'{day:%B %Y} monthly benchmark average, not a live quote.',
+                          group='metals')
+
+          def spot(name, symbol):
+              quote = json.loads(download('https://api.gold-api.com/price/' + symbol + '/USD'))
+              if quote.get('symbol') != symbol or quote.get('currency', 'USD') != 'USD':
+                  raise ValueError('Unexpected metal or currency')
+              stamp = dt.datetime.fromisoformat(quote['updatedAt'].replace('Z', '+00:00'))
+              if stamp.utcoffset() is None:
+                  raise ValueError('Quote is missing a timezone')
+              day = valid_date(stamp.astimezone(dt.timezone.utc).date().isoformat())
+              return dict(commodity=name, price=valid_price(quote['price']), currency='USD',
+                          unit='troy ounce', date=day.isoformat(), session_date=day.isoformat(),
+                          updated_at=stamp.isoformat(), stale_days=(TODAY - day).days,
+                          source='Gold-API spot', group='metals')
+
+          feeds = [
+              (('nickel.json',), monthly, 'Nickel', 'PNICKUSDM'),
+              (('aluminium.json', 'aluminum.json'), monthly, 'Aluminium', 'PALUMUSDM'),
+              (('zinc.json',), monthly, 'Zinc', 'PZINCUSDM'),
+              (('platinum.json',), spot, 'Platinum', 'XPT'),
+              (('palladium.json',), spot, 'Palladium', 'XPD'),
+          ]
+          failures = []
+          with concurrent.futures.ThreadPoolExecutor(max_workers=5) as pool:
+              pending = {pool.submit(reader, name, symbol): files for files, reader, name, symbol in feeds}
+              for result in concurrent.futures.as_completed(pending):
+                  files = pending[result]
+                  try:
+                      record = result.result()
+                      for filename in files:
+                          path = Path(filename)
+                          try:
+                              previous = json.loads(path.read_text(encoding='utf-8'))
+                              valid_price(previous['price'])
+                              if valid_date(previous['date']) > valid_date(record['date']):
+                                  continue
+                              if record.get('updated_at') and previous.get('updated_at'):
+                                  old_stamp = dt.datetime.fromisoformat(previous['updated_at'].replace('Z', '+00:00'))
+                                  new_stamp = dt.datetime.fromisoformat(record['updated_at'])
+                                  if old_stamp.utcoffset() is not None and old_stamp > new_stamp:
+                                      continue
+                          except (OSError, TypeError, ValueError, KeyError, AttributeError):
+                              pass
+                          temp = path.with_suffix('.json.tmp')
+                          temp.write_text(json.dumps(record, indent=2, allow_nan=False) + '\n', encoding='utf-8')
+                          temp.replace(path)
+                          print(f'Saved {filename}: {record["date"]}')
+                  except (OSError, TypeError, ValueError, KeyError, AttributeError) as exc:
+                      failures.extend(files)
+                      print(f'::warning::{files[0]} was not refreshed; kept any prior file. {exc}')
+          Path('.additional-metals-status').write_text('\n'.join(failures), encoding='utf-8')
+          PY
+      - name: Publish available quotes to the repository
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          for file in nickel.json aluminium.json aluminum.json zinc.json platinum.json palladium.json; do
+            if [ -f "$file" ]; then git add -- "$file"; fi
+          done
+          if ! git diff --cached --quiet; then
+            git commit -m 'Update additional metal prices'
+            git pull --rebase
+            git push
+          fi
+          if [ -s .additional-metals-status ]; then
+            echo 'Some providers failed; see the download step for details.'
+            exit 1
+          fi
