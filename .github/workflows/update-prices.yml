@@ -41,7 +41,7 @@ jobs:
               for attempt in range(3):
                   try:
                       request = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
-                      with urllib.request.urlopen(request, timeout=60) as response:
+                      with urllib.request.urlopen(request, timeout=20) as response:
                           return response.read()
                   except (OSError, TimeoutError, urllib.error.URLError) as error:
                       last_error = error
@@ -125,20 +125,6 @@ jobs:
               except (OSError, ValueError, KeyError, TypeError) as exc:
                   print('No previous usable', filename, ':', exc)
 
-          def fundamentals(route, series, label, unit):
-              query = urllib.parse.urlencode([
-                  ('api_key', 'DEMO_KEY'), ('frequency', 'weekly'),
-                  ('data[0]', 'value'), ('facets[series][]', series),
-                  ('sort[0][column]', 'period'),
-                  ('sort[0][direction]', 'desc'), ('length', '1')])
-              rows = get_json('https://api.eia.gov/v2/' + route + '/data/?' + query)['response']['data']
-              row = rows[0]
-              value = float(row['value'])
-              if not math.isfinite(value):
-                  raise ValueError('Invalid metric')
-              return {'label': label, 'value': value, 'unit': unit, 'date': row['period'],
-                      'source': 'U.S. Energy Information Administration'}
-
           currencies = ('CAD', 'EUR', 'GBP', 'AUD', 'JPY')
           try:
               fx = get_json('https://api.frankfurter.dev/v1/latest?base=USD&symbols='
@@ -187,11 +173,6 @@ jobs:
                       print(name, 'futures unavailable, using FRED:', error)
                   add_change(record, benchmark, source)
                   metrics = []
-                  for route, code, label, metric_unit in metric_specs:
-                      try:
-                          metrics.append(fundamentals(route, code, label, metric_unit))
-                      except (RuntimeError, OSError, ValueError, KeyError, TypeError, IndexError) as error:
-                          print(label, 'unavailable:', error)
                   record['fundamentals'] = {'supply': supply, 'demand': demand,
                                             'metrics': metrics, 'source_url': source_url}
                   save(filename, record)
@@ -207,24 +188,27 @@ jobs:
               (None, 'Copper', 'lb', 'copper.json', None, 'HG=F',
                'Mining and recycling.', 'Construction, power grids and electronics.',
                'https://icsg.org/'),
-              ('PNICKUSDM', 'Nickel', 'lb', 'nickel.json', None, None,
+              (None, 'Nickel', 'lb', 'nickel.json', None, 'NI=F',
                'Laterite and sulphide mining plus scrap.', 'Stainless steel, batteries and alloys.',
                'https://insg.org/')
           ]
           for series, name, unit, filename, spot_symbol, symbol, supply, demand, source_url in metals:
               if name == 'Nickel':
+                  if not symbol:
+                      continue
                   try:
-                      observations = fred(series)
+                      observations = yahoo(symbol)
                       day, price_per_tonne = observations[-1]
                       record = {
                           'commodity': name, 'price': round(price_per_tonne / 2204.62262185, 4),
                           'currency': 'USD', 'unit': 'lb', 'date': day,
-                          'source': 'IMF via FRED', 'period': 'monthly average', 'group': 'metals',
+                          'source': 'Yahoo Finance futures benchmark', 'group': 'metals',
                           'fundamentals': {'supply': supply, 'demand': demand, 'metrics': [],
                                            'source_url': source_url,
-                                           'report_note': 'Monthly average benchmark, not a daily spot price.'}}
+                                           'report_note': 'Converted from the LME-style nickel futures quote.'}}
+                      add_change(record, observations, 'Yahoo Finance futures benchmark')
                       save(filename, record)
-                      print('Nickel monthly price updated successfully')
+                      print('Nickel price updated successfully')
                   except (RuntimeError, OSError, ValueError, KeyError, TypeError) as error:
                       retain(filename, error)
                   continue
