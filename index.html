@@ -35,12 +35,12 @@
     const configs = [
       {key:"gold",name:"Gold",files:["gold.json"],unit:"troy ounce",color:"#f6c453",drivers:["Real interest rates and US dollar direction","Central-bank purchases and investor flows","Inflation expectations and safe-haven demand"]},
       {key:"silver",name:"Silver",files:["silver.json"],unit:"troy ounce",color:"#c8d3df",drivers:["Industrial fabrication and solar demand","Mine supply and above-ground inventories","Precious-metals investment sentiment"]},
-      {key:"oil",name:"Crude Oil",files:["oil.json","prices.json"],unit:"barrel",color:"#fb923c",drivers:["OPEC+ supply decisions and global production","Inventories, refining activity and transport demand","Geopolitical disruption and economic growth"]},
-      {key:"gas",name:"Natural Gas",files:["gas.json","natural-gas.json"],unit:"MMBtu",color:"#60a5fa",drivers:["Weather-driven heating and cooling demand","Storage levels and LNG export activity","Production, pipelines and regional constraints"]},
+      {key:"oil",name:"Crude Oil",files:["prices.json"],unit:"barrel",color:"#fb923c",drivers:["OPEC+ supply decisions and global production","Inventories, refining activity and transport demand","Geopolitical disruption and economic growth"]},
+      {key:"gas",name:"Natural Gas",files:["natural-gas.json"],unit:"MMBtu",color:"#60a5fa",drivers:["Weather-driven heating and cooling demand","Storage levels and LNG export activity","Production, pipelines and regional constraints"]},
       {key:"copper",name:"Copper",files:["copper.json"],unit:"pound",color:"#f97316",drivers:["Construction, manufacturing and grid investment","Mine disruptions and treatment charges","Electrification and global inventory levels"]},
       {key:"nickel",name:"Nickel",files:["nickel.json"],unit:"tonne",color:"#94a3b8",drivers:["Stainless-steel and battery demand","Indonesian production and export policy","Exchange inventories and supply growth"]},
       {key:"platinum",name:"Platinum",files:["platinum.json"],unit:"troy ounce",color:"#a5b4fc",drivers:["Autocatalyst and industrial consumption","South African mine supply and power availability","Investment demand and metal substitution"]},
-      {key:"palladium",name:"Palladium",files:["palladium.json"],unit:"troy ounce",color:"#c4b5fd",drivers:["Gasoline-vehicle autocatalyst demand","Mine supply and recycling volumes","Substitution with platinum and vehicle electrification"]},
+      {key:"palladium",name:"Palladium",files:["platinum.json"],unit:"troy ounce",color:"#c4b5fd",drivers:["Gasoline-vehicle autocatalyst demand","Mine supply and recycling volumes","Substitution with platinum and vehicle electrification"]},
       {key:"aluminium",name:"Aluminium",files:["aluminium.json"],unit:"tonne",color:"#7dd3fc",drivers:["Transport, packaging and construction demand","Energy costs and smelter operating rates","Trade restrictions and warehouse inventories"]},
       {key:"zinc",name:"Zinc",files:["zinc.json"],unit:"tonne",color:"#86efac",drivers:["Galvanized-steel and infrastructure demand","Mine output and smelter treatment charges","Exchange stocks and construction activity"]},
       {key:"cobalt",name:"Cobalt",files:["cobalt.json"],unit:"tonne",color:"#818cf8",drivers:["Battery chemistry and electric-vehicle demand","Copper and nickel by-product supply","Export policy and strategic stockpiling"]},
@@ -63,6 +63,7 @@
    let rates={USD:1},currency="USD",ratesDate="",rateError="",trendingData={},goldStockError="",busy=false,lastRefresh=0,watchlistRequestId=0;
     const finiteNumber = value => {if(value===null||value===undefined||value===""||typeof value==="boolean")return null;const n=Number(value);return Number.isFinite(n)?n:null;};
     const firstFinite = (...values) => {for(const value of values){const n=finiteNumber(value);if(n!==null)return n;}return null;};
+    const hasQuote = stock => {const n = Number(stock && stock.price);return stock != null && stock.price !== null && stock.price !== undefined && stock.price !== "" && Number.isFinite(n) && n > 0;};
     const changeClass = value => {const n=finiteNumber(value);return n===null||n===0?"neutral":n>0?"positive":"negative";};
     const formatChange = value => {const n=finiteNumber(value);return n===null?"Daily change unavailable":`${n>0?"+":""}${n.toFixed(2)}% daily`;};
     const safeDate = value => value?String(value).slice(0,80):"Latest available session";
@@ -92,6 +93,7 @@
       else{const converted=convert(data.price,data.sourceCurrency,currency);card.append(node("div","price",converted===null?"Conversion unavailable":formatMoney(converted,currency)),node("div",`change ${changeClass(data.change)}`,formatChange(data.change)));
         if(data.sourceCurrency!==currency)card.append(node("p","muted small",`Original quote: ${formatMoney(data.price,data.sourceCurrency)}. Converted using supplied reference rates.`));
         if(config.key==="uranium")card.append(node("p","warning-box","This record represents one URA ETF share, not a physical uranium spot price or trust unit."));
+        if(config.key==="palladium")card.append(node("p","warning-box","No palladium feed is wired up yet. The figure shown is platinum and is not a palladium quote."));
         if(data.refreshFailed||(data.staleDays!==null&&data.staleDays>1))card.append(node("p","warning-box",`Delayed reference data${data.staleDays!==null?`: ${data.staleDays} day(s) old`:""}. Check the displayed price date.`));
         card.append(node("p","muted small",`Source: ${data.source}`));const drivers=node("ul","drivers");config.drivers.forEach(driver=>drivers.append(node("li","",driver)));card.append(drivers);
       }
@@ -103,7 +105,7 @@
     function renderExchangeRates(){const box=$("exchange-rates");box.replaceChildren();$("rates-date").textContent=ratesDate?`Reference date: ${safeDate(ratesDate)}`:"";if(rateError)box.append(node("p","error-box",rateError));const available=Object.keys(rates).filter(code=>code!==currency&&rates[code]>0).sort();if(!available.length){if(!rateError)box.append(node("p","muted","No additional exchange rates are available."));return;}const grid=node("div","rate-grid");available.forEach(code=>{const value=convert(1,currency,code);if(value===null)return;const item=node("div","rate-item");item.append(node("strong","",`1 ${currency} = ${value.toFixed(value>=100?2:4)} ${code}`),node("span","",`${code} reference rate`));grid.append(item);});box.append(grid);}
     async function loadRates(){rateError="";try{const parsed=parseRates(await firstJson(["exchange-rates.json","rates.json"]));rates=parsed.rates;ratesDate=parsed.date;updateCurrencyOptions();}catch(error){rateError=`Daily reference rates are unavailable: ${error.message}`;updateCurrencyOptions();}renderExchangeRates();}
     function normalizeStock(stock){if(Array.isArray(stock))return{ticker:stock[0]||"Unknown",name:stock[1]||"Unnamed company",description:stock[2]||"",price:null,change:null,currency:"",date:""};const item=stock&&typeof stock==="object"?stock:{};return{ticker:item.ticker||item.symbol||"Unknown",name:item.name||item.company||item.company_name||"Unnamed company",description:item.description||item.note||"",price:firstFinite(item.price,item.close,item.last,item.latest_price),change:firstFinite(item.daily_change_percent,item.change_percent,item.percent_change),currency:String(item.currency||item.quote_currency||"").toUpperCase(),date:item.date||item.session_date||item.timestamp||item.updated_at||"",source:item.source||""};}
-    function stockRow(stock){const row=node("div","stock-row"),identity=node("div"),quote=node("div","stock-quote");const details=[];if(stock.description)details.push(stock.description);details.push(stock.source||"Supplied repository quote");identity.append(node("strong","stock-name",`${stock.ticker} · ${stock.name}`),node("p","stock-description",details.join(" · ")));const price=Number(stock.price),change=Number(stock.change);if(stock.price!==null&&stock.price!==undefined&&Number.isFinite(price)){quote.append(node("strong","",formatMoney(price,stock.currency||"USD")),node("div",changeClass(change),Number.isFinite(change)?`${change>0?"+":""}${change.toFixed(2)}%`:"Daily unavailable"),node("div","muted small",safeDate(stock.date)));}else quote.append(node("span","muted","Quote unavailable"));row.append(identity,quote);return row;}    async function loadGoldStocks(){goldStockError="";const box=$("gold-stocks");box.replaceChildren();try{const payload=await fetchJson("stock-prices.json");let stocks=Array.isArray(payload)?payload:payload.stocks||payload.companies||payload.quotes||payload.data;if(!Array.isArray(stocks)&&stocks&&typeof stocks==="object")stocks=Object.values(stocks);if(!Array.isArray(stocks)&&payload&&typeof payload==="object")stocks=Object.values(payload).filter(value=>value&&typeof value==="object"&&rowPrice(value)!==null);if(!Array.isArray(stocks))throw new Error("The stock-price file has an unsupported format.");const normalized=stocks.map(normalizeStock).filter(stock=>stock.price!==null);normalized.forEach(stock=>box.append(stockRow(stock)));if(!normalized.length)throw new Error("No numeric mining-stock quotes were found.");$("gold-stocks-date").textContent=`Latest supplied session: ${normalized.map(s=>s.date).filter(Boolean).sort().at(-1)||"date unavailable"}`;}catch(error){goldStockError=error.message||"Mining-stock quotes are unavailable.";box.append(node("p","error-box",goldStockError));research.gold.map(normalizeStock).forEach(stock=>box.append(stockRow(stock)));$("gold-stocks-date").textContent="Built-in research watchlist; quotes unavailable";}}
+    function stockRow(stock){const row=node("div","stock-row"),identity=node("div"),quote=node("div","stock-quote");const details=[];if(stock.description)details.push(stock.description);details.push(stock.source||(hasQuote(stock)?"Supplied repository quote":"Research watchlist · no live quote"));identity.append(node("strong","stock-name",`${stock.ticker} · ${stock.name}`),node("p","stock-description",details.join(" · ")));const price=Number(stock.price),change=Number(stock.change);if(hasQuote(stock)){quote.append(node("strong","",formatMoney(price,stock.currency||"USD")),node("div",changeClass(change),Number.isFinite(change)?`${change>0?"+":""}${change.toFixed(2)}%`:"Daily unavailable"),node("div","muted small",safeDate(stock.date)));}else quote.append(node("span","muted","Quote unavailable"));row.append(identity,quote);return row;}    async function loadGoldStocks(){goldStockError="";const box=$("gold-stocks");box.replaceChildren();try{const payload=await fetchJson("stock-prices.json");let stocks=Array.isArray(payload)?payload:payload.stocks||payload.companies||payload.quotes||payload.data;if(!Array.isArray(stocks)&&stocks&&typeof stocks==="object")stocks=Object.values(stocks);if(!Array.isArray(stocks)&&payload&&typeof payload==="object")stocks=Object.values(payload).filter(value=>value&&typeof value==="object"&&rowPrice(value)!==null);if(!Array.isArray(stocks))throw new Error("The stock-price file has an unsupported format.");const normalized=stocks.map(normalizeStock).filter(stock=>stock.price!==null);normalized.forEach(stock=>box.append(stockRow(stock)));if(!normalized.length)throw new Error("No numeric mining-stock quotes were found.");$("gold-stocks-date").textContent=`Latest supplied session: ${normalized.map(s=>s.date).filter(Boolean).sort().at(-1)||"date unavailable"}`;}catch(error){goldStockError=error.message||"Mining-stock quotes are unavailable.";box.append(node("p","error-box",goldStockError));$("gold-stocks-date").textContent="Quotes unavailable";}}
     async function loadMovers(){try{trendingData=await fetchJson("trending.json");}catch(_){trendingData={};}}
     function renderPerformance(){const box=$("performance");box.replaceChildren();const items=configs.map(config=>({config,data:loaded.get(config.key)})).filter(item=>item.data&&!item.data.error).sort((a,b)=>(b.data.change??-Infinity)-(a.data.change??-Infinity));if(!items.length){box.append(node("p","muted","Daily benchmark moves are unavailable."));return;}items.forEach(({config,data})=>{const row=node("div","performance-row");row.append(node("span","",config.name));const track=node("div","performance-track"),fill=node("span","performance-fill"),magnitude=data.change===null?0:Math.min(Math.abs(data.change)*12,100);fill.style.width=`${Math.max(magnitude,data.change===null?0:3)}%`;if(data.change<0)fill.classList.add("negative");track.append(fill);row.append(track,node("span",`performance-value ${changeClass(data.change)}`,data.change===null?"N/A":`${data.change>0?"+":""}${data.change.toFixed(2)}%`));box.append(row);});}
     async function openWatchlist(key) {
@@ -114,62 +116,55 @@
       const box = $("watchlist-content");
 
       $("watchlist-title").textContent = `${config.name} · Related stocks`;
-      box.replaceChildren();
+      box.replaceChildren(node("p", "muted", "Loading related stocks…"));
+      modal.showModal();
 
-      if (typeof modal.showModal === "function") {
-        if (!modal.open) modal.showModal();
-      } else {
-        modal.setAttribute("open", "");
-      }
+      const requestId = ++watchlistRequestId;
 
-      if (key === "oil") {
-        box.append(node("p", "muted", "Loading Canadian oil stocks..."));
+      try {
+        let rows = [];
+        let fallback = false;
 
-        try {
-          const data = await fetchJson("crude-stocks.json");
-          const stocks = Array.isArray(data.stocks) ? data.stocks : [];
-
-          box.replaceChildren();
-
-          if (!stocks.length) {
-            box.append(node("p", "muted", "No Canadian oil stocks available."));
-            return;
-          }
-
-          stocks.map(normalizeStock).forEach(stock => {
-            box.append(stockRow(stock));
-          });
-
-        } catch (error) {
-          box.replaceChildren();
-          box.append(node("p", "error-box", "Canadian oil stock prices unavailable."));
-          console.error(error);
+        const trending = trendingData[key];
+        if (trending && Array.isArray(trending.stocks) && trending.stocks.length) {
+          rows = trending.stocks;
+        } else if (Array.isArray(research[key])) {
+          rows = research[key];
+          fallback = true;
         }
 
-        return;
+        if (requestId !== watchlistRequestId || !modal.open) return;
+
+        box.replaceChildren();
+
+        if (!rows.length) {
+          box.append(node("p", "muted", "No related stocks are available for this commodity."));
+          return;
+        }
+
+        if (fallback) {
+          box.append(node("p", "muted small", "Research watchlist. No live quotes are available, so names are shown without prices."));
+        }
+
+        rows.map(normalizeStock).forEach(stock => {
+          const row = node("div", "watchlist-row");
+          row.append(node("strong", "stock-name", `${stock.ticker} · ${stock.name}`));
+          if (hasQuote(stock)) {
+            row.append(node("p", "", `${formatMoney(Number(stock.price), stock.currency || "USD")} · ${safeDate(stock.date)}`));
+          } else {
+            row.append(node("p", "muted", "Quote unavailable"));
+          }
+          box.append(row);
+        });
+
+      } catch (error) {
+        if (requestId !== watchlistRequestId || !modal.open) return;
+        box.replaceChildren(node("p", "error-box", `Related stocks are unavailable: ${error.message}`));
       }
-
-      let stocks = [];
-
-      if (trendingData[key] && Array.isArray(trendingData[key].stocks)) {
-        stocks = trendingData[key].stocks;
-      }
-
-      if (!stocks.length) {
-        stocks = research[key] || [];
-      }
-
-      if (!stocks.length) {
-        box.append(node("p", "muted", "No related-stock records are available."));
-      }
-
-      stocks.map(normalizeStock).forEach(stock => {
-        box.append(stockRow(stock));
-      });
-    }    function closeWatchlist(){const modal=$("watchlist-modal");if(typeof modal.close==="function")modal.close();else modal.removeAttribute("open");}
-    function clock(){const now=new Date();$("local-clock").textContent=now.toLocaleString([], {weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});try{const parts=new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",weekday:"short",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(now),part=type=>(parts.find(item=>item.type===type)||{}).value||"",minutes=Number(part("hour"))*60+Number(part("minute")),weekend=["Sat","Sun"].includes(part("weekday")),open=!weekend&&minutes>=570&&minutes<960;$("market-status").textContent=open?"US market open":"US market closed";$("market-status").classList.toggle("open",open);}catch(_){$("market-status").textContent="US market status unavailable";}}
-    async function refresh(force=false){const now=Date.now();if(busy||(!force&&now-lastRefresh<60000))return;busy=true;lastRefresh=now;const button=$("refresh-button");button.disabled=true;button.textContent="Updating…";$("connection-status").textContent="Updating market data…";try{await Promise.allSettled([loadRates(),...configs.map(loadOne),loadGoldStocks(),loadMovers()]);configs.forEach(config=>renderCommodity(config,loaded.get(config.key)||{loading:true}));renderPerformance();renderExchangeRates();const failures=[...loaded.values()].filter(data=>data&&data.error).length+(rateError?1:0)+(goldStockError?1:0);$("refreshed-at").textContent=`Checked ${new Date().toLocaleString()}`;$("connection-status").textContent=failures?`Update completed with ${failures} unavailable data ${failures===1?"source":"sources"}.`:"All supplied market files updated.";}catch(error){$("connection-status").textContent=error.message||"Market data could not be updated.";}finally{busy=false;button.disabled=false;button.textContent="Refresh data";}}
-    $("commodity-grid").addEventListener("click",event=>{const button=event.target.closest("button[data-watchlist]");if(button)openWatchlist(button.dataset.watchlist);});$("watchlist-close").addEventListener("click",closeWatchlist);$("watchlist-modal").addEventListener("click",event=>{if(event.target===event.currentTarget)closeWatchlist();});$("currency-select").addEventListener("change",event=>{if(!rates[event.target.value]){event.target.value=currency;return;}currency=event.target.value;configs.forEach(config=>{const data=loaded.get(config.key);if(data)renderCommodity(config,data);});renderExchangeRates();});$("refresh-button").addEventListener("click",()=>refresh(true));document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh(false);});window.addEventListener("error",event=>{$("connection-status").textContent=`Dashboard error: ${event.message||"unknown script error"}`;});
+    }
+    function clock(){const now=new Date();$("local-clock").textContent=now.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});const market=$("market-status");const et=new Date(now.toLocaleString("en-US",{timeZone:"America/New_York"}));const day=et.getDay(),mins=et.getHours()*60+et.getMinutes();const open=day>=1&&day<=5&&mins>=570&&mins<960;market.textContent=open?"US market open":"US market closed";market.classList.toggle("open",open);}
+    async function refresh(interactive){if(busy)return;busy=true;const button=$("refresh-button");if(interactive)button.disabled=true;try{await Promise.all([loadRates(),loadGoldStocks(),loadMovers()].concat(configs.map(loadOne)));renderPerformance();const stamp=new Date();lastRefresh=stamp.getTime();$("refreshed-at").textContent=`Last updated ${stamp.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}`;$("connection-status").textContent=goldStockError?`Dashboard loaded with warnings: ${goldStockError}`:"All supplied market data loaded.";}catch(error){$("connection-status").textContent=`Dashboard error: ${error.message||"unknown error"}`;}finally{busy=false;if(interactive)button.disabled=false;}}
+    $("currency-select").addEventListener("change",event=>{currency=event.target.value;updateCurrencyOptions();configs.forEach(config=>{const data=loaded.get(config.key);if(data)renderCommodity(config,data);});renderExchangeRates();});$("refresh-button").addEventListener("click",()=>refresh(true));document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh(false);});
     configs.forEach(config=>renderCommodity(config,{loading:true}));clock();setInterval(clock,30000);refresh(true);setInterval(()=>refresh(false),300000);
   })();
   </script>
