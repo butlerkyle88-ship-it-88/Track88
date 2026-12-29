@@ -3,9 +3,9 @@
     "previous_date": "2026-12-24",
     "ticker": "FNV.TO",
     "name": "Franco-Nevada",
-    "price": 364.49,
+    "price": 364.41,
     "currency": "CAD",
-    "daily_change_percent": -0.75,
+    "daily_change_percent": -0.78,
     "date": "2026-12-29",
     "source": "Yahoo Finance daily close"
   },
@@ -13,9 +13,9 @@
     "previous_date": "2026-12-24",
     "ticker": "AEM.TO",
     "name": "Agnico Eagle Mines",
-    "price": 241.05,
+    "price": 240.75,
     "currency": "CAD",
-    "daily_change_percent": -1.92,
+    "daily_change_percent": -2.04,
     "date": "2026-12-29",
     "source": "Yahoo Finance daily close"
   },
@@ -23,9 +23,9 @@
     "previous_date": "2026-12-24",
     "ticker": "AGI.TO",
     "name": "Alamos Gold",
-    "price": 39.15,
+    "price": 39.1,
     "currency": "CAD",
-    "daily_change_percent": -1.95,
+    "daily_change_percent": -2.08,
     "date": "2026-12-29",
     "source": "Yahoo Finance daily close"
   }

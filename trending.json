@@ -1,16 +1,16 @@
 {
   "gold": {
     "date": "2026-12-29",
-    "commodity_change_percent": -0.97,
+    "commodity_change_percent": -1.15,
     "commodity_date": "2026-12-29",
     "stocks": [
       {
         "previous_date": "2026-12-24",
         "ticker": "K.TO",
         "name": "KINROSS GOLD CORP.",
-        "price": 26.23,
+        "price": 26.22,
         "currency": "CAD",
-        "daily_change_percent": -2.38,
+        "daily_change_percent": -2.42,
         "date": "2026-12-29",
         "source": "Yahoo Finance daily close"
       },
@@ -18,9 +18,9 @@
         "previous_date": "2026-12-24",
         "ticker": "AGI.TO",
         "name": "ALAMOS GOLD INC CLS A",
-        "price": 39.15,
+        "price": 39.1,
         "currency": "CAD",
-        "daily_change_percent": -1.95,
+        "daily_change_percent": -2.08,
         "date": "2026-12-29",
         "source": "Yahoo Finance daily close"
       },
@@ -28,9 +28,9 @@
         "previous_date": "2026-12-24",
         "ticker": "AEM.TO",
         "name": "AGNICO EAGLE MINES LIMITED",
-        "price": 241.05,
+        "price": 240.75,
         "currency": "CAD",
-        "daily_change_percent": -1.92,
+        "daily_change_percent": -2.04,
         "date": "2026-12-29",
         "source": "Yahoo Finance daily close"
       }
@@ -38,16 +38,16 @@
   },
   "silver": {
     "date": "2026-12-29",
-    "commodity_change_percent": -0.12,
+    "commodity_change_percent": -0.36,
     "commodity_date": "2026-12-29",
     "stocks": [
       {
         "previous_date": "2026-12-28",
         "ticker": "CDE",
         "name": "Coeur Mining, Inc.",
-        "price": 11.69,
+        "price": 11.58,
         "currency": "USD",
-        "daily_change_percent": -4.02,
+        "daily_change_percent": -4.93,
         "date": "2026-12-29",
         "source": "Yahoo Finance daily close"
       },
@@ -55,9 +55,9 @@
         "previous_date": "2026-12-28",
         "ticker": "PAAS",
         "name": "Pan American Silver Corp.",
-        "price": 32.92,
+        "price": 32.79,
         "currency": "USD",
-        "daily_change_percent": -2.07,
+        "daily_change_percent": -2.42,
         "date": "2026-12-29",
         "source": "Yahoo Finance daily close"
       },
@@ -65,9 +65,9 @@
         "previous_date": "2026-12-28",
         "ticker": "HL",
         "name": "Hecla Mining Company",
-        "price": 11.35,
+        "price": 11.31,
         "currency": "USD",
-        "daily_change_percent": -2.07,
+        "daily_change_percent": -2.37,
         "date": "2026-12-29",
         "source": "Yahoo Finance daily close"
       }
@@ -75,28 +75,28 @@
   },
   "oil": {
     "date": "2026-12-29",
-    "commodity_change_percent": -0.64,
+    "commodity_change_percent": -1.16,
     "commodity_date": "2026-12-29",
     "stocks": []
   },
   "gas": {
     "date": "2026-12-29",
-    "commodity_change_percent": -6.8,
+    "commodity_change_percent": -7.13,
     "commodity_date": "2026-12-29",
     "stocks": []
   },
   "copper": {
     "date": "2026-12-29",
-    "commodity_change_percent": 0.89,
+    "commodity_change_percent": 0.63,
     "commodity_date": "2026-12-29",
     "stocks": [
       {
         "previous_date": "2026-12-24",
         "ticker": "TECK-B.TO",
         "name": "TECK RESOURCES LIMITED CL B",
-        "price": 70.22,
+        "price": 70.1,
         "currency": "CAD",
-        "daily_change_percent": 0.73,
+        "daily_change_percent": 0.56,
         "date": "2026-12-29",
         "source": "Yahoo Finance daily close"
       }
@@ -104,36 +104,36 @@
   },
   "uranium": {
     "date": "2026-12-29",
-    "commodity_change_percent": -0.56,
+    "commodity_change_percent": -1.0,
     "commodity_date": "2026-12-29",
     "stocks": [
-      {
-        "previous_date": "2026-12-24",
-        "ticker": "PDN.TO",
-        "name": "PALADIN ENERGY LTD",
-        "price": 6.58,
-        "currency": "CAD",
-        "daily_change_percent": -3.52,
-        "date": "2026-12-29",
-        "source": "Yahoo Finance daily close"
-      },
       {
         "previous_date": "2026-12-28",
         "ticker": "UEC",
         "name": "Uranium Energy Corp.",
-        "price": 5.8,
+        "price": 5.74,
         "currency": "USD",
-        "daily_change_percent": -2.93,
+        "daily_change_percent": -3.77,
         "date": "2026-12-29",
         "source": "Yahoo Finance daily close"
       },
       {
         "previous_date": "2026-12-24",
-        "ticker": "CCO.TO",
-        "name": "CAMECO CORP",
-        "price": 95.57,
+        "ticker": "PDN.TO",
+        "name": "PALADIN ENERGY LTD",
+        "price": 6.59,
         "currency": "CAD",
-        "daily_change_percent": -1.63,
+        "daily_change_percent": -3.37,
+        "date": "2026-12-29",
+        "source": "Yahoo Finance daily close"
+      },
+      {
+        "previous_date": "2026-12-24",
+        "ticker": "DML.TO",
+        "name": "DENISON MINES CORP.",
+        "price": 2.87,
+        "currency": "CAD",
+        "daily_change_percent": -2.05,
         "date": "2026-12-29",
         "source": "Yahoo Finance daily close"
       }
