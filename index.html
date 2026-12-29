@@ -60,19 +60,18 @@
     const $ = id => document.getElementById(id);
     const node = (tag,className="",text=null) => {const el=document.createElement(tag);if(className)el.className=className;if(text!==null&&text!==undefined)el.textContent=String(text);return el;};
     const loaded = new Map();
-    let rates={USD:1},currency="USD",ratesDate="",rateError="",trendingData={},goldStockError="",busy=false,lastRefresh=0;
+   let rates={USD:1},currency="USD",ratesDate="",rateError="",trendingData={},goldStockError="",busy=false,lastRefresh=0,watchlistRequestId=0;
     const finiteNumber = value => {if(value===null||value===undefined||value===""||typeof value==="boolean")return null;const n=Number(value);return Number.isFinite(n)?n:null;};
     const firstFinite = (...values) => {for(const value of values){const n=finiteNumber(value);if(n!==null)return n;}return null;};
     const changeClass = value => {const n=finiteNumber(value);return n===null||n===0?"neutral":n>0?"positive":"negative";};
     const formatChange = value => {const n=finiteNumber(value);return n===null?"Daily change unavailable":`${n>0?"+":""}${n.toFixed(2)}% daily`;};
     const safeDate = value => value?String(value).slice(0,80):"Latest available session";
-    async function fetchJson(path){const url=new URL(path,window.location.href);url.searchParams.set("_",String(Date.now()));const response=await fetch(url.href,{cache:"no-store",credentials:"same-origin",headers:{Accept:"application/json"}});if(!response.ok)throw new Error(`${path} returned HTTP ${response.status}`);return response.json();}
+    async function fetchJson(path){const url=new URL(path,window.location.href);const response=await fetch(url.href,{cache:"no-store",credentials:"same-origin",headers:{Accept:"application/json"}});if(!response.ok)throw new Error(`${path} returned HTTP ${response.status}`);return response.json();}
     async function firstJson(files){let lastError;for(const file of files){try{return await fetchJson(file);}catch(error){lastError=error;}}throw lastError||new Error("No data file could be loaded.");}
     function historyRows(data){if(Array.isArray(data))return data;if(!data||typeof data!=="object")return[];for(const key of ["history","prices","series","rows","data"]){if(Array.isArray(data[key]))return data[key];}return[];}
     function rowPrice(row){if(!row||typeof row!=="object"||Array.isArray(row))return null;return firstFinite(row.price,row.latest_price,row.reference_price,row.close,row.value,row.last,row.current,row.quote&&row.quote.price,row.latest&&row.latest.price);}
     function normalizeCommodity(payload,config){
-      let root=payload;
-      if(payload&&typeof payload==="object"&&!Array.isArray(payload)){
+      let root=payload;      if(payload&&typeof payload==="object"&&!Array.isArray(payload)){
         if(payload[config.key]&&typeof payload[config.key]==="object"&&!Array.isArray(payload[config.key]))root=payload[config.key];
         else if(payload.commodity&&typeof payload.commodity==="object"&&!Array.isArray(payload.commodity))root=payload.commodity;
       }
