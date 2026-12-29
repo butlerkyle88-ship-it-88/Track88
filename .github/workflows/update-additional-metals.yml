@@ -30,23 +30,40 @@ jobs:
           import io
           import json
           import math
+          import threading
           import time
           import urllib.request
           from pathlib import Path
 
           TODAY = dt.datetime.now(dt.timezone.utc).date()
 
+           FRED_LOCK = threading.Lock()
+          LAST_FRED_REQUEST = 0.0
+
           def download(url):
-              for attempt in range(3):
+              is_fred = 'fred.stlouisfed.org' in url
+              timeout = 45 if is_fred else 20
+              attempts = 4 if is_fred else 3
+              for attempt in range(attempts):
                   try:
+                      if is_fred:
+                          global LAST_FRED_REQUEST
+                          with FRED_LOCK:
+                              elapsed = time.monotonic() - LAST_FRED_REQUEST
+                              if elapsed < 1.5:
+                                  time.sleep(1.5 - elapsed)
+                              req = urllib.request.Request(url, headers={'User-Agent': 'Track88/1.0'})
+                              with urllib.request.urlopen(req, timeout=timeout) as response:
+                                  payload = response.read().decode('utf-8-sig')
+                              LAST_FRED_REQUEST = time.monotonic()
+                              return payload
                       req = urllib.request.Request(url, headers={'User-Agent': 'Track88/1.0'})
-                      with urllib.request.urlopen(req, timeout=20) as response:
+                      with urllib.request.urlopen(req, timeout=timeout) as response:
                           return response.read().decode('utf-8-sig')
                   except (OSError, UnicodeError):
-                      if attempt == 2:
+                      if attempt == attempts - 1:
                           raise
-                      time.sleep(2 ** attempt)
-
+                      time.sleep(3 * (attempt + 1))
           def valid_price(value):
               price = float(value)
               if not math.isfinite(price) or price <= 0:
