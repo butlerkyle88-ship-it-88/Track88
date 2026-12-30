@@ -1,12 +1,12 @@
 {
   "base": "USD",
-  "date": "2026-12-29",
+  "date": "2026-12-30",
   "rates": {
-    "CAD": 1.4384,
-    "EUR": 0.93791,
-    "GBP": 0.78236,
-    "AUD": 1.5368,
-    "JPY": 162.79
+    "CAD": 1.4441,
+    "EUR": 0.94366,
+    "GBP": 0.78747,
+    "AUD": 1.5448,
+    "JPY": 162.53
   },
   "source": "Frankfurter (ECB reference rates)"
 }
