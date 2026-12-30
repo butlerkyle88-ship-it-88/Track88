@@ -1,0 +1,331 @@
+/* Track88 — theme layer
+ * Visual overrides only. No layout logic, no script hooks.
+ * Loaded after the inline <style> in index.html, so these rules win on equal specificity.
+ * Revert = delete the <link> line in index.html. Nothing else changes.
+ */
+
+:root {
+  --bg: #070b14;
+  --bg-elevated: #0d1424;
+  --card: #131c30;
+  --card-hover: #17223a;
+  --border: #22304a;
+  --border-soft: rgba(120, 150, 200, 0.16);
+  --text: #eef4ff;
+  --muted: #8fa2bd;
+  --faint: #6b7f9c;
+  --accent: #5b8def;
+  --positive: #34d399;
+  --negative: #f87171;
+  --warning: #fbbf24;
+
+  --radius: 18px;
+  --radius-sm: 12px;
+  --shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 12px 32px rgba(0, 0, 0, 0.45);
+  --shadow-lift: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 20px 48px rgba(0, 0, 0, 0.55);
+  --ring: 0 0 0 1px rgba(91, 141, 239, 0.35), 0 0 0 4px rgba(91, 141, 239, 0.14);
+}
+
+html {
+  color-scheme: dark;
+  background: var(--bg);
+}
+
+body {
+  background:
+    radial-gradient(1100px 520px at 12% -8%, rgba(91, 141, 239, 0.13), transparent 70%),
+    radial-gradient(900px 460px at 92% 4%, rgba(52, 211, 153, 0.06), transparent 70%),
+    var(--bg);
+  color: var(--text);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* ---------- Header ---------- */
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  border-bottom: 1px solid var(--border-soft);
+  background: rgba(7, 11, 20, 0.82);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+}
+
+.header-inner {
+  padding-block: 1.35rem;
+}
+
+h1 {
+  font-size: clamp(1.85rem, 4.6vw, 2.7rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  background: linear-gradient(180deg, #ffffff 0%, #b9cbe8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.eyebrow {
+  color: var(--accent);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+}
+
+.status {
+  border-color: var(--border-soft);
+  background: rgba(148, 163, 184, 0.08);
+  color: var(--muted);
+  font-weight: 650;
+}
+
+.status:before {
+  background: var(--faint);
+}
+
+.status.open {
+  border-color: rgba(52, 211, 153, 0.3);
+  background: rgba(52, 211, 153, 0.1);
+  color: #6ee7b7;
+}
+
+/* ---------- Controls ---------- */
+
+select,
+.button {
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--card);
+  transition: border-color 140ms ease, background-color 140ms ease, transform 140ms ease;
+}
+
+select:hover,
+.button:hover:not(:disabled) {
+  border-color: rgba(120, 150, 200, 0.42);
+  background: var(--card-hover);
+}
+
+.button-primary {
+  border-color: rgba(91, 141, 239, 0.5);
+  background: linear-gradient(180deg, rgba(91, 141, 239, 0.28), rgba(91, 141, 239, 0.16));
+  color: #cfe0ff;
+}
+
+.button-primary:hover:not(:disabled) {
+  border-color: rgba(91, 141, 239, 0.75);
+  background: linear-gradient(180deg, rgba(91, 141, 239, 0.4), rgba(91, 141, 239, 0.22));
+}
+
+button:focus-visible,
+select:focus-visible,
+a:focus-visible {
+  outline: none;
+  box-shadow: var(--ring);
+}
+
+/* ---------- Panels ---------- */
+
+.panel {
+  padding: clamp(1.15rem, 2.8vw, 1.75rem);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius);
+  background: linear-gradient(180deg, rgba(19, 28, 48, 0.92), rgba(13, 20, 36, 0.92));
+  box-shadow: var(--shadow);
+}
+
+.section-heading {
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--border-soft);
+  margin-bottom: 1.35rem;
+}
+
+h2 {
+  font-size: clamp(1.1rem, 2.4vw, 1.4rem);
+  font-weight: 750;
+  letter-spacing: -0.02em;
+}
+
+.section-meta {
+  color: var(--faint);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Commodity cards ---------- */
+
+.commodity-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  gap: 0.9rem;
+}
+
+.commodity-card {
+  position: relative;
+  padding: 1.15rem 1.15rem 1rem;
+  border: 1px solid var(--border-soft);
+  border-top: none;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(180deg, rgba(23, 34, 58, 0.72), rgba(13, 20, 36, 0.72));
+  box-shadow: var(--shadow);
+  transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
+}
+
+/* Accent hairline replaces the heavy 3px top border on the original design. */
+.commodity-card:before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 2px;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  background: linear-gradient(90deg, var(--card-accent), transparent 82%);
+}
+
+.commodity-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(120, 150, 200, 0.34);
+  box-shadow: var(--shadow-lift);
+}
+
+.card-unit {
+  color: var(--faint);
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.price {
+  font-size: clamp(1.5rem, 3.4vw, 1.85rem);
+  font-weight: 750;
+  letter-spacing: -0.045em;
+  font-variant-numeric: tabular-nums;
+}
+
+.change {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.18rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.change.positive {
+  background: rgba(52, 211, 153, 0.12);
+  color: var(--positive);
+}
+
+.change.negative {
+  background: rgba(248, 113, 113, 0.12);
+  color: var(--negative);
+}
+
+.change.neutral {
+  background: rgba(148, 163, 184, 0.1);
+  color: var(--muted);
+}
+
+.drivers {
+  color: var(--faint);
+  font-size: 0.78rem;
+  line-height: 1.55;
+}
+
+.card-date {
+  color: var(--faint);
+  font-size: 0.7rem;
+}
+
+/* ---------- Performance meters ---------- */
+
+.performance-track {
+  height: 6px;
+  background: rgba(34, 48, 74, 0.9);
+}
+
+.performance-fill {
+  transition: width 320ms ease;
+}
+
+.performance-value {
+  font-weight: 750;
+}
+
+/* ---------- Stock + rate rows ---------- */
+
+.stock-row,
+.watchlist-row,
+.rate-item {
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+  background: rgba(13, 20, 36, 0.6);
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.stock-row:hover,
+.watchlist-row:hover,
+.rate-item:hover {
+  border-color: rgba(120, 150, 200, 0.3);
+  background: rgba(19, 28, 48, 0.72);
+}
+
+.stock-quote {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Error + warning ---------- */
+
+.error-box,
+.warning-box {
+  border-radius: var(--radius-sm);
+}
+
+/* ---------- Modal ---------- */
+
+dialog {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-elevated);
+  box-shadow: 0 32px 90px rgba(0, 0, 0, 0.72);
+}
+
+.modal-header {
+  background: rgba(13, 20, 36, 0.96);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.modal-close {
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.modal-close:hover {
+  border-color: rgba(120, 150, 200, 0.42);
+  background: rgba(148, 163, 184, 0.1);
+}
+
+/* ---------- Footer ---------- */
+
+footer {
+  color: var(--faint);
+  border-top: 1px solid var(--border-soft);
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  line-height: 1.65;
+}
+
+/* ---------- Motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .commodity-card,
+  .commodity-card:hover,
+  select,
+  .button,
+  .performance-fill,
+  .stock-row,
+  .rate-item {
+    transition: none;
+    transform: none;
+  }
+}
