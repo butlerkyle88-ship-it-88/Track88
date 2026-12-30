@@ -13,22 +13,22 @@
     {
       "symbol": "SU.TO",
       "name": "Suncor Energy",
-      "price": 99.01,
+      "price": 99.07,
       "currency": "CAD",
       "date": "2026-12-30",
       "source": "Yahoo Finance",
       "refresh_failed": false,
-      "daily_change_percent": -0.6422
+      "daily_change_percent": -0.582
     },
     {
       "symbol": "CVE.TO",
       "name": "Cenovus Energy",
-      "price": 38.26,
+      "price": 38.24,
       "currency": "CAD",
       "date": "2026-12-30",
       "source": "Yahoo Finance",
       "refresh_failed": false,
-      "daily_change_percent": 0.1046
+      "daily_change_percent": 0.0523
     }
   ]
 }
