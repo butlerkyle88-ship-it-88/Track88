@@ -1,0 +1,5 @@
+[
+  { "ticker": "AEM.TO", "name": "Agnico Eagle Mines Limited", "price": 237.45, "currency": "CAD", "daily_change_percent": -1.17, "date": "2026-12-30", "source": "Yahoo Finance daily close" },
+  { "ticker": "K.TO", "name": "Kinross Gold Corp.", "price": 25.94, "currency": "CAD", "daily_change_percent": -1.07, "date": "2026-12-30", "source": "Yahoo Finance daily close" },
+  { "ticker": "AGI.TO", "name": "Alamos Gold Inc Cls A", "price": 38.81, "currency": "CAD", "daily_change_percent": -0.46, "date": "2026-12-30", "source": "Yahoo Finance daily close" }
+]
