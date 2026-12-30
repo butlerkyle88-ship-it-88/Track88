@@ -39,6 +39,11 @@
       "name": "Palladium",
       "slug": "palladium",
       "days": 1
+    },
+    {
+      "name": "Aluminium",
+      "slug": "aluminium",
+      "days": 1
     }
   ]
 }
