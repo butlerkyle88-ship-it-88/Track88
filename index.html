@@ -157,7 +157,7 @@
         const retained = d && d.refresh_failed ? '<div class="warning-box">The latest refresh failed. This is the last supplied valid quote.</div>' : "";
         const note = config.key === "uranium" ? '<p class="muted small">This record represents one URA ETF share, not a physical uranium spot price.</p>' : "";
         const watchlist = config.stocksFile ? '<button class="button stock-button" type="button" data-stock-file="' + config.stocksFile + '" data-commodity="' + config.name + '">Watchlist</button>' : '<span class="muted small">Reference quote</span>';
-        const quotes = config.key === "oil" ? '<div id="crude-stock-quotes" aria-live="polite">' + crudeStocksHTML() + "</div>" : "";
+       const quotes = "";
         return '<article class="commodity-card" style="--card-accent:' + config.color + '"><div class="card-header"><h3>' + config.name + '</h3><span class="card-unit">' + config.unit + '</span></div><div class="price">' + price + "</div>" + (d ? changeHTML(d.daily_change_percent) : "") + stale + retained + unavailable + source + note + '<ul class="drivers">' + config.drivers.map(x => "<li>" + x + "</li>").join("") + '</ul><div class="card-footer"><time class="card-date">' + (d && validDate(d.date) ? d.date : "Data unavailable") + "</time>" + watchlist + "</div>" + quotes + "</article>";
       }).join("");
       document.querySelectorAll(".stock-button").forEach(button => button.addEventListener("click", () => openStocks(button.dataset.stockFile,button.dataset.commodity)));
