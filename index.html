@@ -24,6 +24,7 @@
     <div class="dashboard-grid">
       <section class="panel" aria-labelledby="performance-heading"><div class="section-heading"><div><p class="eyebrow">Latest available moves</p><h2 id="performance-heading">Commodity sector performance</h2><p class="muted small">Daily benchmark moves from the supplied market files.</p></div></div><div id="performance" class="performance-list"><p class="muted">Loading daily benchmark moves…</p></div></section>
       <section class="panel" aria-labelledby="gold-stocks-heading"><div class="section-heading"><div><p class="eyebrow">Related equities</p><h2 id="gold-stocks-heading">Gold Mining Stocks</h2><p id="gold-stocks-date" class="muted small">Latest available quotes</p></div></div><div id="gold-stocks" class="stock-list"><p class="muted">Loading latest available quotes…</p></div></section>
+      <section class="panel" aria-labelledby="oil-stocks-heading"><div class="section-heading"><div><p class="eyebrow">Related equities</p><h2 id="oil-stocks-heading">Crude Oil Stocks</h2><p id="oil-stocks-date" class="muted small">Latest available quotes</p></div></div><div id="oil-stocks" class="stock-list"><p class="muted">Loading latest available quotes…</p></div></section>
     </div>
     <section class="panel" aria-labelledby="rates-heading"><div class="section-heading"><div><p class="eyebrow">Reference rates</p><h2 id="rates-heading">Exchange rates</h2></div><span id="rates-date" class="section-meta"></span></div><div id="exchange-rates"><p class="muted">Exchange rates loading…</p></div></section>
     <footer>Market data may be delayed. Prices and watchlists are for research only, not investment advice. Reference prices and uranium-related securities are not physical spot quotes. Verify tickers and company details before trading.</footer>
@@ -31,6 +32,54 @@
   <dialog id="watchlist-modal" aria-labelledby="watchlist-title"><div class="modal-header"><h2 id="watchlist-title">Related stocks</h2><button id="watchlist-close" class="modal-close" type="button" aria-label="Close watchlist">×</button></div><div id="watchlist-content"></div></dialog>
   <noscript>JavaScript is required to load market data. Enable JavaScript and reload this page.</noscript>
   <script>
+  // Loader for stocks.json
+  window.addEventListener("DOMContentLoaded", async () => {
+    const target = document.getElementById("oil-stocks");
+    const dateLabel = document.getElementById("oil-stocks-date");
+    if (!target) return;
+
+    try {
+      const res = await fetch(`stocks.json?t=${Date.now()}`);
+      if (!res.ok) throw new Error("File not found");
+      const data = await res.json();
+
+      if (dateLabel && data.stocks && data.stocks[0] && data.stocks[0].date) {
+        dateLabel.textContent = `As of ${data.stocks[0].date}`;
+      }
+
+      target.innerHTML = "";
+      data.stocks.forEach(stock => {
+        const item = document.createElement("div");
+        item.style.cssText = "display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.08);";
+
+        const isBad = stock.refresh_failed || stock.price == null;
+        const priceStr = isBad ? "Unavailable" : `$${Number(stock.price).toFixed(2)} ${stock.currency || "CAD"}`;
+        
+        let changeStr = "";
+        let changeColor = "#94a3b8";
+        if (!isBad && stock.daily_change_percent != null) {
+          const isPos = stock.daily_change_percent >= 0;
+          changeColor = isPos ? "#4ade80" : "#f87171";
+          changeStr = `${isPos ? "+" : ""}${Number(stock.daily_change_percent).toFixed(2)}%`;
+        }
+
+        item.innerHTML = `
+          <div>
+            <div style="font-weight: 600;">${stock.name}</div>
+            <div style="font-size: 0.8rem; opacity: 0.7;">${stock.symbol}</div>
+          </div>
+          <div style="text-align: right;">
+            <div style="font-weight: 700;">${priceStr}</div>
+            <div style="font-size: 0.8rem; color: ${changeColor}; font-weight: 600;">${changeStr}</div>
+          </div>
+        `;
+        target.appendChild(item);
+      });
+    } catch (e) {
+      target.innerHTML = `<p class="muted">Unable to load crude oil quotes.</p>`;
+    }
+  });
+
   (() => {
     "use strict";
     const configs = [
