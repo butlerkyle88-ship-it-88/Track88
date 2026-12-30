@@ -1,6 +1,6 @@
 {
   "commodity": "WTI Crude Oil",
-  "price": 78.05999755859375,
+  "price": 77.73999786376953,
   "currency": "USD",
   "unit": "barrel",
   "date": "2026-12-30",
@@ -13,7 +13,7 @@
     "metrics": [],
     "source_url": "https://www.eia.gov/petroleum/supply/weekly/"
   },
-  "daily_change_percent": -1.1022,
+  "daily_change_percent": -1.5077,
   "change_date": "2026-12-30",
   "previous_date": "2026-12-29",
   "change_source": "Yahoo Finance futures benchmark",
