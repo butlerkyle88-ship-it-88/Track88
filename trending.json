@@ -1,63 +1,32 @@
 {
   "gold": {
     "date": "2026-12-29",
-    "commodity_change_percent": -0.13,
-    "commodity_date": "2026-12-29",
-    "stocks": [
-      {
-        "previous_date": "2026-12-24",
-        "ticker": "K.TO",
-        "name": "KINROSS GOLD CORP.",
-        "price": 26.22,
-        "currency": "CAD",
-        "daily_change_percent": -2.42,
-        "date": "2026-12-29",
-        "source": "Yahoo Finance daily close"
-      },
-      {
-        "previous_date": "2026-12-24",
-        "ticker": "AGI.TO",
-        "name": "ALAMOS GOLD INC CLS A",
-        "price": 38.99,
-        "currency": "CAD",
-        "daily_change_percent": -2.35,
-        "date": "2026-12-29",
-        "source": "Yahoo Finance daily close"
-      },
-      {
-        "previous_date": "2026-12-24",
-        "ticker": "AEM.TO",
-        "name": "AGNICO EAGLE MINES LIMITED",
-        "price": 240.25,
-        "currency": "CAD",
-        "daily_change_percent": -2.24,
-        "date": "2026-12-29",
-        "source": "Yahoo Finance daily close"
-      }
-    ]
+    "commodity_change_percent": 0.33,
+    "commodity_date": "2026-12-30",
+    "stocks": []
   },
   "silver": {
     "date": "2026-12-29",
-    "commodity_change_percent": 0.21,
-    "commodity_date": "2026-12-29",
+    "commodity_change_percent": 1.27,
+    "commodity_date": "2026-12-30",
     "stocks": []
   },
   "oil": {
     "date": "2026-12-29",
-    "commodity_change_percent": -1.15,
-    "commodity_date": "2026-12-29",
+    "commodity_change_percent": -0.91,
+    "commodity_date": "2026-12-30",
     "stocks": []
   },
   "gas": {
     "date": "2026-12-29",
-    "commodity_change_percent": -9.25,
-    "commodity_date": "2026-12-29",
+    "commodity_change_percent": -9.9,
+    "commodity_date": "2026-12-30",
     "stocks": []
   },
   "copper": {
     "date": "2026-12-29",
-    "commodity_change_percent": 1.11,
-    "commodity_date": "2026-12-29",
+    "commodity_change_percent": 1.81,
+    "commodity_date": "2026-12-30",
     "stocks": [
       {
         "previous_date": "2026-12-24",
