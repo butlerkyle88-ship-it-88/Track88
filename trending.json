@@ -38,56 +38,25 @@
   },
   "silver": {
     "date": "2026-12-29",
-    "commodity_change_percent": -0.15,
+    "commodity_change_percent": 0.04,
     "commodity_date": "2026-12-30",
-    "stocks": [
-      {
-        "previous_date": "2026-12-28",
-        "ticker": "CDE",
-        "name": "Coeur Mining, Inc.",
-        "price": 11.63,
-        "currency": "USD",
-        "daily_change_percent": -4.52,
-        "date": "2026-12-29",
-        "source": "Yahoo Finance daily close"
-      },
-      {
-        "previous_date": "2026-12-28",
-        "ticker": "AG",
-        "name": "First Majestic Silver Corp.",
-        "price": 10.9,
-        "currency": "USD",
-        "daily_change_percent": -3.11,
-        "date": "2026-12-29",
-        "source": "Yahoo Finance daily close"
-      },
-      {
-        "previous_date": "2026-12-28",
-        "ticker": "PAAS",
-        "name": "Pan American Silver Corp.",
-        "price": 32.69,
-        "currency": "USD",
-        "daily_change_percent": -2.74,
-        "date": "2026-12-29",
-        "source": "Yahoo Finance daily close"
-      }
-    ]
+    "stocks": []
   },
   "oil": {
     "date": "2026-12-29",
-    "commodity_change_percent": -2.66,
+    "commodity_change_percent": -2.31,
     "commodity_date": "2026-12-30",
     "stocks": []
   },
   "gas": {
     "date": "2026-12-29",
-    "commodity_change_percent": -9.58,
+    "commodity_change_percent": -9.81,
     "commodity_date": "2026-12-30",
     "stocks": []
   },
   "copper": {
     "date": "2026-12-29",
-    "commodity_change_percent": 2.29,
+    "commodity_change_percent": 2.87,
     "commodity_date": "2026-12-30",
     "stocks": [
       {
