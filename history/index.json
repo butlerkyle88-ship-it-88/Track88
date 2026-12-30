@@ -3,27 +3,27 @@
     {
       "name": "Gold",
       "slug": "gold",
-      "days": 3
+      "days": 4
     },
     {
       "name": "Silver",
       "slug": "silver",
-      "days": 3
+      "days": 4
     },
     {
       "name": "Copper",
       "slug": "copper",
-      "days": 4
+      "days": 5
     },
     {
       "name": "WTI Crude Oil",
       "slug": "wti-crude-oil",
-      "days": 2
+      "days": 3
     },
     {
       "name": "Natural Gas",
       "slug": "natural-gas",
-      "days": 2
+      "days": 3
     },
     {
       "name": "Uranium",
@@ -38,6 +38,11 @@
     {
       "name": "Palladium",
       "slug": "palladium",
+      "days": 1
+    },
+    {
+      "name": "Aluminium",
+      "slug": "aluminium",
       "days": 1
     }
   ]
