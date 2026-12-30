@@ -1,7 +1,7 @@
 {
   "gold": {
     "date": "2026-12-29",
-    "commodity_change_percent": -1.49,
+    "commodity_change_percent": -0.08,
     "commodity_date": "2026-12-29",
     "stocks": [
       {
@@ -38,56 +38,25 @@
   },
   "silver": {
     "date": "2026-12-29",
-    "commodity_change_percent": -0.9,
+    "commodity_change_percent": 0.6,
     "commodity_date": "2026-12-29",
-    "stocks": [
-      {
-        "previous_date": "2026-12-24",
-        "ticker": "CDE",
-        "name": "Coeur Mining, Inc.",
-        "price": 12.18,
-        "currency": "USD",
-        "daily_change_percent": -2.17,
-        "date": "2026-12-28",
-        "source": "Yahoo Finance daily close"
-      },
-      {
-        "previous_date": "2026-12-24",
-        "ticker": "WPM.TO",
-        "name": "WHEATON PRECIOUS METALS CORP",
-        "price": 193.26,
-        "currency": "CAD",
-        "daily_change_percent": -1.84,
-        "date": "2026-12-29",
-        "source": "Yahoo Finance daily close"
-      },
-      {
-        "previous_date": "2026-12-24",
-        "ticker": "AG",
-        "name": "First Majestic Silver Corp.",
-        "price": 11.25,
-        "currency": "USD",
-        "daily_change_percent": -1.4,
-        "date": "2026-12-28",
-        "source": "Yahoo Finance daily close"
-      }
-    ]
+    "stocks": []
   },
   "oil": {
     "date": "2026-12-29",
-    "commodity_change_percent": -1.87,
+    "commodity_change_percent": -0.89,
     "commodity_date": "2026-12-29",
     "stocks": []
   },
   "gas": {
     "date": "2026-12-29",
-    "commodity_change_percent": -6.66,
+    "commodity_change_percent": -9.19,
     "commodity_date": "2026-12-29",
     "stocks": []
   },
   "copper": {
     "date": "2026-12-29",
-    "commodity_change_percent": 0.72,
+    "commodity_change_percent": 1.5,
     "commodity_date": "2026-12-29",
     "stocks": [
       {
@@ -99,33 +68,13 @@
         "daily_change_percent": 0.63,
         "date": "2026-12-29",
         "source": "Yahoo Finance daily close"
-      },
-      {
-        "previous_date": "2026-12-24",
-        "ticker": "FCX",
-        "name": "Freeport-McMoRan, Inc.",
-        "price": 51.47,
-        "currency": "USD",
-        "daily_change_percent": 0.57,
-        "date": "2026-12-28",
-        "source": "Yahoo Finance daily close"
-      },
-      {
-        "previous_date": "2026-12-24",
-        "ticker": "BHP",
-        "name": "BHP Group Limited",
-        "price": 76.31,
-        "currency": "USD",
-        "daily_change_percent": 0.09,
-        "date": "2026-12-28",
-        "source": "Yahoo Finance daily close"
       }
     ]
   },
   "uranium": {
     "date": "2026-12-29",
-    "commodity_change_percent": -0.94,
-    "commodity_date": "2026-12-28",
+    "commodity_change_percent": -0.95,
+    "commodity_date": "2026-12-29",
     "stocks": [
       {
         "previous_date": "2026-12-24",
@@ -138,22 +87,22 @@
         "source": "Yahoo Finance daily close"
       },
       {
+        "previous_date": "2026-12-28",
+        "ticker": "UEC",
+        "name": "Uranium Energy Corp.",
+        "price": 5.77,
+        "currency": "USD",
+        "daily_change_percent": -3.35,
+        "date": "2026-12-29",
+        "source": "Yahoo Finance daily close"
+      },
+      {
         "previous_date": "2026-12-24",
         "ticker": "DML.TO",
         "name": "DENISON MINES CORP.",
         "price": 2.86,
         "currency": "CAD",
         "daily_change_percent": -2.39,
-        "date": "2026-12-29",
-        "source": "Yahoo Finance daily close"
-      },
-      {
-        "previous_date": "2026-12-24",
-        "ticker": "CCO.TO",
-        "name": "CAMECO CORP",
-        "price": 95.6,
-        "currency": "CAD",
-        "daily_change_percent": -1.6,
         "date": "2026-12-29",
         "source": "Yahoo Finance daily close"
       }
