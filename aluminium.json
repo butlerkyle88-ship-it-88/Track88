@@ -1,11 +1,11 @@
 {
   "commodity": "Aluminium",
-  "price": 2587.0,
+  "price": 2592.75,
   "currency": "USD",
   "unit": "tonne",
   "date": "2026-12-30",
   "previous_date": "2026-12-29",
-  "daily_change_percent": -3.11,
+  "daily_change_percent": -2.89,
   "source": "Yahoo Finance COMEX aluminium futures",
   "group": "metals"
 }
