@@ -1,0 +1,5 @@
+[
+  { "ticker": "OVV.TO", "name": "Ovintiv Inc", "price": 84.03, "currency": "CAD", "daily_change_percent": -0.83, "date": "2026-12-30", "source": "Yahoo Finance daily close" },
+  { "ticker": "PEY.TO", "name": "Peyto Exploration and Development Corp", "price": 24.98, "currency": "CAD", "daily_change_percent": -0.68, "date": "2026-12-30", "source": "Yahoo Finance daily close" },
+  { "ticker": "TOU.TO", "name": "Tourmaline Oil Corp", "price": 62.96, "currency": "CAD", "daily_change_percent": -0.47, "date": "2026-12-30", "source": "Yahoo Finance daily close" }
+]
