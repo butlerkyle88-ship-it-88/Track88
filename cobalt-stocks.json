@@ -6,7 +6,7 @@
     "currency": "USD",
     "price": 12.36,
     "daily_change_percent": 0.16,
-    "date": "2026-12-30"
+    "date": "2026-12-31"
   },
   {
     "symbol": "VALE",
@@ -24,6 +24,6 @@
     "currency": "CAD",
     "price": null,
     "daily_change_percent": null,
-    "date": "2026-12-30"
+    "date": "2026-12-31"
   }
 ]
