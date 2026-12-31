@@ -60,10 +60,9 @@
     }
     async function fetchLiveQuote(symbol) {
       const res = await fetch("/api/quote?symbol=" + encodeURIComponent(symbol), {cache:"no-store"});
-      if (!res.ok) throw new Error("Proxy HTTP " + res.status);
-      const json = await res.json();
-      const result = json && json.chart && json.chart.result && json.chart.result[0];
-      if (!result) throw new Error("No chart data for " + symbol);
+      if (!res.ok) throw new Error("Quote request failed");
+      const payload = await res.json();
+      const result = payload.chart.result[0];
       const meta = result.meta || {};
       const closes = (result.indicators && result.indicators.quote && result.indicators.quote[0] && result.indicators.quote[0].close) || [];
       const timestamps = result.timestamp || [];
@@ -173,10 +172,8 @@
       state.crudeLoading = true;
       state.crudeRequest = (async () => {
         try {
-          const baseRows = stockRows(await getJSON("crude-stocks.json"));
-          if (!baseRows.length) throw new Error("No valid stock quotes were supplied in crude-stocks.json");
-          const rows = await hydrateStocksLive(baseRows);
-          if (!rows.some(row => validPrice(row.price))) throw new Error("No valid stock quotes were supplied in crude-stocks.json");
+          const rows = stockRows(await getJSON("crude-stocks.json"));
+          if (!rows.length || !rows.some(row => validPrice(row.price))) throw new Error("No valid stock quotes were supplied in crude-stocks.json");
           state.crudeStocks = rows;
           state.crudeError = null;
           state.crudeLoaded = true;
@@ -225,10 +222,8 @@
         return;
       }
       try {
-        const baseStocks = stockRows(await getJSON(file));
-        if (!baseStocks.length) throw new Error("No stock records were supplied.");
-        if (state.activeStocksFile === file) $("watchlist-content").innerHTML = baseStocks.map(stockHTML).join("");
-        const stocks = await hydrateStocksLive(baseStocks);
+        const stocks = stockRows(await getJSON(file));
+        if (!stocks.length) throw new Error("No stock records were supplied.");
         if (state.activeStocksFile === file) $("watchlist-content").innerHTML = stocks.map(stockHTML).join("");
       } catch (error) {
         if (state.activeStocksFile === file) $("watchlist-content").innerHTML = '<div class="error-box">Could not load stock prices: ' + escapeText(error.message) + "</div>";
@@ -251,7 +246,9 @@
         state.rates = {USD:1};
         for (const [code,value] of Object.entries(payload.rates)) if (validPrice(value)) state.rates[code] = value;
         $("rates-date").textContent = "Reference date: " + (payload.date || "Unavailable");
-        $("exchange-rates").innerHTML = '<div class="performance-list">' + Object.keys(state.rates).filter(code => code !== state.currency && validPrice(state.rates[code])).sort().map(code => '<div class="performance-row"><span>1 ' + state.currency + ' to ' + escapeText(code) + '</span><span class="performance-track"><span class="performance-fill" style="width:100%;background:var(--accent)"></span></span><span class="performance-value">' + (1 / state.rates[state.currency] * state.rates[code]).toFixed(code === "JPY" ? 2 : 4) + '</span></div>').join("") + '</div>';      renderCrudeStocks();
+        $("exchange-rates").innerHTML = '<div class="performance-list">' + Object.keys(state.rates).filter(code => code !== state.currency && validPrice(state.rates[code])).sort().map(code => '<div class="performance-row"><span>1 ' + state.currency + ' to ' + escapeText(code) + '</span><span class="performance-track"><span class="performance-fill" style="width:100%;background:var(--accent)"></span></span><span class="performance-value">' + (1 / state.rates[state.currency] * state.rates[code]).toFixed(code === "JPY" ? 2 : 4) + '</span></div>').join("") + '</div>';
+      } catch (error) { $("exchange-rates").innerHTML = '<div class="error-box">' + escapeText(error.message) + "</div>"; }
+      renderCrudeStocks();
     }
     async function refresh() {
       if (state.loading) return;
@@ -267,8 +264,8 @@
         renderPerformance();
         await Promise.all([loadGoldStocks(),loadCrudeStocks()]);
         const failures = results.filter(result => !result.data).length + (state.crudeError ? 1 : 0);
-        $("connection-status").textContent = failures ? "Update completed with " + failures + " unavailable or failed data source" + (failures === 1 ? "." : "s.") : "All supplied commodity and crude-stock prices loaded.";
-        $("refreshed-at").textContent = "Checked " + new Intl.DateTimeFormat("en-CA",{dateStyle:"medium",timeStyle:"medium"}).format(new Date());
+        $("connection-status").textContent = failures ? "Update completed with " + failures + " unavailable or failed data source" + (failures === 1 ? "" : "s") + "." : "All supplied market files updated.";
+        $("refreshed-at").textContent = "Checked " + new Date().toLocaleString("en-CA",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
       } catch (error) {
         $("connection-status").textContent = "Update error: " + error.message;
       } finally {
@@ -280,10 +277,11 @@
       const now = new Date();
       $("local-clock").textContent = new Intl.DateTimeFormat("en-CA",{weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}).format(now);
       const parts = new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",weekday:"short",hour:"numeric",hourCycle:"h23"}).formatToParts(now);
-      const weekday = parts.find(part => part.type === "weekday")?.value;
-      const hour = Number(parts.find(part => part.type === "hour")?.value);
-      const open = !["Sat","Sun"].includes(weekday) && hour >= 9 && hour < 16;
-      $("market-status").textContent = open ? "US market may be open" : "US market closed";
+      const part = type => (parts.find(item => item.type === type) || {}).value || "";
+      const minutes = Number(part("hour")) * 60 + Number(part("minute"));
+      const weekend = ["Sat","Sun"].includes(part("weekday"));
+      const open = !weekend && minutes >= 570 && minutes < 960;
+      $("market-status").textContent = open ? "US market open" : "US market closed";
       $("market-status").classList.toggle("open",open);
     }
     $("refresh-button").addEventListener("click",refresh);
@@ -314,6 +312,5 @@
     refresh();
   })();
   </script>
-<script src="dashboard-fix.js"></script>
 </body>
 </html>
