@@ -1,9 +1,11 @@
 {
   "commodity": "Nickel",
-  "price": 16224.50,
+  "price": 14678.75,
+  "daily_change_percent": 0.88,
   "currency": "USD",
   "unit": "tonne",
   "status": "available",
-  "source": "LME nickel futures reference",
+  "date": "2026-12-31",
+  "source": "Trading Economics / LME nickel reference",
   "group": "metals"
 }
