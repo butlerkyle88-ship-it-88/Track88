@@ -1,9 +1,11 @@
 {
   "commodity": "Cobalt",
-  "price": null,
+  "price": 49585.00,
   "currency": "USD",
   "unit": "tonne",
-  "status": "unavailable",
-  "source": null,
-  "group": "metals"
+  "daily_change_percent": 0.00,
+  "status": "ok",
+  "source": "Trading Economics / LME cobalt reference",
+  "group": "metals",
+  "date": "2026-12-30"
 }
