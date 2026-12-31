@@ -1,9 +1,9 @@
 {
   "commodity": "Nickel",
-  "price": null,
+  "price": 16224.50,
   "currency": "USD",
   "unit": "tonne",
-  "status": "unavailable",
-  "source": null,
+  "status": "available",
+  "source": "LME nickel futures reference",
   "group": "metals"
 }
