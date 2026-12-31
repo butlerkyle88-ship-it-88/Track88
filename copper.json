@@ -1,0 +1,23 @@
+{
+  "commodity": "Copper",
+  "price": 5.48799991607666,
+  "currency": "USD",
+  "unit": "lb",
+  "date": "2026-12-31",
+  "source": "Yahoo Finance futures benchmark",
+  "group": "metals",
+  "refresh_failed": false,
+  "fundamentals": {
+    "supply": "Mining and recycling.",
+    "demand": "Construction, power grids and electronics.",
+    "metrics": [],
+    "source_url": "https://icsg.org/",
+    "report_note": "See linked industry report for periodic data."
+  },
+  "daily_change_percent": 2.0454,
+  "change_date": "2026-12-31",
+  "previous_date": "2026-12-29",
+  "change_source": "Yahoo Finance futures benchmark",
+  "stale_days": 0,
+  "session_date": "2026-12-31"
+}
