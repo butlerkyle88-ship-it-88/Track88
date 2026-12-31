@@ -1,7 +1,7 @@
 {
   "gold": {
     "date": "2026-12-30",
-    "commodity_change_percent": -1.2,
+    "commodity_change_percent": 0.23,
     "commodity_date": "2026-12-30",
     "stocks": [
       {
@@ -38,44 +38,44 @@
   },
   "silver": {
     "date": "2026-12-30",
-    "commodity_change_percent": -1.93,
+    "commodity_change_percent": 0.96,
     "commodity_date": "2026-12-30",
     "stocks": [
       {
-        "previous_date": "2026-12-28",
+        "previous_date": "2026-12-29",
         "ticker": "CDE",
         "name": "Coeur Mining, Inc.",
-        "price": 11.63,
+        "price": 11.2,
         "currency": "USD",
-        "daily_change_percent": -4.52,
-        "date": "2026-12-29",
+        "daily_change_percent": -3.7,
+        "date": "2026-12-30",
         "source": "Yahoo Finance daily close"
       },
       {
-        "previous_date": "2026-12-28",
-        "ticker": "AG",
-        "name": "First Majestic Silver Corp.",
-        "price": 10.9,
-        "currency": "USD",
-        "daily_change_percent": -3.11,
-        "date": "2026-12-29",
-        "source": "Yahoo Finance daily close"
-      },
-      {
-        "previous_date": "2026-12-28",
+        "previous_date": "2026-12-29",
         "ticker": "PAAS",
         "name": "Pan American Silver Corp.",
-        "price": 32.69,
+        "price": 31.88,
         "currency": "USD",
-        "daily_change_percent": -2.74,
-        "date": "2026-12-29",
+        "daily_change_percent": -2.48,
+        "date": "2026-12-30",
+        "source": "Yahoo Finance daily close"
+      },
+      {
+        "previous_date": "2026-12-29",
+        "ticker": "HL",
+        "name": "Hecla Mining Company",
+        "price": 11.03,
+        "currency": "USD",
+        "daily_change_percent": -2.48,
+        "date": "2026-12-30",
         "source": "Yahoo Finance daily close"
       }
     ]
   },
   "oil": {
     "date": "2026-12-30",
-    "commodity_change_percent": -1.51,
+    "commodity_change_percent": 2.79,
     "commodity_date": "2026-12-30",
     "stocks": [
       {
@@ -112,7 +112,7 @@
   },
   "gas": {
     "date": "2026-12-30",
-    "commodity_change_percent": -9.77,
+    "commodity_change_percent": 0.55,
     "commodity_date": "2026-12-30",
     "stocks": [
       {
@@ -149,7 +149,7 @@
   },
   "copper": {
     "date": "2026-12-30",
-    "commodity_change_percent": 2.05,
+    "commodity_change_percent": 1.74,
     "commodity_date": "2026-12-30",
     "stocks": [
       {
@@ -163,40 +163,40 @@
         "source": "Yahoo Finance daily close"
       },
       {
-        "previous_date": "2026-12-28",
-        "ticker": "FCX",
-        "name": "Freeport-McMoRan, Inc.",
-        "price": 50.77,
+        "previous_date": "2026-12-29",
+        "ticker": "BHP",
+        "name": "BHP Group Limited",
+        "price": 74.19,
         "currency": "USD",
-        "daily_change_percent": -1.36,
-        "date": "2026-12-29",
+        "daily_change_percent": -1.75,
+        "date": "2026-12-30",
         "source": "Yahoo Finance daily close"
       },
       {
-        "previous_date": "2026-12-28",
-        "ticker": "SCCO",
-        "name": "Southern Copper Corporation",
-        "price": 140.91,
+        "previous_date": "2026-12-29",
+        "ticker": "FCX",
+        "name": "Freeport-McMoRan, Inc.",
+        "price": 50.03,
         "currency": "USD",
-        "daily_change_percent": -1.32,
-        "date": "2026-12-29",
+        "daily_change_percent": -1.46,
+        "date": "2026-12-30",
         "source": "Yahoo Finance daily close"
       }
     ]
   },
   "uranium": {
     "date": "2026-12-30",
-    "commodity_change_percent": -0.95,
-    "commodity_date": "2026-12-29",
+    "commodity_change_percent": -1.99,
+    "commodity_date": "2026-12-30",
     "stocks": [
       {
-        "previous_date": "2026-12-28",
+        "previous_date": "2026-12-29",
         "ticker": "UEC",
         "name": "Uranium Energy Corp.",
-        "price": 5.77,
+        "price": 5.48,
         "currency": "USD",
-        "daily_change_percent": -3.35,
-        "date": "2026-12-29",
+        "daily_change_percent": -5.03,
+        "date": "2026-12-30",
         "source": "Yahoo Finance daily close"
       },
       {
