@@ -21,6 +21,9 @@ jobs:
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
       - name: Update dated USD metal quotes
         run: |
           python3 - <<'PY'
@@ -37,13 +40,17 @@ jobs:
 
           TODAY = dt.datetime.now(dt.timezone.utc).date()
 
-           FRED_LOCK = threading.Lock()
+          FRED_LOCK = threading.Lock()
           LAST_FRED_REQUEST = 0.0
 
           def download(url):
               is_fred = 'fred.stlouisfed.org' in url
               timeout = 45 if is_fred else 20
               attempts = 4 if is_fred else 3
+              headers = {
+                  'User-Agent': 'Track88/1.0 (+https://github.com/butlerkyle88-ship-it-88/Track88)',
+                  'Accept': 'text/csv,application/json;q=0.9,*/*;q=0.8',
+              }
               for attempt in range(attempts):
                   try:
                       if is_fred:
@@ -52,18 +59,19 @@ jobs:
                               elapsed = time.monotonic() - LAST_FRED_REQUEST
                               if elapsed < 1.5:
                                   time.sleep(1.5 - elapsed)
-                              req = urllib.request.Request(url, headers={'User-Agent': 'Track88/1.0'})
+                              req = urllib.request.Request(url, headers=headers)
                               with urllib.request.urlopen(req, timeout=timeout) as response:
                                   payload = response.read().decode('utf-8-sig')
                               LAST_FRED_REQUEST = time.monotonic()
                               return payload
-                      req = urllib.request.Request(url, headers={'User-Agent': 'Track88/1.0'})
+                      req = urllib.request.Request(url, headers=headers)
                       with urllib.request.urlopen(req, timeout=timeout) as response:
                           return response.read().decode('utf-8-sig')
                   except (OSError, UnicodeError):
                       if attempt == attempts - 1:
                           raise
-                      time.sleep(3 * (attempt + 1))
+                      time.sleep(min(15, 3 * (attempt + 1)))
+
           def valid_price(value):
               price = float(value)
               if not math.isfinite(price) or price <= 0:
@@ -76,9 +84,19 @@ jobs:
                   raise ValueError('Future quote date')
               return day
 
+          def compute_change_pct(current, previous):
+              if previous is None or previous <= 0:
+                  return None
+              return round(((current - previous) / previous) * 100, 2)
 
-          def monthly(name, series):
-              url = 'https://fred.stlouisfed.org/graph/fredgraph.csv?id=' + series + '&cosd=' + str(TODAY.year - 1) + '-01-01'
+          def monthly(name, series, unit='tonne'):
+              url = (
+                  'https://fred.stlouisfed.org/graph/fredgraph.csv?id='
+                  + series
+                  + '&cosd='
+                  + str(TODAY.year - 1)
+                  + '-01-01'
+              )
               observations = []
               for row in csv.DictReader(io.StringIO(download(url))):
                   try:
@@ -88,17 +106,25 @@ jobs:
                       continue
               if not observations:
                   raise ValueError('No valid FRED observations for ' + series)
-              day, price = max(observations)
-              # Match the existing nickel writer to avoid switching units between jobs.
-              unit = 'tonne'
-              if name == 'Nickel':
-                  price = round(price / 2204.62262185, 4)
-                  unit = 'lb'
-              return dict(commodity=name, price=price, currency='USD', unit=unit,
-                          date=day.isoformat(), session_date=day.isoformat(),
-                          source='IMF via FRED (monthly average)', source_url='https://fred.stlouisfed.org/series/' + series,
-                          period='monthly average', note=f'{day:%B %Y} monthly benchmark average, not a live quote.',
-                          group='metals')
+              observations.sort(key=lambda item: item[0])
+              day, price = observations[-1]
+              prev_price = observations[-2][1] if len(observations) >= 2 else None
+              return {
+                  'commodity': name,
+                  'price': round(price, 2),
+                  'daily_change_percent': compute_change_pct(price, prev_price),
+                  'currency': 'USD',
+                  'unit': unit,
+                  'status': 'available',
+                  'refresh_failed': False,
+                  'date': day.isoformat(),
+                  'session_date': day.isoformat(),
+                  'source': 'IMF via FRED (monthly average)',
+                  'source_url': 'https://fred.stlouisfed.org/series/' + series,
+                  'period': 'monthly average',
+                  'note': f'{day:%B %Y} monthly benchmark average, not a live quote.',
+                  'group': 'metals',
+              }
 
           def spot(name, symbol):
               quote = json.loads(download('https://api.gold-api.com/price/' + symbol + '/USD'))
@@ -108,20 +134,34 @@ jobs:
               if stamp.utcoffset() is None:
                   raise ValueError('Quote is missing a timezone')
               day = valid_date(stamp.astimezone(dt.timezone.utc).date().isoformat())
-              return dict(commodity=name, price=valid_price(quote['price']), currency='USD',
-                          unit='troy ounce', date=day.isoformat(), session_date=day.isoformat(),
-                          updated_at=stamp.isoformat(), stale_days=(TODAY - day).days,
-                          source='Gold-API spot', group='metals')
+              price = valid_price(quote['price'])
+              return {
+                  'commodity': name,
+                  'price': round(price, 2),
+                  'currency': 'USD',
+                  'unit': 'troy ounce',
+                  'status': 'available',
+                  'refresh_failed': False,
+                  'date': day.isoformat(),
+                  'session_date': day.isoformat(),
+                  'updated_at': stamp.isoformat(),
+                  'stale_days': (TODAY - day).days,
+                  'source': 'Gold-API spot',
+                  'group': 'metals',
+              }
 
+          # Nickel is intentionally excluded here so update_nickel.py remains the single source of truth.
           feeds = [
-              (('nickel.json',), monthly, 'Nickel', 'PNICKUSDM'),
-              (('aluminium.json', 'aluminum.json'), monthly, 'Aluminium', 'PALUMUSDM'),
-              (('zinc.json',), monthly, 'Zinc', 'PZINCUSDM'),
+              (('aluminium.json', 'aluminum.json'), lambda n, s: monthly(n, s, 'tonne'), 'Aluminium', 'PALUMUSDM'),
+              (('zinc.json',), lambda n, s: monthly(n, s, 'tonne'), 'Zinc', 'PZINCUSDM'),
               (('platinum.json',), spot, 'Platinum', 'XPT'),
               (('palladium.json',), spot, 'Palladium', 'XPD'),
           ]
+
           failures = []
-          with concurrent.futures.ThreadPoolExecutor(max_workers=5) as pool:
+          updated = []
+
+          with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
               pending = {pool.submit(reader, name, symbol): files for files, reader, name, symbol in feeds}
               for result in concurrent.futures.as_completed(pending):
                   files = pending[result]
@@ -129,9 +169,12 @@ jobs:
                       record = result.result()
                       for filename in files:
                           path = Path(filename)
+                          previous = None
                           try:
                               previous = json.loads(path.read_text(encoding='utf-8'))
-                              valid_price(previous['price'])
+                              prev_price = valid_price(previous['price'])
+                              if record.get('daily_change_percent') is None:
+                                  record['daily_change_percent'] = compute_change_pct(record['price'], prev_price)
                               if valid_date(previous['date']) > valid_date(record['date']):
                                   continue
                               if record.get('updated_at') and previous.get('updated_at'):
@@ -141,28 +184,58 @@ jobs:
                                       continue
                           except (OSError, TypeError, ValueError, KeyError, AttributeError):
                               pass
+
                           temp = path.with_suffix('.json.tmp')
                           temp.write_text(json.dumps(record, indent=2, allow_nan=False) + '\n', encoding='utf-8')
                           temp.replace(path)
-                          print(f'Saved {filename}: {record["date"]}')
+                          updated.append(filename)
+                          print(f'Saved {filename}: {record["price"]} ({record["date"]})')
                   except (OSError, TypeError, ValueError, KeyError, AttributeError) as exc:
                       failures.extend(files)
-                      print(f'::warning::{files[0]} was not refreshed; kept any prior file. {exc}')
-          Path('.additional-metals-status').write_text('\n'.join(failures), encoding='utf-8')
+                      for filename in files:
+                          path = Path(filename)
+                          if path.exists():
+                              try:
+                                  prior = json.loads(path.read_text(encoding='utf-8'))
+                                  prior['refresh_failed'] = True
+                                  temp = path.with_suffix('.json.tmp')
+                                  temp.write_text(json.dumps(prior, indent=2, allow_nan=False) + '\n', encoding='utf-8')
+                                  temp.replace(path)
+                              except Exception:
+                                  pass
+                      print(f'::warning::{files[0]} was not refreshed; kept prior quote. {exc}')
+
+          Path('.additional-metals-status').write_text('\n'.join(sorted(set(failures))), encoding='utf-8')
+          print(f'Updated count: {len(updated)} | Failed files: {len(set(failures))}')
           PY
+
       - name: Publish available quotes to the repository
         run: |
+          set -euo pipefail
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          for file in nickel.json aluminium.json aluminum.json zinc.json platinum.json palladium.json; do
-            if [ -f "$file" ]; then git add -- "$file"; fi
+
+          for file in aluminium.json aluminum.json zinc.json platinum.json palladium.json; do
+            if [ -f "$file" ]; then
+              git add -- "$file"
+            fi
           done
+
           if ! git diff --cached --quiet; then
-            git commit -m 'Update additional metal prices'
-            git pull --rebase
-            git push
+            git commit -m 'chore(metals): update additional metal quotes'
+            for attempt in 1 2 3; do
+              git pull --rebase --autostash origin main
+              if git push origin HEAD:main; then
+                break
+              fi
+              if [ "$attempt" -eq 3 ]; then
+                echo '::error::Failed to push metal quotes after 3 attempts.'
+                exit 1
+              fi
+              sleep $((attempt * 3))
+            done
           fi
+
           if [ -s .additional-metals-status ]; then
-            echo 'Some providers failed; see the download step for details.'
-            exit 1
+            echo '::warning::Some providers failed; partial quotes were still published.'
           fi
