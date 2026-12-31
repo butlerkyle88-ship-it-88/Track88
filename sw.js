@@ -1,4 +1,4 @@
-const CACHE_NAME = "track88-app-v3";
+const CACHE_NAME = "track88-app-v4";
 const APP_SHELL = [
   "./",
   "./index.html"
@@ -29,6 +29,7 @@ self.addEventListener("fetch", (event) => {
 
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+  if (url.pathname.startsWith("/api/")) return;
 
   const isJson = url.pathname.endsWith(".json");
   const isHtml = request.mode === "navigate" || url.pathname.endsWith(".html");
