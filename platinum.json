@@ -1,12 +1,14 @@
 {
   "commodity": "Platinum",
-  "price": 1421.880005,
+  "price": 1446.2,
+  "daily_change_percent": 4.86,
   "currency": "USD",
   "unit": "troy ounce",
-  "date": "2026-12-29",
-  "session_date": "2026-12-29",
-  "updated_at": "2026-12-29T14:40:57+00:00",
+  "status": "available",
+  "date": "2026-12-31",
+  "source": "Trading Economics / Platinum spot reference",
+  "group": "metals",
+  "refresh_failed": false,
   "stale_days": 0,
-  "source": "Gold-API spot",
-  "group": "metals"
+  "session_date": "2026-12-31"
 }
