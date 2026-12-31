@@ -30,9 +30,10 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  if (request.mode === "navigate" ||
-      url.pathname.endsWith(".html") ||
-      url.pathname.endsWith(".json")) {
+  const isJson = url.pathname.endsWith(".json");
+  const isHtml = request.mode === "navigate" || url.pathname.endsWith(".html");
+
+  if (isHtml || isJson) {
     event.respondWith(
       fetch(request, { cache: "no-store" })
         .then((response) => {
@@ -42,9 +43,25 @@ self.addEventListener("fetch", (event) => {
           }
           return response;
         })
-        .catch(() => caches.match(request).then(
-          (cached) => cached || caches.match("./index.html")
-        ))
+        .catch(() =>
+          caches.match(request).then((cached) => {
+            if (cached) return cached;
+            if (isJson) {
+              return new Response(
+                JSON.stringify({
+                  status: "unavailable",
+                  error: "Offline and no cached data available."
+                }),
+                {
+                  status: 503,
+                  statusText: "Service Unavailable",
+                  headers: { "Content-Type": "application/json" }
+                }
+              );
+            }
+            return caches.match("./index.html");
+          })
+        )
     );
   }
 });
