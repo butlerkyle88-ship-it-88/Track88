@@ -1,0 +1,38 @@
+[
+  {
+    "symbol": "TECK-B.TO",
+    "name": "Teck Resources Limited",
+    "source": "Market reference quote",
+    "currency": "CAD",
+    "price": null,
+    "daily_change_percent": null,
+    "date": null
+  },
+  {
+    "symbol": "HBM.TO",
+    "name": "Hudbay Minerals Inc.",
+    "source": "Market reference quote",
+    "currency": "CAD",
+    "price": null,
+    "daily_change_percent": null,
+    "date": null
+  },
+  {
+    "symbol": "ZNX.V",
+    "name": "ZincX Resources Corp.",
+    "source": "Market reference quote",
+    "currency": "CAD",
+    "price": null,
+    "daily_change_percent": null,
+    "date": null
+  },
+  {
+    "symbol": "IZN.V",
+    "name": "InZinc Mining Ltd.",
+    "source": "Market reference quote",
+    "currency": "CAD",
+    "price": null,
+    "daily_change_percent": null,
+    "date": null
+  }
+]
