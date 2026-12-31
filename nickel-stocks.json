@@ -1,0 +1,38 @@
+[
+  {
+    "ticker": "GLNCY",
+    "name": "Glencore Plc",
+    "price": 6.40,
+    "currency": "USD",
+    "daily_change_percent": 2.32,
+    "date": "2026-12-30",
+    "source": "OTC daily close"
+  },
+  {
+    "ticker": "VALE",
+    "name": "Vale S.A.",
+    "price": 9.47,
+    "currency": "USD",
+    "daily_change_percent": -1.76,
+    "date": "2026-12-30",
+    "source": "NYSE daily close"
+  },
+  {
+    "ticker": "ERMAY",
+    "name": "Eramet S.A.",
+    "price": 1.76,
+    "currency": "USD",
+    "daily_change_percent": -3.52,
+    "date": "2026-12-30",
+    "source": "OTC daily close"
+  },
+  {
+    "ticker": "NICMF",
+    "name": "Nickel Industries Ltd.",
+    "price": 0.35,
+    "currency": "USD",
+    "daily_change_percent": 0.00,
+    "date": "2026-12-30",
+    "source": "OTC daily close"
+  }
+]
