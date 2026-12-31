@@ -1,0 +1,16 @@
+{
+  "commodity": "Aluminium",
+  "price": 3091.64,
+  "daily_change_percent": 1.01,
+  "currency": "USD",
+  "unit": "tonne",
+  "status": "available",
+  "refresh_failed": false,
+  "date": "2026-11-01",
+  "session_date": "2026-11-01",
+  "source": "IMF via FRED (monthly average)",
+  "source_url": "https://fred.stlouisfed.org/series/PALUMUSDM",
+  "period": "monthly average",
+  "note": "November 2026 monthly benchmark average, not a live quote.",
+  "group": "metals"
+}
