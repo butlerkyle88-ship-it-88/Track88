@@ -246,7 +246,7 @@
         state.rates = {USD:1};
         for (const [code,value] of Object.entries(payload.rates)) if (validPrice(value)) state.rates[code] = value;
         $("rates-date").textContent = "Reference date: " + (payload.date || "Unavailable");
-        $("exchange-rates").innerHTML = '<div class="performance-list">' + Object.keys(state.rates).filter(code => code !== state.currency && validPrice(state.rates[code])).sort().map(code => '<div class="performance-row"><span>1 ' + state.currency + ' to ' + escapeText(code) + '</span><span class="performance-track"><span class="performance-fill" style="width:100%;background:var(--accent)"></span></span><span class="performance-value">' + (1 / state.rates[state.currency] * state.rates[code]).toFixed(code === "JPY" ? 2 : 4) + '</span></div>').join("") + '</div>';
+        $("exchange-rates").innerHTML = '<div class="rate-grid">' + Object.entries(payload.rates).filter(([,value]) => validPrice(value)).map(([code,value]) => '<div class="rate-item"><strong>1 USD = ' + Number(value).toFixed(code === "JPY" ? 2 : 4) + " " + escapeText(code) + '<\/strong><span>' + escapeText(code) + " reference rate</span></div>").join("") + "</div>";
       } catch (error) { $("exchange-rates").innerHTML = '<div class="error-box">' + escapeText(error.message) + "</div>"; }
       renderCrudeStocks();
     }
