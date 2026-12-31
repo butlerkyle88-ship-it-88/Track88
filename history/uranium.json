@@ -18,5 +18,10 @@
     "date": "2026-12-30",
     "price": 29.53,
     "unit": "trust unit"
+  },
+  {
+    "date": "2026-12-31",
+    "price": 29.87,
+    "unit": "trust unit"
   }
 ]
