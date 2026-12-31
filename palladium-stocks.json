@@ -1,0 +1,28 @@
+{
+  "stocks": [
+    {
+      "symbol": "SBSW",
+      "name": "Sibanye Stillwater Ltd",
+      "exchange": "NYSE",
+      "currency": "USD",
+      "price": 7.77,
+      "daily_change_percent": -5.82,
+      "date": "2026-12-31",
+      "source": "NYSE / Market reference",
+      "refresh_failed": false,
+      "notes": "Major PGM producer (palladium, platinum, rhodium)"
+    },
+    {
+      "symbol": "IVN.TO",
+      "name": "Ivanhoe Mines Ltd",
+      "exchange": "TSX",
+      "currency": "CAD",
+      "price": 5.97,
+      "daily_change_percent": -8.99,
+      "date": "2026-12-30",
+      "source": "TSX / Market reference",
+      "refresh_failed": false,
+      "notes": "Diversified miner with Platreef PGM exposure"
+    }
+  ]
+}
