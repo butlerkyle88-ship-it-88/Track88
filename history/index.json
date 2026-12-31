@@ -16,6 +16,11 @@
       "days": 6
     },
     {
+      "name": "Nickel",
+      "slug": "nickel",
+      "days": 0
+    },
+    {
       "name": "WTI Crude Oil",
       "slug": "wti-crude-oil",
       "days": 4
