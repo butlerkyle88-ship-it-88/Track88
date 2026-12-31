@@ -1,0 +1,38 @@
+[
+  {
+    "symbol": "AA",
+    "name": "Alcoa Corporation",
+    "source": "Market reference quote",
+    "currency": "USD",
+    "price": 35.89,
+    "daily_change_percent": -0.47,
+    "date": "2026-12-30"
+  },
+  {
+    "symbol": "CENX",
+    "name": "Century Aluminum",
+    "source": "Market reference quote",
+    "currency": "USD",
+    "price": 27.33,
+    "daily_change_percent": -0.33,
+    "date": "2026-12-30"
+  },
+  {
+    "symbol": "CSTM",
+    "name": "Constellium SE",
+    "source": "Market reference quote",
+    "currency": "USD",
+    "price": 20.92,
+    "daily_change_percent": -3.19,
+    "date": "2026-12-30"
+  },
+  {
+    "symbol": "KALU",
+    "name": "Kaiser Aluminum",
+    "source": "Market reference quote",
+    "currency": "USD",
+    "price": 105.57,
+    "daily_change_percent": -2.27,
+    "date": "2026-12-30"
+  }
+]
