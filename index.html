@@ -24,14 +24,12 @@
     <section class="panel" aria-labelledby="market-heading"><div class="section-heading"><div><p class="eyebrow">Market overview</p><h2 id="market-heading">Core commodities</h2><p class="muted">Precious metals, energy, industrial metals and related market assets.</p></div><span id="refreshed-at" class="section-meta">Waiting for first update…</span></div><div id="commodity-grid" class="commodity-grid" aria-live="polite"></div></section>
     <div class="dashboard-grid">
       <section class="panel" aria-labelledby="performance-heading"><div class="section-heading"><div><p class="eyebrow">Latest available moves</p><h2 id="performance-heading">Commodity sector performance</h2><p class="muted small">Daily benchmark moves from the supplied market files.</p></div></div><div id="performance" class="performance-list"><p class="muted">Loading daily benchmark moves…</p></div></section>
-      <section class="panel" aria-labelledby="gold-stocks-heading"><div class="section-heading"><div><p class="eyebrow">Related equities</p><h2 id="gold-stocks-heading">Gold Mining Stocks</h2><p id="gold-stocks-date" class="muted small">Latest available quotes</p></div></div><div id="gold-stocks" class="stock-list"><p class="muted">Loading latest available quotes…</p></div></section>
-      <section class="panel" aria-labelledby="oil-stocks-heading"><div class="section-heading"><div><p class="eyebrow">Related equities</p><h2 id="oil-stocks-heading">Crude Oil Stocks</h2><p id="oil-stocks-date" class="muted small">Latest available quotes</p></div></div><div id="oil-stocks" class="stock-list"><p class="muted">Loading latest available quotes…</p></div></section>
     </div>
     <section class="panel" aria-labelledby="rates-heading"><div class="section-heading"><div><p class="eyebrow">Reference rates</p><h2 id="rates-heading">Exchange rates</h2></div><span id="rates-date" class="section-meta"></span></div><div id="exchange-rates"><p class="muted">Exchange rates loading…</p></div></section>
     <footer>Market data may be delayed. Prices and watchlists are for research only, not investment advice. Reference prices and uranium-related securities are not physical spot quotes. Verify tickers and company details before trading.</footer>
   </main>
   <dialog id="watchlist-modal" aria-labelledby="watchlist-title"><div class="modal-header"><h2 id="watchlist-title">Related stocks</h2><button id="watchlist-close" class="modal-close" type="button" aria-label="Close watchlist">×</button></div><div id="watchlist-content"></div></dialog>
- <noscript>JavaScript is required to load market data. Enable JavaScript and reload this page.</noscript>
+  <noscript>JavaScript is required to load market data. Enable JavaScript and reload this page.</noscript>
   <script>
   (() => {
     "use strict";
@@ -229,16 +227,6 @@
         if (state.activeStocksFile === file) $("watchlist-content").innerHTML = '<div class="error-box">Could not load stock prices: ' + escapeText(error.message) + "</div>";
       }
     }
-    async function loadGoldStocks() {
-      try {
-        const payload = await getJSON("stock-prices.json");
-        const valid = await hydrateStocksLive(stockRows(payload));
-        if (!valid.length) throw new Error("No gold-stock records were supplied.");
-        $("gold-stocks").innerHTML = valid.map(stock => '<div class="stock-row"><div><strong class="stock-name">' + escapeText(stock.ticker || stock.symbol) + " · " + escapeText(stock.name) + '</strong><span class="stock-description">' + escapeText(stock.source || "Supplied daily close") + '</span></div><div class="stock-quote"><strong>' + money(stock.price,stock.currency || "CAD") + '</strong><br>' + changeHTML(stock.daily_change_percent) + '<br><span class="muted">' + escapeText(stock.date || "Date unavailable") + "</span></div></div>").join("");
-        const dates = valid.map(stock => stock.date).filter(validDate).sort();
-        $("gold-stocks-date").textContent = dates.length ? "Latest supplied session: " + dates.at(-1) : "Latest available quotes";
-      } catch (error) { $("gold-stocks").innerHTML = '<div class="error-box">' + escapeText(error.message) + "</div>"; }
-    }
     async function loadRates() {
       try {
         const payload = await getJSON("exchange-rates.json");
@@ -262,7 +250,7 @@
         configs.forEach((config,index) => state.records.set(config.key,results[index]));
         renderCards();
         renderPerformance();
-        await Promise.all([loadGoldStocks(),loadCrudeStocks()]);
+        await loadCrudeStocks();
         const failures = results.filter(result => !result.data).length + (state.crudeError ? 1 : 0);
         $("connection-status").textContent = failures ? "Update completed with " + failures + " unavailable or failed data source" + (failures === 1 ? "" : "s") + "." : "All supplied market files updated.";
         $("refreshed-at").textContent = "Checked " + new Date().toLocaleString("en-CA",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
@@ -285,7 +273,7 @@
       $("market-status").classList.toggle("open",open);
     }
     $("refresh-button").addEventListener("click",refresh);
-    $("currency-select").addEventListener("change",event => { state.currency = event.target.value; renderCards(); renderCrudeStocks(); loadGoldStocks(); });
+    $("currency-select").addEventListener("change",event => { state.currency = event.target.value; renderCards(); renderCrudeStocks(); });
     $("watchlist-close").addEventListener("click",() => $("watchlist-modal").close());
     $("watchlist-modal").addEventListener("click",event => { if (event.target === $("watchlist-modal")) $("watchlist-modal").close(); });
     updateClock();
