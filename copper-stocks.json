@@ -1,0 +1,19 @@
+{
+    "ticker": "TECK-B.TO",
+    "name": "Teck Resources Limited Cl B",
+    "price": 70.42,
+    "currency": "CAD",
+    "daily_change_percent": 0.38,
+    "date": "2026-12-30",
+    "source": "Yahoo Finance daily close"
+  },
+  {
+    "ticker": "CS.TO",
+    "name": "Capstone Copper Corp",
+    "price": 8.73,
+    "currency": "CAD",
+    "daily_change_percent": 0.29,
+    "date": "2026-12-30",
+    "source": "Yahoo Finance daily close"
+  }
+]
