@@ -250,66 +250,6 @@
     refresh();
   })();
   </script>
- <!-- Crude Oil Stocks Loader -->
-  <script>
-    (function fetchCrudeOil() {
-      const target = document.getElementById("oil-stocks");
-      const dateLabel = document.getElementById("oil-stocks-date");
-      if (!target) return;
-
-      // Tries crude-stocks.json first, falls back to stocks.json
-      async function loadStocks() {
-        const files = ["crude-stocks.json", "stocks.json"];
-        for (const file of files) {
-          try {
-            const res = await fetch(`${file}?t=${Date.now()}`);
-            if (res.ok) return await res.json();
-          } catch (e) {}
-        }
-        throw new Error("Could not find crude stock files");
-      }
-
-      loadStocks()
-        .then(function(data) {
-          const stocks = data.stocks || (Array.isArray(data) ? data : Object.values(data));
-          if (!stocks || !stocks.length) throw new Error("No stocks data");
-
-          if (dateLabel && stocks[0] && stocks[0].date) {
-            dateLabel.textContent = `Latest available quotes (${stocks[0].date})`;
-          }
-
-          let itemsHtml = "";
-          stocks.forEach(function(stock) {
-            const isBad = stock.refresh_failed || stock.price == null;
-            const price = isBad ? "Unavailable" : "$" + Number(stock.price).toFixed(2) + " " + (stock.currency || "CAD");
-            
-            let changeHtml = "";
-            if (!isBad && stock.daily_change_percent != null) {
-              const isPos = stock.daily_change_percent >= 0;
-              const sign = isPos ? "+" : "";
-              const color = isPos ? "#4ade80" : "#f87171";
-              changeHtml = `<span style="color:${color}; font-weight:600; font-size:0.85rem;">${sign}${Number(stock.daily_change_percent).toFixed(2)}%</span>`;
-            }
-
-            itemsHtml += `
-              <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid rgba(255,255,255,0.08);">
-                <div>
-                  <div style="font-weight:600;">${stock.name || stock.symbol}</div>
-                  <div style="font-size:0.8rem; color:#94a3b8;">${stock.symbol || stock.ticker}</div>
-                </div>
-                <div style="text-align:right;">
-                  <div style="font-weight:700;">${price}</div>
-                  <div>${changeHtml}</div>
-                </div>
-              </div>`;
-          });
-
-          target.innerHTML = itemsHtml;
-        })
-        .catch(function(err) {
-          target.innerHTML = '<p class="muted">Unable to load crude oil quotes.</p>';
-        });
-    })();
-  </script>
+ 
 </body>
 </html>
