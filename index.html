@@ -58,25 +58,6 @@
       if (!response.ok) throw new Error(file + " returned HTTP " + response.status);
       return response.json();
     }
-    const LIVE_TTL = 60 * 1000;
-    async function getLive(unit) {
-      const res = await fetch("/api/live?u=" + encodeURIComponent(unit), {cache:"no-store"});
-      if (!res.ok) throw new Error("Live refresh HTTP " + res.status);
-      return res.json();
-    }
-    async function getFx() {
-      const res = await fetch("/api/fx", {cache:"no-store"});
-      if (!res.ok) throw new Error("FX refresh HTTP " + res.status);
-      return res.json();
-    }
-    let liveTimer = null;
-    function scheduleLiveRefresh() {
-      if (liveTimer) clearInterval(liveTimer);
-      liveTimer = setInterval(() => {
-        if (document.visibilityState === "hidden") return;
-        refresh();
-      }, LIVE_TTL);
-    }
     async function fetchLiveQuote(symbol) {
       const res = await fetch("/api/quote?symbol=" + encodeURIComponent(symbol), {cache:"no-store"});
       if (!res.ok) throw new Error("Proxy HTTP " + res.status);
@@ -121,13 +102,6 @@
     }
     async function loadRecord(config) {
       const errors = [];
-      try {
-        const live = await getLive(config.key);
-        if (validPrice(live.price)) {
-          const base = await getJSON(config.files[0]).catch(() => ({}));
-          return {data:{...base,...live,commodity:base.commodity || config.name},error:null,file:config.files[0]};
-        }
-      } catch (error) { errors.push(error.message); }
       for (const file of config.files) {
         try {
           const record = await getJSON(file);
@@ -272,18 +246,6 @@
     }
     async function loadRates() {
       try {
-        const fx = await getFx();
-        if (fx && fx.rates && typeof fx.rates === "object") {
-          state.rates = {USD:1};
-          for (const [code,value] of Object.entries(fx.rates)) if (validPrice(value)) state.rates[code] = value;
-          $("rates-date").textContent = "Reference date: " + (fx.date || "Unavailable");
-          $("exchange-rates").innerHTML = '<div class="rate-grid">' + Object.entries(fx.rates).filter(([,value]) => validPrice(value)).map(([code,value]) => '<div class="rate-item"><strong>1 USD = ' + Number(value).toFixed(code === "JPY" ? 2 : 4) + " " + escapeText(code) + '<\/strong><span>' + escapeText(code) + " reference rate</span></div>").join("") + "</div>";
-          renderCrudeStocks();
-          return;
-        }
-      } catch (error) { /* fall back to exchange-rates.json */ }
-
-      try {
         const payload = await getJSON("exchange-rates.json");
         if (payload.base !== "USD" || !payload.rates || typeof payload.rates !== "object") throw new Error("Exchange-rate data has an unexpected format.");
         state.rates = {USD:1};
@@ -301,11 +263,11 @@
       renderCards();
       try {
         await loadRates();
-        const [results] = await Promise.all([Promise.all(configs.map(loadRecord)),loadCrudeStocks()]);
+        const results = await Promise.all(configs.map(loadRecord));
         configs.forEach((config,index) => state.records.set(config.key,results[index]));
         renderCards();
         renderPerformance();
-        await loadGoldStocks();
+        await Promise.all([loadGoldStocks(),loadCrudeStocks()]);
         const failures = results.filter(result => !result.data).length + (state.crudeError ? 1 : 0);
         $("connection-status").textContent = failures ? "Update completed with " + failures + " unavailable or failed data source" + (failures === 1 ? "." : "s.") : "All supplied commodity and crude-stock prices loaded.";
         $("refreshed-at").textContent = "Checked " + new Intl.DateTimeFormat("en-CA",{dateStyle:"medium",timeStyle:"medium"}).format(new Date());
@@ -332,7 +294,6 @@
     $("watchlist-modal").addEventListener("click",event => { if (event.target === $("watchlist-modal")) $("watchlist-modal").close(); });
     updateClock();
     setInterval(updateClock,60000);
-    scheduleLiveRefresh();
     refresh();
   })();
   </script>
