@@ -44,8 +44,7 @@
       {key:"zinc",name:"Zinc",files:["zinc.json"],unit:"tonne",color:"#86efac",drivers:["Galvanized steel and infrastructure demand","Mine output and smelter treatment charges","Exchange stocks and construction activity"]},
       {key:"cobalt",name:"Cobalt",files:["cobalt.json"],unit:"tonne",color:"#818cf8",drivers:["Battery chemistry and electric-vehicle demand","Copper and nickel by-product supply","Export policy and strategic stockpiling"]},
       {key:"uranium",name:"Uranium · URA ETF proxy",files:["uranium.json"],unit:"ETF share",color:"#a3e635",drivers:["Nuclear reactor requirements and utility contracting","Mine production and secondary supply","Enrichment capacity and energy-security policy"]}
-      {key:"copper",name:"Copper",files:["copper.json"],unit:"pound",color:"#f97316",stocksFile:"copper-stocks.json",drivers:["Construction, manufacturing and grid investment","Mine disruptions and treatment charges","Electrification and global inventory levels"]},
-    ];
+          ];
     const $ = id => document.getElementById(id);
     const state = {records:new Map(),rates:{USD:1},currency:"USD",loading:false,crudeStocks:[],crudeError:null,crudeLoaded:false,crudeLoading:false,crudeRequest:null,activeStocksFile:null,activeCommodity:null};
     const validPrice = value => typeof value === "number" && Number.isFinite(value) && value > 0;
