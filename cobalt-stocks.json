@@ -4,8 +4,8 @@
     "name": "Glencore",
     "source": "Yahoo Finance daily close",
     "currency": "USD",
-    "price": null,
-    "daily_change_percent": null,
+    "price": 12.36,
+    "daily_change_percent": 0.16,
     "date": "2026-12-30"
   },
   {
@@ -13,12 +13,12 @@
     "name": "Vale",
     "source": "Yahoo Finance daily close",
     "currency": "USD",
-    "price": null,
-    "daily_change_percent": null,
+    "price": 9.48,
+    "daily_change_percent": -1.71,
     "date": "2026-12-30"
   },
   {
-    "symbol": "EEM.TO",
+    "symbol": "ELBM.V",
     "name": "Electra Battery Materials",
     "source": "Yahoo Finance daily close",
     "currency": "CAD",
