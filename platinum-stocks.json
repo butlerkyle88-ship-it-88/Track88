@@ -1,0 +1,46 @@
+[
+  {
+    "symbol": "PTM.TO",
+    "name": "Platinum Group Metals Ltd.",
+    "exchange": "TSX",
+    "currency": "CAD",
+    "price": 0.97,
+    "daily_change_percent": 0.0,
+    "market_cap": 124188909,
+    "as_of": "2026-12-30",
+    "notes": "PGM developer/explorer (Waterberg)"
+  },
+  {
+    "symbol": "ELR.TO",
+    "name": "Eastern Platinum Ltd.",
+    "exchange": "TSX",
+    "currency": "CAD",
+    "price": 0.105,
+    "daily_change_percent": -4.55,
+    "market_cap": 21629096,
+    "as_of": "2026-12-30",
+    "notes": "South African PGM producer"
+  },
+  {
+    "symbol": "IVN.TO",
+    "name": "Ivanhoe Mines Ltd.",
+    "exchange": "TSX",
+    "currency": "CAD",
+    "price": 5.97,
+    "daily_change_percent": -2.13,
+    "market_cap": 8516085300,
+    "as_of": "2026-12-30",
+    "notes": "Diversified miner with Platreef PGM exposure"
+  },
+  {
+    "symbol": "SBSW",
+    "name": "Sibanye-Stillwater Ltd.",
+    "exchange": "NYSE",
+    "currency": "USD",
+    "price": 7.77,
+    "daily_change_percent": -0.32,
+    "market_cap": 114647711500,
+    "as_of": "2026-12-31",
+    "notes": "Major global platinum & palladium producer"
+  }
+]
