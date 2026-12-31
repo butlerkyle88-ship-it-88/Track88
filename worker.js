@@ -35,7 +35,7 @@ export default {
       });
     }
 
-    // Everything else serves your static Track88 files (index.html, *.json, etc.)
+    // Everything else serves your static Track88 files (index.html, sw.js, *.json, etc.)
     return env.ASSETS.fetch(request);
   },
 };
