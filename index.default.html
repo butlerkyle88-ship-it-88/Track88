@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <title>88Track88 — Commodity Market Dashboard</title>
+  <link rel="stylesheet" href="theme.css">
+  <style>
+    :root{--bg:#07111f;--panel:#101d2f;--light:#15263b;--border:#263b55;--text:#edf4ff;--muted:#98aac0;--accent:#79a9ff;--positive:#4ade80;--negative:#fb7185;--warning:#fbbf24;--radius:16px;--shadow:0 14px 40px rgba(0,0,0,.24)}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;min-width:320px;background:radial-gradient(circle at 15% 0%,rgba(65,111,180,.16),transparent 32rem),var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.5}button,select{font:inherit}button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}h1,h2,h3,p{margin-top:0}h1{margin-bottom:.25rem;font-size:clamp(2rem,6vw,3.5rem);letter-spacing:-.055em;line-height:1}h2{margin-bottom:.35rem;font-size:clamp(1.2rem,3vw,1.55rem);line-height:1.25}h3{margin-bottom:0;font-size:1.05rem}.skip-link{position:absolute;top:-5rem;left:1rem;z-index:100;padding:.7rem 1rem;background:white;color:#07111f}.skip-link:focus{top:1rem}.site-header{position:sticky;top:0;z-index:50;border-bottom:1px solid rgba(121,169,255,.14);background:rgba(7,17,31,.92);backdrop-filter:blur(10px);transition:transform .22s ease,opacity .22s ease}.site-header.is-hidden{transform:translateY(-100%);opacity:0;pointer-events:none}.header-inner,main{width:min(1440px,calc(100% - 2rem));margin-inline:auto}.header-inner{display:flex;align-items:center;justify-content:space-between;gap:2rem;padding-block:2.2rem}.header-copy{margin-bottom:0;color:var(--muted)}.eyebrow{margin-bottom:.5rem;color:var(--accent);font-size:.72rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase}.status-panel{display:grid;flex-shrink:0;justify-items:end;gap:.5rem;color:var(--muted);font-size:.9rem}.status{display:inline-flex;align-items:center;gap:.5rem;padding:.45rem .75rem;border:1px solid rgba(251,113,133,.28);border-radius:999px;background:rgba(251,113,133,.08);color:#fda4af;font-size:.82rem;font-weight:750}.status:before{width:.52rem;height:.52rem;border-radius:50%;background:var(--negative);content:""}.status.open{border-color:rgba(74,222,128,.28);background:rgba(74,222,128,.08);color:#86efac}.status.open:before{background:var(--positive)}main{padding-block:1.25rem 2rem}.tools{display:flex;align-items:end;flex-wrap:wrap;gap:.75rem;margin-bottom:1.25rem}.currency-label{display:grid;gap:.35rem;color:var(--muted);font-size:.8rem;font-weight:700}select,.button{min-height:42px;border:1px solid var(--border);border-radius:10px;background:var(--panel);color:var(--text)}select{min-width:105px;padding:.55rem 2rem .55rem .75rem}.button{padding:.55rem .9rem;cursor:pointer;font-weight:750}.button:hover:not(:disabled){border-color:var(--accent);background:var(--light)}.button:disabled{opacity:.6;cursor:wait}.button-primary{border-color:rgba(121,169,255,.45);background:rgba(121,169,255,.12);color:#bfd6ff}.connection-status{align-self:center;color:var(--muted);font-size:.82rem}.panel{margin-bottom:1.25rem;padding:clamp(1rem,3vw,1.5rem);border:1px solid rgba(92,126,170,.24);border-radius:var(--radius);background:linear-gradient(145deg,rgba(16,29,47,.98),rgba(11,24,40,.98));box-shadow:var(--shadow)}.section-heading{display:flex;align-items:start;justify-content:space-between;gap:1rem;margin-bottom:1.25rem}.section-heading p:last-child{margin-bottom:0}.section-meta{flex-shrink:0;color:var(--muted);font-size:.78rem;text-align:right}.muted{color:var(--muted)}.small{font-size:.8rem}.commodity-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:1rem}.commodity-card{--card-accent:var(--accent);display:flex;min-width:0;flex-direction:column;gap:.85rem;padding:1.1rem;border:1px solid var(--border);border-top:3px solid var(--card-accent);border-radius:13px;background:rgba(17,33,53,.82)}.card-header{display:flex;align-items:start;justify-content:space-between;gap:.75rem}.card-unit{color:var(--muted);font-size:.74rem;text-align:right}.price{overflow-wrap:anywhere;font-size:clamp(1.55rem,4vw,2rem);font-weight:800;letter-spacing:-.035em;line-height:1.15}.change{font-size:.9rem;font-weight:800}.positive{color:var(--positive)}.negative{color:var(--negative)}.neutral{color:var(--muted)}.drivers{margin:0;padding-left:1.1rem;color:var(--muted);font-size:.8rem}.drivers li+li{margin-top:.3rem}.card-footer{display:flex;align-items:center;justify-content:space-between;gap:.75rem;margin-top:auto;padding-top:.35rem}.card-date{color:var(--muted);font-size:.73rem}.error-box{padding:.75rem;border:1px solid rgba(251,113,133,.25);border-radius:9px;background:rgba(251,113,133,.07);color:#fda4af;font-size:.82rem}.warning-box{padding:.65rem;border:1px solid rgba(251,191,36,.25);border-radius:9px;background:rgba(251,191,36,.06);color:#fde68a;font-size:.78rem}.dashboard-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.25rem}.dashboard-grid .panel{min-width:0}.performance-list,.stock-list{display:grid;gap:.7rem}.performance-row{display:grid;grid-template-columns:minmax(90px,.8fr) minmax(90px,1.4fr) 80px;align-items:center;gap:.75rem;font-size:.85rem}.performance-track{overflow:hidden;height:7px;border-radius:999px;background:#1e324b}.performance-fill{display:block;height:100%;border-radius:inherit;background:var(--positive)}.performance-fill.negative{background:var(--negative)}.performance-value{text-align:right;font-variant-numeric:tabular-nums;font-weight:800}.stock-row,.watchlist-row{padding:.85rem;border:1px solid rgba(92,126,170,.22);border-radius:10px;background:rgba(7,17,31,.38)}.stock-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.75rem}.stock-name{display:block;overflow-wrap:anywhere}.stock-description,.watchlist-row p{margin:.25rem 0 0;color:var(--muted);font-size:.8rem}.stock-quote{flex-shrink:0;text-align:right;font-size:.82rem;font-variant-numeric:tabular-nums}.rate-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.75rem}.rate-item{padding:.8rem;border:1px solid rgba(92,126,170,.22);border-radius:10px;background:rgba(7,17,31,.35)}.rate-item strong,.rate-item span{display:block}.rate-item span{margin-top:.2rem;color:var(--muted);font-size:.78rem}dialog{width:min(680px,calc(100% - 2rem));max-height:min(80vh,760px);padding:0;overflow:auto;border:1px solid var(--border);border-radius:var(--radius);background:var(--panel);color:var(--text);box-shadow:0 28px 90px rgba(0,0,0,.65)}dialog::backdrop{background:rgba(1,7,15,.8);backdrop-filter:blur(4px)}.modal-header{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 1.2rem;border-bottom:1px solid var(--border);background:var(--panel)}.modal-header h2{margin:0}.modal-close{width:40px;height:40px;border:1px solid var(--border);border-radius:50%;background:transparent;color:var(--text);cursor:pointer;font-size:1.5rem;line-height:1}#watchlist-content{display:grid;gap:.75rem;padding:1.2rem}footer{padding:.5rem 0 1rem;color:var(--muted);font-size:.78rem}noscript{display:block;margin:1rem;padding:1rem;border:1px solid var(--negative);background:var(--panel)}
+    .crude-quotes{display:grid;gap:.65rem;padding-top:.85rem;border-top:1px solid var(--border)}.crude-quotes h4{margin:0;font-size:.9rem}.crude-quotes .watchlist-row{padding:.65rem}.crude-quotes .price{margin-top:.35rem;font-size:1.3rem}.crude-quotes .stock-name{font-size:.85rem}.crude-quotes .change{font-size:.8rem}.native-quote{display:block;margin-top:.25rem;color:var(--muted);font-size:.75rem}
+    @media(max-width:800px){.dashboard-grid{grid-template-columns:1fr}.header-inner{align-items:start}}
+    @media(max-width:560px){.header-inner{flex-direction:column;gap:1rem;padding-block:1.5rem}.status-panel{justify-items:start}.section-heading{flex-direction:column}.section-meta{text-align:left}.performance-row{grid-template-columns:minmax(80px,1fr) 74px}.performance-track{display:none}.stock-row{grid-template-columns:1fr}.stock-quote{text-align:left}}
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to market data</a>
+  <header class="site-header"><div class="header-inner"><div><p class="eyebrow">Market intelligence</p><h1>88Track88</h1><p class="header-copy">Commodity prices, sector performance and related market assets.</p></div><div class="status-panel"><span id="market-status" class="status">US market closed</span><time id="local-clock">Loading local time…</time></div></div></header>
+  <main id="main-content">
+    <section class="tools" aria-label="Dashboard controls"><label class="currency-label" for="currency-select">Currency<select id="currency-select"><option>USD</option><option>CAD</option><option>EUR</option><option>GBP</option><option>AUD</option><option>JPY</option></select></label><button id="refresh-button" class="button button-primary" type="button">Refresh data</button><span id="connection-status" class="connection-status" role="status">Loading supplied market data…</span></section>
+    <section class="panel" aria-labelledby="market-heading"><div class="section-heading"><div><p class="eyebrow">Market overview</p><h2 id="market-heading">Core commodities</h2><p class="muted">Precious metals, energy, industrial metals and related market assets.</p></div><span id="refreshed-at" class="section-meta">Waiting for first update…</span></div><div id="commodity-grid" class="commodity-grid" aria-live="polite"></div></section>
+    <div class="dashboard-grid">
+      <section class="panel" aria-labelledby="performance-heading"><div class="section-heading"><div><p class="eyebrow">Latest available moves</p><h2 id="performance-heading">Commodity sector performance</h2><p class="muted small">Daily benchmark moves from the supplied market files.</p></div></div><div id="performance" class="performance-list"><p class="muted">Loading daily benchmark moves…</p></div></section>
+      <section class="panel" aria-labelledby="gold-stocks-heading"><div class="section-heading"><div><p class="eyebrow">Related equities</p><h2 id="gold-stocks-heading">Gold Mining Stocks</h2><p id="gold-stocks-date" class="muted small">Latest available quotes</p></div></div><div id="gold-stocks" class="stock-list"><p class="muted">Loading latest available quotes…</p></div></section>
+    </div>
+    <section class="panel" aria-labelledby="rates-heading"><div class="section-heading"><div><p class="eyebrow">Reference rates</p><h2 id="rates-heading">Exchange rates</h2></div><span id="rates-date" class="section-meta"></span></div><div id="exchange-rates"><p class="muted">Exchange rates loading…</p></div></section>
+    <footer>Market data may be delayed. Prices and watchlists are for research only, not investment advice. Reference prices and uranium-related securities are not physical spot quotes. Verify tickers and company details before trading.</footer>
+  </main>
+  <dialog id="watchlist-modal" aria-labelledby="watchlist-title"><div class="modal-header"><h2 id="watchlist-title">Related stocks</h2><button id="watchlist-close" class="modal-close" type="button" aria-label="Close watchlist">×</button></div><div id="watchlist-content"></div></dialog>
+ <noscript>JavaScript is required to load market data. Enable JavaScript and reload this page.</noscript>
+  <script>
+  (() => {
+    "use strict";
+    const configs = [
+      {key:"gold",name:"Gold",files:["gold.json"],unit:"troy ounce",color:"#f6c453",stocksFile:"gold-stocks.json",drivers:["Real interest rates and US dollar direction","Central-bank purchases and investor flows","Inflation expectations and safe-haven demand"]},
+      {key:"oil",name:"Crude Oil",files:["prices.json","wti-crude-oil.json"],unit:"barrel",color:"#fb923c",stocksFile:"crude-stocks.json",drivers:["OPEC+ supply decisions and global production","Inventories, refining activity and transport demand","Geopolitical disruption and economic growth"]},
+      {key:"gas",name:"Natural Gas",files:["natural-gas.json"],unit:"MMBtu",color:"#60a5fa",stocksFile:"gas-stocks.json",drivers:["Weather-driven heating and cooling demand","Storage levels and LNG export activity","Production, pipelines and regional constraints"]},
+      {key:"copper",name:"Copper",files:["copper.json"],unit:"pound",color:"#f97316",stocksFile:"copper-stocks.json",drivers:["Construction, manufacturing and grid investment","Mine disruptions and treatment charges","Electrification and global inventory levels"]},
+      {key:"nickel",name:"Nickel",files:["nickel.json"],unit:"tonne",color:"#94a3b8",stocksFile:"nickel-stocks.json",drivers:["Stainless-steel and battery demand","Indonesian production and export policy","Exchange inventories and supply growth"]},
+      {key:"platinum",name:"Platinum",files:["platinum.json"],unit:"troy ounce",color:"#a5b4fc",stocksFile:"platinum-stocks.json",drivers:["Autocatalyst and industrial consumption","South African mine supply and power availability","Investment demand and metal substitution"]},
+      {key:"palladium",name:"Palladium",files:["palladium.json"],unit:"troy ounce",color:"#c4b5fd",stocksFile:"palladium-stocks.json",drivers:["Gasoline-vehicle autocatalyst demand","Mine supply and recycling volumes","Substitution with platinum and vehicle electrification"]},
+      {key:"aluminium",name:"Aluminium",files:["aluminium.json"],unit:"tonne",color:"#7dd3fc",stocksFile:"aluminium-stocks.json",drivers:["Transport, packaging and construction demand","Energy costs and smelter operating rates","Trade restrictions and warehouse inventories"]},
+      {key:"zinc",name:"Zinc",files:["zinc.json"],unit:"tonne",color:"#86efac",stocksFile:"zinc-stocks.json",drivers:["Galvanized steel and infrastructure demand","Mine output and smelter treatment charges","Exchange stocks and construction activity"]},
+      {key:"cobalt",name:"Cobalt",files:["cobalt.json"],unit:"tonne",color:"#818cf8",stocksFile:"cobalt-stocks.json",drivers:["Battery chemistry and electric-vehicle demand","Copper and nickel by-product supply","Export policy and strategic stockpiling"]},
+      {key:"uranium",name:"Uranium · URA ETF proxy",files:["uranium.json"],unit:"ETF share",color:"#a3e635",stocksFile:"uranium-stocks.json",drivers:["Nuclear reactor requirements and utility contracting","Mine production and secondary supply","Enrichment capacity and energy-security policy"]}
+    ];
+    const $ = id => document.getElementById(id);
+    const state = {records:new Map(),rates:{USD:1},currency:"USD",loading:false,crudeStocks:[],crudeError:null,crudeLoaded:false,crudeLoading:false,crudeRequest:null,activeStocksFile:null,activeCommodity:null};
+    const validPrice = value => typeof value === "number" && Number.isFinite(value) && value > 0;
+    const validDate = value => typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value + "T00:00:00Z"));
+    const escapeText = value => String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+    async function getJSON(file) {
+      const response = await fetch(file + "?v=" + Date.now(), {cache:"no-store"});
+      if (!response.ok) throw new Error(file + " returned HTTP " + response.status);
+      return response.json();
+    }
+    async function fetchLiveQuote(symbol) {
+      const res = await fetch("/api/quote?symbol=" + encodeURIComponent(symbol), {cache:"no-store"});
+      if (!res.ok) throw new Error("Proxy HTTP " + res.status);
+      const json = await res.json();
+      const result = json && json.chart && json.chart.result && json.chart.result[0];
+      if (!result) throw new Error("No chart data for " + symbol);
+      const meta = result.meta || {};
+      const closes = (result.indicators && result.indicators.quote && result.indicators.quote[0] && result.indicators.quote[0].close) || [];
+      const timestamps = result.timestamp || [];
+      const days = [];
+      for (let i = 0; i < timestamps.length; i++) {
+        const close = closes[i];
+        if (validPrice(close)) {
+          days.push({date:new Date(timestamps[i] * 1000).toISOString().slice(0,10), close});
+        }
+      }
+      if (!days.length) throw new Error("No valid closes for " + symbol);
+      const latest = days[days.length - 1];
+      const prev = days.length >= 2 ? days[days.length - 2] : null;
+      const isCanadian = symbol.endsWith(".TO") || symbol.endsWith(".V");
+      return {
+        symbol,
+        ticker: symbol,
+        price: Number(latest.close.toFixed(2)),
+        currency: meta.currency || (isCanadian ? "CAD" : "USD"),
+        daily_change_percent: prev ? Number((((latest.close - prev.close) / prev.close) * 100).toFixed(2)) : null,
+        date: latest.date,
+        source: "Yahoo Finance live (on load)"
+      };
+    }
+    async function hydrateStocksLive(rows) {
+      return Promise.all(rows.map(async row => {
+        const sym = String(row.symbol || row.ticker || "").trim();
+        if (!sym) return row;
+        try {
+          const live = await fetchLiveQuote(sym);
+          return {...row, ...live, name: row.name || live.name};
+        } catch (error) {
+          return {...row, refresh_failed: false};
+        }
+      }));
+    }
+    async function loadRecord(config) {
+      const errors = [];
+      for (const file of config.files) {
+        try {
+          const record = await getJSON(file);
+          if (!validPrice(record.price)) {
+            if (record.status === "unavailable") throw new Error("No verified price is currently supplied.");
+            throw new Error("The supplied price is missing or invalid.");
+          }
+          return {data:record,error:null,file};
+        } catch (error) { errors.push(error.message); }
+      }
+      return {data:null,error:errors.join(" · "),file:null};
+    }
+    function convert(value, from) {
+      if (!validPrice(value)) return null;
+      if (!from || from === state.currency) return value;
+      if (!validPrice(state.rates[from]) || !validPrice(state.rates[state.currency])) return null;
+      return value / state.rates[from] * state.rates[state.currency];
+    }
+    function formatMoney(value, currency) {
+      return new Intl.NumberFormat("en-CA",{style:"currency",currency,currencyDisplay:"code",minimumFractionDigits:value >= 1 ? 2 : 4,maximumFractionDigits:value >= 1 ? 2 : 4}).format(value);
+    }
+    function money(value, from) {
+      const converted = convert(value,from);
+      return converted === null ? "Price unavailable in " + state.currency : formatMoney(converted,state.currency);
+    }
+    function changeHTML(value) {
+      if (typeof value !== "number" || !Number.isFinite(value)) return '<span class="change neutral">Daily change unavailable</span>';
+      const cls = value > 0 ? "positive" : value < 0 ? "negative" : "neutral";
+      return '<span class="change ' + cls + '">' + (value > 0 ? "+" : "") + value.toFixed(2) + "% daily</span>";
+    }
+    function stockRows(payload) {
+      const container = payload && (payload.stocks ?? payload);
+      const rows = Array.isArray(container) ? container : container && typeof container === "object" ? Object.entries(container).map(([symbol,row]) => row && typeof row === "object" ? {symbol,...row} : null) : [];
+      return rows.filter(row => row && typeof row === "object" && !Array.isArray(row)).map(row => ({...row,price:typeof row.price === "string" && row.price.trim() ? Number(row.price) : row.price}));
+    }
+    function stockHTML(stock) {
+      const symbol = stock.symbol || stock.ticker || "Ticker unavailable";
+      const currency = /^[A-Z]{3}$/.test(stock.currency || "") ? stock.currency : /\.TO$/.test(symbol) ? "CAD" : "USD";
+      let quote = "Price unavailable";
+      let native = "";
+      if (validPrice(stock.price)) {
+        const converted = convert(stock.price,currency);
+        quote = formatMoney(converted === null ? stock.price : converted,converted === null ? currency : state.currency);
+        if (currency !== state.currency) native = '<span class="native-quote">' + (converted === null ? "Currency conversion unavailable; showing original quote: " : "Original quote: ") + formatMoney(stock.price,currency) + "</span>";
+      }
+      const warning = stock.refresh_failed ? '<p class="warning-box">Refresh failed; showing the last supplied quote.</p>' : "";
+      return '<div class="watchlist-row"><strong class="stock-name">' + escapeText(symbol) + " · " + escapeText(stock.name || "Related company") + '</strong><p>' + escapeText(stock.source || "Supplied market quote") + '</p><div class="price">' + quote + "</div>" + native + changeHTML(stock.daily_change_percent) + '<p>Quote date: ' + escapeText(stock.date || "Unavailable") + " · Original currency: " + currency + "</p>" + warning + "</div>";
+    }
+    function crudeStocksHTML() {
+      let content;
+      if (state.crudeStocks.length) {
+        content = state.crudeStocks.map(stockHTML).join("");
+        if (state.crudeError) content = '<p class="warning-box">Stock refresh failed; showing previously loaded quotes. ' + escapeText(state.crudeError) + "</p>" + content;
+      } else if (state.crudeError) {
+        content = '<div class="error-box">Could not load crude stock quotes: ' + escapeText(state.crudeError) + '. Use Refresh data to retry.</div>';
+      } else {
+        content = '<p class="muted small">Loading crude stock quotes…</p>';
+      }
+      return '<section class="crude-quotes" aria-label="Crude oil stock watchlist"><h4>Crude oil stock watchlist</h4><p class="muted small">Latest supplied stock quotes; may be delayed.</p>' + content + "</section>";
+    }
+    function renderCrudeStocks() {
+      const target = $("crude-stock-quotes");
+      if (target) target.innerHTML = crudeStocksHTML();
+      const modal = $("watchlist-modal");
+      if (modal.open && state.activeStocksFile === "crude-stocks.json") $("watchlist-content").innerHTML = crudeStocksHTML();
+    }
+    async function loadCrudeStocks() {
+      if (state.crudeRequest) return state.crudeRequest;
+      state.crudeLoading = true;
+      state.crudeRequest = (async () => {
+        try {
+          const baseRows = stockRows(await getJSON("crude-stocks.json"));
+          if (!baseRows.length) throw new Error("No valid stock quotes were supplied in crude-stocks.json");
+          const rows = await hydrateStocksLive(baseRows);
+          if (!rows.some(row => validPrice(row.price))) throw new Error("No valid stock quotes were supplied in crude-stocks.json");
+          state.crudeStocks = rows;
+          state.crudeError = null;
+          state.crudeLoaded = true;
+        } catch (error) {
+          state.crudeError = error.message;
+        } finally {
+          state.crudeLoading = false;
+          state.crudeRequest = null;
+          renderCrudeStocks();
+        }
+      })();
+      return state.crudeRequest;
+    }
+    function renderCards() {
+      $("commodity-grid").innerHTML = configs.map(config => {
+        const result = state.records.get(config.key) || {data:null,error:"Loading supplied price…"};
+        const d = result.data;
+        const price = d ? money(d.price,d.currency || "USD") : "No price is currently available.";
+        const source = d && d.source ? '<p class="muted small">Source: ' + escapeText(d.source) + "</p>" : "";
+        const unavailable = !d ? '<div class="error-box">' + escapeText(result.error) + "<br>No substitute or estimated price is shown.</div>" : "";
+        const stale = d && Number.isFinite(d.stale_days) && d.stale_days > 1 ? '<div class="warning-box">Delayed reference data: ' + d.stale_days + ' day(s) old. Check the displayed price date.</div>' : "";
+        const retained = d && d.refresh_failed ? '<div class="warning-box">The latest refresh failed. This is the last supplied valid quote.</div>' : "";
+        const note = config.key === "uranium" ? '<p class="muted small">This record represents one URA ETF share, not a physical uranium spot price.</p>' : "";
+        const watchlist = config.stocksFile ? '<button class="button stock-button" type="button" data-stock-file="' + config.stocksFile + '" data-commodity="' + config.name + '">Watchlist</button>' : '<span class="muted small">Reference quote</span>';
+        const quotes = "";
+        return '<article class="commodity-card" style="--card-accent:' + config.color + '"><div class="card-header"><h3>' + config.name + '</h3><span class="card-unit">' + config.unit + '</span></div><div class="price">' + price + "</div>" + (d ? changeHTML(d.daily_change_percent) : "") + stale + retained + unavailable + source + note + '<ul class="drivers">' + config.drivers.map(x => "<li>" + x + "</li>").join("") + '</ul><div class="card-footer"><time class="card-date">' + (d && validDate(d.date) ? d.date : "Data unavailable") + "</time>" + watchlist + "</div>" + quotes + "</article>";
+      }).join("");
+      document.querySelectorAll(".stock-button").forEach(button => button.addEventListener("click", () => openStocks(button.dataset.stockFile,button.dataset.commodity)));
+    }
+    function renderPerformance() {
+      const rows = configs.map(config => ({name:config.name,value:state.records.get(config.key)?.data?.daily_change_percent})).filter(row => Number.isFinite(row.value)).sort((a,b) => b.value-a.value);
+      if (!rows.length) { $("performance").innerHTML = '<p class="muted">No daily benchmark changes are available.</p>'; return; }
+      const max = Math.max(...rows.map(row => Math.abs(row.value)),.01);
+      $("performance").innerHTML = rows.map(row => '<div class="performance-row"><span>' + row.name + '</span><span class="performance-track"><span class="performance-fill ' + (row.value < 0 ? "negative" : "") + '" style="width:' + Math.max(2,Math.abs(row.value)/max*100) + '%"></span></span><span class="performance-value ' + (row.value > 0 ? "positive" : row.value < 0 ? "negative" : "neutral") + '">' + (row.value > 0 ? "+" : "") + row.value.toFixed(2) + "%</span></div>").join("");
+    }
+    async function openStocks(file, commodity) {
+      const modal = $("watchlist-modal");
+      state.activeStocksFile = file;
+      state.activeCommodity = commodity;
+      $("watchlist-title").textContent = commodity + " · Related stocks";
+      $("watchlist-content").innerHTML = '<p class="muted">Loading related stock prices…</p>';
+      if (!modal.open) modal.showModal();
+      if (file === "crude-stocks.json") {
+        renderCrudeStocks();
+        await loadCrudeStocks();
+        return;
+      }
+      try {
+        const baseStocks = stockRows(await getJSON(file));
+        if (!baseStocks.length) throw new Error("No stock records were supplied.");
+        if (state.activeStocksFile === file) $("watchlist-content").innerHTML = baseStocks.map(stockHTML).join("");
+        const stocks = await hydrateStocksLive(baseStocks);
+        if (state.activeStocksFile === file) $("watchlist-content").innerHTML = stocks.map(stockHTML).join("");
+      } catch (error) {
+        if (state.activeStocksFile === file) $("watchlist-content").innerHTML = '<div class="error-box">Could not load stock prices: ' + escapeText(error.message) + "</div>";
+      }
+    }
+    async function loadGoldStocks() {
+      try {
+        const payload = await getJSON("stock-prices.json");
+        const valid = await hydrateStocksLive(stockRows(payload));
+        if (!valid.length) throw new Error("No gold-stock records were supplied.");
+        $("gold-stocks").innerHTML = valid.map(stock => '<div class="stock-row"><div><strong class="stock-name">' + escapeText(stock.ticker || stock.symbol) + " · " + escapeText(stock.name) + '</strong><span class="stock-description">' + escapeText(stock.source || "Supplied daily close") + '</span></div><div class="stock-quote"><strong>' + money(stock.price,stock.currency || "CAD") + '</strong><br>' + changeHTML(stock.daily_change_percent) + '<br><span class="muted">' + escapeText(stock.date || "Date unavailable") + "</span></div></div>").join("");
+        const dates = valid.map(stock => stock.date).filter(validDate).sort();
+        $("gold-stocks-date").textContent = dates.length ? "Latest supplied session: " + dates.at(-1) : "Latest available quotes";
+      } catch (error) { $("gold-stocks").innerHTML = '<div class="error-box">' + escapeText(error.message) + "</div>"; }
+    }
+    async function loadRates() {
+      try {
+        const payload = await getJSON("exchange-rates.json");
+        if (payload.base !== "USD" || !payload.rates || typeof payload.rates !== "object") throw new Error("Exchange-rate data has an unexpected format.");
+        state.rates = {USD:1};
+        for (const [code,value] of Object.entries(payload.rates)) if (validPrice(value)) state.rates[code] = value;
+        $("rates-date").textContent = "Reference date: " + (payload.date || "Unavailable");
+        $("exchange-rates").innerHTML = '<div class="rate-grid">' + Object.entries(payload.rates).filter(([,value]) => validPrice(value)).map(([code,value]) => '<div class="rate-item"><strong>1 USD = ' + Number(value).toFixed(code === "JPY" ? 2 : 4) + " " + escapeText(code) + '<\/strong><span>' + escapeText(code) + " reference rate</span></div>").join("") + "</div>";
+      } catch (error) { $("exchange-rates").innerHTML = '<div class="error-box">' + escapeText(error.message) + "</div>"; }
+      renderCrudeStocks();
+    }
+    async function refresh() {
+      if (state.loading) return;
+      state.loading = true;
+      $("refresh-button").disabled = true;
+      $("connection-status").textContent = "Refreshing supplied market data…";
+      renderCards();
+      try {
+        await loadRates();
+        const results = await Promise.all(configs.map(loadRecord));
+        configs.forEach((config,index) => state.records.set(config.key,results[index]));
+        renderCards();
+        renderPerformance();
+        await Promise.all([loadGoldStocks(),loadCrudeStocks()]);
+        const failures = results.filter(result => !result.data).length + (state.crudeError ? 1 : 0);
+        $("connection-status").textContent = failures ? "Update completed with " + failures + " unavailable or failed data source" + (failures === 1 ? "." : "s.") : "All supplied commodity and crude-stock prices loaded.";
+        $("refreshed-at").textContent = "Checked " + new Intl.DateTimeFormat("en-CA",{dateStyle:"medium",timeStyle:"medium"}).format(new Date());
+      } catch (error) {
+        $("connection-status").textContent = "Update error: " + error.message;
+      } finally {
+        state.loading = false;
+        $("refresh-button").disabled = false;
+      }
+    }
+    function updateClock() {
+      const now = new Date();
+      $("local-clock").textContent = new Intl.DateTimeFormat("en-CA",{weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}).format(now);
+      const parts = new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",weekday:"short",hour:"numeric",hourCycle:"h23"}).formatToParts(now);
+      const weekday = parts.find(part => part.type === "weekday")?.value;
+      const hour = Number(parts.find(part => part.type === "hour")?.value);
+      const open = !["Sat","Sun"].includes(weekday) && hour >= 9 && hour < 16;
+      $("market-status").textContent = open ? "US market may be open" : "US market closed";
+      $("market-status").classList.toggle("open",open);
+    }
+    $("refresh-button").addEventListener("click",refresh);
+    $("currency-select").addEventListener("change",event => { state.currency = event.target.value; renderCards(); renderCrudeStocks(); loadGoldStocks(); });
+    $("watchlist-close").addEventListener("click",() => $("watchlist-modal").close());
+    $("watchlist-modal").addEventListener("click",event => { if (event.target === $("watchlist-modal")) $("watchlist-modal").close(); });
+    updateClock();
+    setInterval(updateClock,60000);
+    (() => {
+      const header = document.querySelector(".site-header");
+      if (!header) return;
+      let lastY = window.scrollY;
+      let ticking = false;
+      const update = () => {
+        const y = window.scrollY;
+        if (y < 80) header.classList.remove("is-hidden");
+        else if (y > lastY + 6) header.classList.add("is-hidden");
+        else if (y < lastY - 6) header.classList.remove("is-hidden");
+        lastY = y;
+        ticking = false;
+      };
+      window.addEventListener("scroll", () => {
+        if (ticking) return;
+        ticking = true;
+        window.requestAnimationFrame(update);
+      }, {passive:true});
+    })();
+    refresh();
+  })();
+  </script>
+<script src="dashboard-fix.js"></script>
+</body>
+</html>
