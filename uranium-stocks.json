@@ -1,0 +1,56 @@
+[
+  {
+    "symbol": "CCO.TO",
+    "name": "Cameco Corporation",
+    "source": "Yahoo Finance daily close",
+    "currency": "CAD",
+    "price": 94.51,
+    "daily_change_percent": -1.14,
+    "date": "2026-12-30"
+  },
+  {
+    "symbol": "NXE.TO",
+    "name": "NexGen Energy Ltd.",
+    "source": "Yahoo Finance daily close",
+    "currency": "CAD",
+    "price": 10.55,
+    "daily_change_percent": 0.0,
+    "date": "2026-12-30"
+  },
+  {
+    "symbol": "DML.TO",
+    "name": "Denison Mines Corp.",
+    "source": "Yahoo Finance daily close",
+    "currency": "CAD",
+    "price": 2.77,
+    "daily_change_percent": -3.15,
+    "date": "2026-12-30"
+  },
+  {
+    "symbol": "EFR.TO",
+    "name": "Energy Fuels Inc.",
+    "source": "Yahoo Finance daily close",
+    "currency": "CAD",
+    "price": 9.50,
+    "daily_change_percent": -1.14,
+    "date": "2026-12-30"
+  },
+  {
+    "symbol": "UEC",
+    "name": "Uranium Energy Corp.",
+    "source": "Yahoo Finance daily close",
+    "currency": "USD",
+    "price": 5.74,
+    "daily_change_percent": 0.0,
+    "date": "2026-12-30"
+  },
+  {
+    "symbol": "PDN.TO",
+    "name": "Paladin Energy Ltd.",
+    "source": "Yahoo Finance daily close",
+    "currency": "CAD",
+    "price": 6.82,
+    "daily_change_percent": 0.29,
+    "date": "2026-12-24"
+  }
+]
