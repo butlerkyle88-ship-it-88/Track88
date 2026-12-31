@@ -1,38 +1,11 @@
-[
-  {
-    "symbol": "TECK-B.TO",
-    "name": "Teck Resources Limited",
-    "source": "Market reference quote",
-    "currency": "CAD",
-    "price": null,
-    "daily_change_percent": null,
-    "date": null
-  },
-  {
-    "symbol": "HBM.TO",
-    "name": "Hudbay Minerals Inc.",
-    "source": "Market reference quote",
-    "currency": "CAD",
-    "price": null,
-    "daily_change_percent": null,
-    "date": null
-  },
-  {
-    "symbol": "ZNX.V",
-    "name": "ZincX Resources Corp.",
-    "source": "Market reference quote",
-    "currency": "CAD",
-    "price": null,
-    "daily_change_percent": null,
-    "date": null
-  },
-  {
-    "symbol": "IZN.V",
-    "name": "InZinc Mining Ltd.",
-    "source": "Market reference quote",
-    "currency": "CAD",
-    "price": null,
-    "daily_change_percent": null,
-    "date": null
-  }
-]
+{
+  "commodity": "Zinc",
+  "price": 3659.95,
+  "currency": "USD",
+  "unit": "tonne",
+  "daily_change_percent": 1.69,
+  "status": "ok",
+  "source": "Trading Economics / LME zinc reference",
+  "group": "metals",
+  "date": "2026-12-31"
+}
