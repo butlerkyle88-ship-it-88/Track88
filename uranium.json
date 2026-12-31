@@ -1,11 +1,11 @@
 {
-  "previous_date": "2026-12-29",
-  "ticker": "URA",
-  "name": "Global X Uranium ETF",
+  "commodity": "Uranium · URA ETF proxy",
   "price": 29.53,
   "currency": "USD",
+  "unit": "ETF share",
   "daily_change_percent": -1.99,
-  "date": "2026-12-30",
-  "source": "Sprott Physical Uranium Trust",
-  "unit": "trust unit"
+  "status": "ok",
+  "source": "Global X Uranium ETF (URA) — Yahoo Finance",
+  "group": "energy",
+  "date": "2026-12-31"
 }
