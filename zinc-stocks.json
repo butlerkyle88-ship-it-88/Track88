@@ -6,7 +6,7 @@
     "currency": "CAD",
     "price": 69.68,
     "daily_change_percent": -0.67,
-    "date": "2026-12-30"
+    "date": "2026-12-31"
   },
   {
     "symbol": "HBM.TO",
@@ -15,6 +15,6 @@
     "currency": "CAD",
     "price": 26.06,
     "daily_change_percent": -1.14,
-    "date": "2026-12-30"
+    "date": "2026-12-31"
   }
 ]
