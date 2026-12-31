@@ -1,6 +1,6 @@
 {
   "commodity": "Copper",
-  "price": 6.0929999351501465,
+  "price": 6.067500114440918,
   "currency": "USD",
   "unit": "lb",
   "date": "2026-12-31",
@@ -14,7 +14,7 @@
     "source_url": "https://icsg.org/",
     "report_note": "See linked industry report for periodic data."
   },
-  "daily_change_percent": 12.1583,
+  "daily_change_percent": 11.6889,
   "change_date": "2026-12-31",
   "previous_date": "2026-12-30",
   "change_source": "Yahoo Finance futures benchmark",
