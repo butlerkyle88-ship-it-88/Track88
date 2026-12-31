@@ -3,32 +3,32 @@
     {
       "symbol": "CNQ.TO",
       "name": "Canadian Natural Resources",
-      "price": 67.46,
+      "price": 67.44,
       "currency": "CAD",
       "date": "2026-12-31",
       "source": "Yahoo Finance",
       "refresh_failed": false,
-      "daily_change_percent": 0.9654
+      "daily_change_percent": 0.943
     },
     {
       "symbol": "SU.TO",
       "name": "Suncor Energy",
-      "price": 99.35,
+      "price": 99.43,
       "currency": "CAD",
       "date": "2026-12-31",
       "source": "Yahoo Finance",
       "refresh_failed": false,
-      "daily_change_percent": 0.5058
+      "daily_change_percent": 0.5817
     },
     {
       "symbol": "CVE.TO",
       "name": "Cenovus Energy",
-      "price": 38.43,
+      "price": 38.49,
       "currency": "CAD",
       "date": "2026-12-31",
       "source": "Yahoo Finance",
       "refresh_failed": false,
-      "daily_change_percent": 0.9721
+      "daily_change_percent": 1.1298
     }
   ]
 }
