@@ -1,6 +1,6 @@
 {
   "commodity": "Natural Gas",
-  "price": 2.7269999980926514,
+  "price": 2.7139999866485596,
   "currency": "USD",
   "unit": "MMBtu",
   "date": "2026-12-31",
@@ -13,7 +13,7 @@
     "metrics": [],
     "source_url": "https://www.eia.gov/naturalgas/storage/"
   },
-  "daily_change_percent": -0.7642,
+  "daily_change_percent": -1.2373,
   "change_date": "2026-12-31",
   "previous_date": "2026-12-30",
   "change_source": "Yahoo Finance futures benchmark",
