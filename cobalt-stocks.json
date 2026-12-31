@@ -1,0 +1,29 @@
+[
+  {
+    "symbol": "GLNCY",
+    "name": "Glencore",
+    "source": "Yahoo Finance daily close",
+    "currency": "USD",
+    "price": null,
+    "daily_change_percent": null,
+    "date": "2026-12-30"
+  },
+  {
+    "symbol": "VALE",
+    "name": "Vale",
+    "source": "Yahoo Finance daily close",
+    "currency": "USD",
+    "price": null,
+    "daily_change_percent": null,
+    "date": "2026-12-30"
+  },
+  {
+    "symbol": "EEM.TO",
+    "name": "Electra Battery Materials",
+    "source": "Yahoo Finance daily close",
+    "currency": "CAD",
+    "price": null,
+    "daily_change_percent": null,
+    "date": "2026-12-30"
+  }
+]
