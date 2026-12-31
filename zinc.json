@@ -1,9 +1,11 @@
 {
   "commodity": "Zinc",
-  "price": null,
+  "price": 3660.00,
   "currency": "USD",
   "unit": "tonne",
-  "status": "unavailable",
-  "source": null,
-  "group": "metals"
+  "daily_change_percent": -0.97,
+  "status": "ok",
+  "source": "Westmetall / LME zinc cash-settlement",
+  "group": "metals",
+  "date": "2026-12-30"
 }
