@@ -49,6 +49,16 @@
       "name": "Aluminium",
       "slug": "aluminium",
       "days": 2
+    },
+    {
+      "name": "Zinc",
+      "slug": "zinc",
+      "days": 1
+    },
+    {
+      "name": "Cobalt",
+      "slug": "cobalt",
+      "days": 1
     }
   ]
 }
