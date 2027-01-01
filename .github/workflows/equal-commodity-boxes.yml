@@ -1,0 +1,88 @@
+name: Equal commodity boxes
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/equal-commodity-boxes.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Prepare layout change
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('index.html')
+          s=p.read_bytes()
+          assert s.count(b'</head>')==1 and b'commodity-grid' in s and b'commodity-card' in s
+          if b'id="equal-boxes88"' not in s:
+              css=b'''<style id="equal-boxes88">
+          body main .commodity-grid { grid-auto-rows: 1fr; align-items: stretch; }
+          body main .commodity-grid > .commodity-card { align-self: stretch; box-sizing: border-box; min-width: 0; width: 100%; height: auto; }
+          </style>
+          '''
+              p.write_bytes(s.replace(b'</head>',css+b'</head>'))
+          PY
+          git diff -- index.html > "$RUNNER_TEMP/boxes.patch"
+      - name: Measure visible cards in Chromium
+        run: |
+          npm install --prefix "$RUNNER_TEMP/browser" playwright@1.56.1
+          "$RUNNER_TEMP/browser/node_modules/.bin/playwright" install chromium
+          python3 -m http.server 8144 --bind 127.0.0.1 >/dev/null 2>&1 &
+          export NODE_PATH="$RUNNER_TEMP/browser/node_modules"
+          node <<'JS'
+          const {chromium}=require('playwright');
+          (async()=>{
+            const browser=await chromium.launch();
+            try {
+              for(const width of [1366,768,390]){
+                const page=await browser.newPage({viewport:{width,height:900}});
+                await page.goto('http://127.0.0.1:8144/',{waitUntil:'domcontentloaded'});
+                for(const name of ['Metals','Energy','Agriculture']){
+                  const link=page.locator('#market-nav a').filter({hasText:new RegExp(name,'i')}).first();
+                  await link.click({timeout:8000});
+                  const cards=page.locator('.commodity-grid > .commodity-card:visible');
+                  await cards.nth(1).waitFor({timeout:12000});
+                  await page.evaluate(()=>document.fonts.ready);
+                  await page.waitForTimeout(1200);
+                  const sizes=await cards.evaluateAll(items=>items.map(el=>{const {width,height}=el.getBoundingClientRect();return {width,height}}));
+                  console.log(width,name,sizes);
+                  if(sizes.length<2 || sizes.some(s=>s.height<50 || s.width<50 || Math.abs(s.height-sizes[0].height)>1 || Math.abs(s.width-sizes[0].width)>1)) throw Error('Unequal or missing cards');
+                }
+                await page.close();
+              }
+            } finally {await browser.close()}
+          })().catch(e=>{console.error(e);process.exit(1)});
+          JS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: checked-css
+          path: ${{ runner.temp }}/boxes.patch
+  apply:
+    needs: check
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/download-artifact@v4
+        with:
+          name: checked-css
+          path: ${{ runner.temp }}
+      - name: Apply only to unchanged homepage
+        run: |
+          test -s "$RUNNER_TEMP/boxes.patch" || exit 0
+          git apply --index --include=index.html "$RUNNER_TEMP/boxes.patch"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Stretch commodity cards equally across all rows' -- index.html
+          git push origin HEAD:main
