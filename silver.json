@@ -14,11 +14,12 @@
     "source_url": "https://silverinstitute.org/silver-supply-demand/",
     "report_note": "See linked industry report for periodic data."
   },
-  "updated_at": "2027-01-01T19:46:29Z",
+  "updated_at": "2027-01-01T20:41:29Z",
   "daily_change_percent": 5.3831,
   "change_date": "2026-12-31",
   "previous_date": "2026-12-30",
   "change_source": "Yahoo Finance futures benchmark",
+  "change_period": "daily",
   "stale_days": 0,
   "session_date": "2026-12-31"
 }
