@@ -37,7 +37,7 @@ jobs:
               assert q['currency']=='USD' and q['unit'].strip() and q['source'].strip(), name
               assert math.isfinite(q['price']) and q['price']>0, name
               age=(dt.datetime.now(dt.timezone.utc).date()-dt.date.fromisoformat(q['date'][:10])).days
-              limit=100 if name in ('Tin','Uranium') else 10
+              limit=100 if name in ('Cobalt','Tin','Uranium') else 10
               assert 0<=age<=limit, f'{name}: quote age {age} days'
               if q.get('refresh_failed'):
                   print(f'::warning::{name}: last valid quote, refresh failed')

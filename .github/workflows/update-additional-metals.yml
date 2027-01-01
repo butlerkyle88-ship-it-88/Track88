@@ -156,6 +156,7 @@ jobs:
           feeds = [
               (('aluminium.json', 'aluminum.json'), lambda n, s: monthly(n, s, 'tonne'), 'Aluminium', 'PALUMUSDM'),
               (('zinc.json',), lambda n, s: monthly(n, s, 'tonne'), 'Zinc', 'PZINCUSDM'),
+              (('cobalt.json',), lambda n, s: monthly(n, s, 'tonne'), 'Cobalt', 'PCOBALTUSDM'),
               (('platinum.json',), spot, 'Platinum', 'XPT'),
               (('palladium.json',), spot, 'Palladium', 'XPD'),
           ]
