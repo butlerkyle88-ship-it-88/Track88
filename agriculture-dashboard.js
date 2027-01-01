@@ -46,7 +46,7 @@
       item.append(node('strong','stock-name',ticker),node('p','',companies[ticker]));
       list.append(item);
     }
-    card.append(header,quote,move,note,node('div','muted small',drivers),date,list);
+    card.append(header,quote,move,note,node('strong','driver-heading88','Market drivers'),node('div','muted small driver-text88',drivers),date,list);
     grid.append(card);
     return {key,name,symbol,quote,move,note,date};
   });

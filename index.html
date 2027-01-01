@@ -44,7 +44,12 @@ main .dashboard-grid{grid-template-columns:minmax(0,1fr)}
 body main .commodity-grid { grid-auto-rows: 1fr; align-items: stretch; }
 body main .commodity-grid > .commodity-card { align-self: stretch; box-sizing: border-box; min-width: 0; width: 100%; height: auto; }
 </style>
-</head>
+<style id="visible-drivers88">
+body main .commodity-grid{grid-auto-rows:1fr;align-items:stretch}
+body main .commodity-grid>.commodity-card{min-width:0;height:auto;max-height:none;align-self:stretch;box-sizing:border-box}
+body main .commodity-card .driver-heading88{display:block;margin:.65rem 0 .25rem;font-size:.9rem;line-height:1.4}
+body main .commodity-card .driver-text88{display:block;white-space:normal;overflow-wrap:anywhere;overflow:visible;max-height:none;height:auto;line-height:1.5;margin-block:0 .75rem}
+</style></head>
 <body>
   <a class="skip-link" href="#main-content">Skip to market data</a>
   <header class="site-header"><div class="header-inner"><div><p class="eyebrow">Market intelligence</p><h1>88Track88</h1><p class="header-copy">Commodity prices, sector performance and related market assets.</p></div><div class="status-panel"><span id="market-status" class="status">US market closed</span><time id="local-clock">Loading local time…</time></div></div></header>
@@ -328,7 +333,7 @@ body main .commodity-grid > .commodity-card { align-self: stretch; box-sizing: b
     refresh();
   })();
   </script>
-  <script src="agriculture-dashboard.js?v=optionA"></script>
+  <script src="agriculture-dashboard.js?v=drivers88-1"></script>
 <script>
 (()=>{
 const q=s=>document.querySelector(s), main=q('main'), header=q('.header-inner'), core=q('#commodity-grid').closest('section'), ag=q('#agriculture'), tools=q('.tools');
@@ -364,7 +369,7 @@ function apply(f){
   panels.hidden=perf.hidden && rates.hidden;
   if(!core.hidden) q('#market-heading').textContent=f;
   links.forEach((link,i)=>{if(views[i]===f) link.setAttribute('aria-current','page'); else link.removeAttribute('aria-current')});
-for(const card of main.querySelectorAll('.commodity-card')){const h=card.querySelector('h3'),name=h.textContent.split(' ·')[0].trim(),energy=/oil|gas|uranium/i.test(name);card.hidden=core.contains(card)&&f!==(energy?'Energy':'Metals');if(h.dataset.icon)continue;h.dataset.icon=icons[name]||name.slice(0,2);const list=card.querySelector('.drivers');if(list){const d=document.createElement('details');d.innerHTML='<summary>Market drivers</summary>';list.before(d);d.append(list)}const b=card.querySelector('.stock-button');if(b)b.textContent='Related stocks →';spark(card,({'Crude Oil':'oil','Natural Gas':'gas'})[name]||name.toLowerCase())}}
+for(const card of main.querySelectorAll('.commodity-card')){const h=card.querySelector('h3'),name=h.textContent.split(' ·')[0].trim(),energy=/oil|gas|uranium/i.test(name);card.hidden=core.contains(card)&&f!==(energy?'Energy':'Metals');if(h.dataset.icon)continue;h.dataset.icon=icons[name]||name.slice(0,2);const list=card.querySelector('.drivers');if(list){const d=document.createElement('strong');d.className='driver-heading88';d.textContent='Market drivers';list.before(d);list.classList.add('driver-text88');}const b=card.querySelector('.stock-button');if(b)b.textContent='Related stocks →';spark(card,({'Crude Oil':'oil','Natural Gas':'gas'})[name]||name.toLowerCase())}}
 function route(){
   const hash=location.hash.slice(1);
   const key=hash.replace(/^view-/,'').replace(/-heading$/,'');
