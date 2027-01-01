@@ -5,11 +5,11 @@
   "unit": "troy ounce",
   "status": "available",
   "refresh_failed": false,
-  "date": "2026-12-31",
-  "session_date": "2026-12-31",
-  "updated_at": "2026-12-31T23:40:30+00:00",
+  "date": "2027-01-01",
+  "session_date": "2027-01-01",
+  "updated_at": "2027-01-01T00:07:30+00:00",
   "stale_days": 0,
   "source": "Gold-API spot",
   "group": "metals",
-  "daily_change_percent": 2.75
+  "daily_change_percent": 0.0
 }
