@@ -117,3 +117,10 @@
   setInterval(refresh,3600000);
   refresh();
 })();
+
+// Data reliability badges and market-hours correction (Priority #1).
+(() => {
+  const script = document.createElement('script');
+  script.src = 'data-reliability.js';
+  document.head.append(script);
+})();
