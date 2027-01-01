@@ -58,12 +58,12 @@ def fetch_from_westmetall():
     daily_change = (
         ((latest_price - prev_price) / prev_price) * 100
         if prev_price and prev_price > 0
-        else 0.0
+        else None
     )
     return latest_price, daily_change, "Westmetall / LME Nickel Cash-Settlement"
 
 
-def fetch_from_trading_economics(prev_price):
+def fetch_from_trading_economics():
     """Fallback: fetch Nickel reference price from Trading Economics."""
     url = "https://tradingeconomics.com/commodity/nickel"
     resp = requests.get(url, headers=HEADERS, timeout=20)
@@ -78,32 +78,27 @@ def fetch_from_trading_economics(prev_price):
         raise RuntimeError("Could not parse Nickel price from Trading Economics.")
 
     price = float(match.group(1).replace(",", ""))
-    daily_change = (
-        ((price - prev_price) / prev_price) * 100
-        if isinstance(prev_price, (int, float)) and prev_price > 0
-        else 0.0
-    )
-    return price, daily_change, "Trading Economics / LME nickel reference"
+    return price, None, "Trading Economics / LME nickel reference"
 
 
 def main():
     today = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")
     existing = load_existing()
-    prev_price = existing.get("price")
-
     data = None
     errors = []
 
     for fetcher in (
         fetch_from_westmetall,
-        lambda: fetch_from_trading_economics(prev_price),
+        fetch_from_trading_economics,
     ):
         try:
             price, daily_change, source = fetcher()
             data = {
                 "commodity": "Nickel",
                 "price": round(price, 2),
-                "daily_change_percent": round(daily_change, 2),
+                "daily_change_percent": (
+                    round(daily_change, 2) if daily_change is not None else None
+                ),
                 "currency": "USD",
                 "unit": "tonne",
                 "status": "available",
@@ -114,9 +109,14 @@ def main():
                 "stale_days": 0,
                 "session_date": today,
             }
+            change_label = (
+                f"{daily_change:+.2f}%"
+                if daily_change is not None
+                else "daily change unavailable"
+            )
             print(
                 f"Updated nickel.json from {source}: "
-                f"{data['price']} USD/tonne ({data['daily_change_percent']:+.2f}%)"
+                f"{data['price']} USD/tonne ({change_label})"
             )
             break
         except Exception as exc:

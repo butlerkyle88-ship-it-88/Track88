@@ -157,10 +157,11 @@ body main .commodity-card .driver-text88{display:block;white-space:normal;overfl
       const converted = convert(value,from);
       return converted === null ? "Price unavailable in " + state.currency : formatMoney(converted,state.currency);
     }
-    function changeHTML(value) {
-      if (typeof value !== "number" || !Number.isFinite(value)) return '<span class="change neutral">Daily change unavailable</span>';
+    function changeHTML(value, period = "daily") {
+      const label = period === "monthly" ? "Monthly" : "Daily";
+      if (typeof value !== "number" || !Number.isFinite(value)) return '<span class="change neutral">' + label + ' change unavailable</span>';
       const cls = value > 0 ? "positive" : value < 0 ? "negative" : "neutral";
-      return '<span class="change ' + cls + '">' + (value > 0 ? "+" : "") + value.toFixed(2) + "% daily</span>";
+      return '<span class="change ' + cls + '">' + (value > 0 ? "+" : "") + value.toFixed(2) + "% " + period + '</span>';
     }
     function stockRows(payload) {
       const container = payload && (payload.stocks ?? payload);
@@ -222,20 +223,25 @@ body main .commodity-card .driver-text88{display:block;white-space:normal;overfl
       $("commodity-grid").innerHTML = configs.map(config => {
         const result = state.records.get(config.key) || {data:null,error:"Loading supplied price…"};
         const d = result.data;
+        const period = d && (d.change_period === "monthly" || d.period === "monthly average") ? "monthly" : "daily";
         const price = d ? money(d.price,d.currency || "USD") : "No price is currently available.";
         const source = d && d.source ? '<p class="muted small">Source: ' + escapeText(d.source) + "</p>" : "";
         const unavailable = !d ? '<div class="error-box">' + escapeText(result.error) + "<br>No substitute or estimated price is shown.</div>" : "";
-        const stale = d && Number.isFinite(d.stale_days) && d.stale_days > 1 ? '<div class="warning-box">Delayed reference data: ' + d.stale_days + ' day(s) old. Check the displayed price date.</div>' : "";
+        const quoteAge = d && validDate(d.date) ? Math.floor((Date.now() - Date.parse(d.date + "T00:00:00Z")) / 86400000) : null;
+        const ages = [d && d.stale_days,quoteAge].filter(Number.isFinite);
+        const age = ages.length ? Math.max(...ages) : null;
+        const staleLimit = period === "monthly" ? 62 : 1;
+        const stale = d && Number.isFinite(age) && age > staleLimit ? '<div class="warning-box">Delayed reference data: ' + age + ' day(s) old. Check the displayed price date.</div>' : "";
         const retained = d && d.refresh_failed ? '<div class="warning-box">The latest refresh failed. This is the last supplied valid quote.</div>' : "";
         const note = config.key === "uranium" ? '<p class="muted small">This record represents one URA ETF share, not a physical uranium spot price.</p>' : "";
         const watchlist = config.stocksFile ? '<button class="button stock-button" type="button" data-stock-file="' + config.stocksFile + '" data-commodity="' + config.name + '">Watchlist</button>' : '<span class="muted small">Reference quote</span>';
         const quotes = "";
-        return '<article class="commodity-card" style="--card-accent:' + config.color + '"><div class="card-header"><h3>' + config.name + '</h3><span class="card-unit">' + config.unit + '</span></div><div class="price">' + price + "</div>" + (d ? changeHTML(d.daily_change_percent) : "") + stale + retained + unavailable + source + note + '<ul class="drivers">' + config.drivers.map(x => "<li>" + x + "</li>").join("") + '</ul><div class="card-footer"><time class="card-date">' + (d && validDate(d.date) ? d.date : "Data unavailable") + "</time>" + watchlist + "</div>" + quotes + "</article>";
+        return '<article class="commodity-card" style="--card-accent:' + config.color + '"><div class="card-header"><h3>' + config.name + '</h3><span class="card-unit">' + config.unit + '</span></div><div class="price">' + price + "</div>" + (d ? changeHTML(d.daily_change_percent,period) : "") + stale + retained + unavailable + source + note + '<ul class="drivers">' + config.drivers.map(x => "<li>" + x + "</li>").join("") + '</ul><div class="card-footer"><time class="card-date">' + (d && validDate(d.date) ? d.date : "Data unavailable") + "</time>" + watchlist + "</div>" + quotes + "</article>";
       }).join("");
       document.querySelectorAll(".stock-button").forEach(button => button.addEventListener("click", () => openStocks(button.dataset.stockFile,button.dataset.commodity)));
     }
     function renderPerformance() {
-      const rows = configs.map(config => ({name:config.name,value:state.records.get(config.key)?.data?.daily_change_percent})).filter(row => Number.isFinite(row.value)).sort((a,b) => b.value-a.value);
+      const rows = configs.map(config => ({name:config.name,value:state.records.get(config.key)?.data?.daily_change_percent,period:state.records.get(config.key)?.data?.change_period})).filter(row => row.period !== "monthly" && Number.isFinite(row.value)).sort((a,b) => b.value-a.value);
       if (!rows.length) { $("performance").innerHTML = '<p class="muted">No daily benchmark changes are available.</p>'; return; }
       const max = Math.max(...rows.map(row => Math.abs(row.value)),.01);
       $("performance").innerHTML = rows.map(row => '<div class="performance-row"><span>' + row.name + '</span><span class="performance-track"><span class="performance-fill ' + (row.value < 0 ? "negative" : "") + '" style="width:' + Math.max(2,Math.abs(row.value)/max*100) + '%"></span></span><span class="performance-value ' + (row.value > 0 ? "positive" : row.value < 0 ? "negative" : "neutral") + '">' + (row.value > 0 ? "+" : "") + row.value.toFixed(2) + "%</span></div>").join("");

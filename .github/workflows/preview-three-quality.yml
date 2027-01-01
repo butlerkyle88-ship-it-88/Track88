@@ -99,7 +99,7 @@ jobs:
                         let card;
                         for(let el of nodes){while(el && el!==document.body){if(/Market drivers/i.test(el.innerText)&&/Related stocks/i.test(el.innerText)&& (el.innerText.match(/Related stocks/gi)||[]).length===1){card=el;break}el=el.parentElement}if(card)break}
                         if(!card)throw Error('Cannot isolate '+name);
-                        const delta=[...card.querySelectorAll('*')].reverse().find(e=>/^[+−-]?[0-9.,]+%\s*daily$/i.test(e.innerText?.trim()||''));
+                        const delta=[...card.querySelectorAll('*')].reverse().find(e=>/^(?:[+−-]?[0-9.,]+%\s*daily|daily change unavailable)$/i.test(e.innerText?.trim()||''));
                         if(!delta)throw Error('Daily label not found: '+name);
                         card.dataset.review=name;
                         const box=document.createElement('div');box.className='review-info';

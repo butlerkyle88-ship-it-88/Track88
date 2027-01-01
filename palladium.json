@@ -11,5 +11,5 @@
   "stale_days": 0,
   "source": "Gold-API spot",
   "group": "metals",
-  "daily_change_percent": 0.0
+  "daily_change_percent": null
 }
