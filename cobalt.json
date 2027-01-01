@@ -3,7 +3,7 @@
   "price": 49585.00,
   "currency": "USD",
   "unit": "tonne",
-  "daily_change_percent": 0.00,
+  "daily_change_percent": null,
   "status": "ok",
   "source": "Trading Economics / LME cobalt reference",
   "group": "metals",

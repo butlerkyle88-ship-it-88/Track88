@@ -115,6 +115,7 @@ jobs:
                   'daily_change_percent': compute_change_pct(price, prev_price),
                   'currency': 'USD',
                   'unit': unit,
+                  'change_period': 'monthly',
                   'status': 'available',
                   'refresh_failed': False,
                   'date': day.isoformat(),
@@ -140,6 +141,7 @@ jobs:
                   'price': round(price, 2),
                   'currency': 'USD',
                   'unit': 'troy ounce',
+                  'daily_change_percent': None,
                   'status': 'available',
                   'refresh_failed': False,
                   'date': day.isoformat(),
@@ -172,9 +174,7 @@ jobs:
                           previous = None
                           try:
                               previous = json.loads(path.read_text(encoding='utf-8'))
-                              prev_price = valid_price(previous['price'])
-                              if record.get('daily_change_percent') is None:
-                                  record['daily_change_percent'] = compute_change_pct(record['price'], prev_price)
+                              valid_price(previous['price'])
                               if valid_date(previous['date']) > valid_date(record['date']):
                                   continue
                               if record.get('updated_at') and previous.get('updated_at'):

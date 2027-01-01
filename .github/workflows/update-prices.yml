@@ -123,7 +123,8 @@ jobs:
                   ),
                   'change_date': current_date,
                   'previous_date': previous_date,
-                  'change_source': source
+                  'change_source': source,
+                  'change_period': 'daily'
               })
 
           def save(filename, record):
