@@ -3,12 +3,12 @@
     {
       "name": "Gold",
       "slug": "gold",
-      "days": 5
+      "days": 6
     },
     {
       "name": "Silver",
       "slug": "silver",
-      "days": 5
+      "days": 6
     },
     {
       "name": "Copper",
@@ -38,12 +38,12 @@
     {
       "name": "Platinum",
       "slug": "platinum",
-      "days": 2
+      "days": 3
     },
     {
       "name": "Palladium",
       "slug": "palladium",
-      "days": 2
+      "days": 3
     },
     {
       "name": "Aluminium",

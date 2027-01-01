@@ -9,6 +9,6 @@
   "source": "Trading Economics / LME nickel reference",
   "group": "metals",
   "refresh_failed": true,
-  "stale_days": 0,
+  "stale_days": 1,
   "session_date": "2026-12-31"
 }

@@ -17,6 +17,6 @@
   "change_date": "2026-12-31",
   "previous_date": "2026-12-30",
   "change_source": "Yahoo Finance futures benchmark",
-  "stale_days": 0,
+  "stale_days": 1,
   "session_date": "2026-12-31"
 }

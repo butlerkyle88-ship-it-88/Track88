@@ -8,5 +8,10 @@
     "date": "2026-12-31",
     "price": 926.5,
     "unit": "troy ounce"
+  },
+  {
+    "date": "2027-01-01",
+    "price": 952.0,
+    "unit": "troy ounce"
   }
 ]
