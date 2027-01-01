@@ -1,0 +1,113 @@
+name: Show market drivers
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/show-market-drivers.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Prepare candidate locally
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p=Path('index.html'); s=p.read_text()
+          a=Path('agriculture-dashboard.js'); js=a.read_text()
+          def once(text,old,new):
+              if text.count(old)!=1: raise SystemExit('Unexpected template: '+old)
+              return text.replace(old,new)
+          pattern=r'''const\s+d\s*=\s*document\.createElement\(['"]details['"]\);\s*d\.innerHTML\s*=\s*['"]<summary>Market drivers</summary>['"];\s*list\.before\(d\);\s*d\.append\(list\)'''
+          s,n=re.subn(pattern,"const d=document.createElement('strong');d.className='driver-heading88';d.textContent='Market drivers';list.before(d);list.classList.add('driver-text88');",s)
+          if n!=1: raise SystemExit('Expected exactly one driver dropdown')
+          js=once(js,"node('div','muted small',drivers)","node('strong','driver-heading88','Market drivers'),node('div','muted small driver-text88',drivers)")
+          s,n=re.subn(r'''(src=["']agriculture-dashboard\.js)(?:\?[^"']*)?(["'])''',r'\g<1>?v=drivers88-1\g<2>',s)
+          if n!=1: raise SystemExit('Unexpected agriculture reference')
+          s=once(s,'</head>','''<style id="visible-drivers88">
+          body main .commodity-grid{grid-auto-rows:1fr;align-items:stretch}
+          body main .commodity-grid>.commodity-card{min-width:0;height:auto;max-height:none;align-self:stretch;box-sizing:border-box}
+          body main .commodity-card .driver-heading88{display:block;margin:.65rem 0 .25rem;font-size:.9rem;line-height:1.4}
+          body main .commodity-card .driver-text88{display:block;white-space:normal;overflow-wrap:anywhere;overflow:visible;max-height:none;height:auto;line-height:1.5;margin-block:0 .75rem}
+          </style></head>''')
+          p.write_text(s); a.write_text(js)
+          PY
+          git diff --check
+          mkdir -p "$RUNNER_TEMP/candidate"
+          cp index.html agriculture-dashboard.js "$RUNNER_TEMP/candidate/"
+      - name: Test desktop, tablet and phone
+        run: |
+          set -euo pipefail
+          npm install --prefix "$RUNNER_TEMP/browser" --ignore-scripts playwright-core@1.56.1
+          export NODE_PATH="$RUNNER_TEMP/browser/node_modules" CHROME="$(which google-chrome)"
+          python3 -m http.server 8787 --bind 127.0.0.1 >"$RUNNER_TEMP/server.log" 2>&1 &
+          trap 'kill $!' EXIT
+          sleep 1
+          node <<'JS'
+          const {chromium}=require('playwright-core');
+          const assert=require('node:assert/strict');
+          (async()=>{
+            const browser=await chromium.launch({executablePath:process.env.CHROME});
+            try {for(const width of [1440,820,375]){
+              const page=await browser.newPage({viewport:{width,height:900},serviceWorkers:'block'});
+              const errors=[];page.on('pageerror',e=>errors.push(e.message));
+              await page.goto('http://127.0.0.1:8787/',{waitUntil:'domcontentloaded'});
+              await page.waitForSelector('.commodity-card .driver-heading88',{state:'attached'});
+              for(const [name,count] of [['Metals',8],['Energy',3],['Agriculture',3],['Metals',8]]){
+                const link=page.locator('#market-nav a:visible, .filters88 button:visible, #market-nav button:visible').filter({hasText:new RegExp(name,'i')}).first();
+                await link.click({timeout:10000});
+                const cards=page.locator('.commodity-grid > .commodity-card:visible');
+                await cards.nth(count-1).waitFor({timeout:12000});
+                await page.evaluate(()=>document.fonts.ready);await page.waitForTimeout(1200);
+                const result=await cards.evaluateAll(nodes=>nodes.map(card=>{
+                  const box=card.getBoundingClientRect(),title=card.querySelector('h3').textContent.trim();
+                  const shown=el=>{const r=el.getBoundingClientRect();return el.checkVisibility({checkOpacity:true,checkVisibilityCSS:true}) && r.height>0 && r.width>0 && r.bottom<=box.bottom+1 && r.right<=box.right+1 && r.left>=box.left-1 && el.scrollHeight<=el.clientHeight+2 && el.scrollWidth<=el.clientWidth+2};
+                  const h=card.querySelectorAll('.driver-heading88'),d=card.querySelectorAll('.driver-text88');
+                  return {title,width:box.width,height:box.height,ok:h.length===1 && h[0].innerText.trim()==='Market drivers' && shown(h[0]) && d.length===1 && shown(d[0]) && !d[0].closest('details') && d[0].innerText.trim().length>15 && [...d[0].querySelectorAll('li')].every(shown) && card.scrollHeight<=card.clientHeight+2 && card.scrollWidth<=card.clientWidth+2 && !!card.querySelector('.stock-button,details summary')};
+                }));
+                console.log(width,name,result);assert.equal(result.length,count);
+                assert(result.every(x=>x.ok && x.width>50 && Math.abs(x.width-result[0].width)<=1 && Math.abs(x.height-result[0].height)<=1));
+                assert(result.some(x=>x.title.includes({Metals:'Gold',Energy:'Gas',Agriculture:'Corn'}[name])));
+              }
+              assert.deepEqual(errors,[]);await page.close();
+            }} finally {await browser.close()}
+          })().catch(e=>{console.error(e);process.exit(1)});
+          JS
+          cmp index.html "$RUNNER_TEMP/candidate/index.html"
+          cmp agriculture-dashboard.js "$RUNNER_TEMP/candidate/agriculture-dashboard.js"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tested-driver-files
+          path: ${{ runner.temp }}/candidate/
+          retention-days: 1
+  apply:
+    needs: test
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/download-artifact@v4
+        with:
+          name: tested-driver-files
+          path: ${{ runner.temp }}/tested
+      - name: Apply only tested files if dashboard has not changed
+        run: |
+          set -euo pipefail
+          git fetch --depth=1 origin "$GITHUB_SHA"
+          git diff --exit-code "$GITHUB_SHA" HEAD -- index.html agriculture-dashboard.js theme.css dashboard-fix.js
+          cp "$RUNNER_TEMP/tested/index.html" index.html
+          cp "$RUNNER_TEMP/tested/agriculture-dashboard.js" agriculture-dashboard.js
+          git add -- index.html agriculture-dashboard.js
+          git diff --cached --check
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Keep market drivers visible on Metals, Energy and Agriculture cards'
+          git push origin HEAD:main
