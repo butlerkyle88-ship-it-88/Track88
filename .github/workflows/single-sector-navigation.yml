@@ -1,0 +1,119 @@
+name: Single sector navigation
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/single-sector-navigation.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  install:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare navigation locally
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          p=Path('index.html')
+          s=p.read_text()
+          assert 'id="option-a"' in s and 'single-sector88' not in s
+          def splice(start,end,new):
+              global s
+              a=s.index(start); b=s.index(end,a)
+              s=s[:a]+new+s[b:]
+          splice('const filters=document.createElement(', 'const icons=', '''const views=['Metals','Energy','Agriculture','Performance','Exchange rates'];
+          const keys=['metals','energy','agriculture','performance','rates'];
+          const panels=q('.dashboard-grid'), perf=q('#performance-heading').closest('section'), rates=q('#rates-heading').closest('section');
+          const news=nav.querySelector('a[href="news.html"]');
+          const links=views.map((label,i)=>{
+            const link=document.createElement('a'); link.textContent=label; link.href='#view-'+keys[i];
+            return link;
+          });
+          nav.replaceChildren(...links,news);
+          let active='Metals';
+          ''')
+          splice('function apply(f){','for(const card of main.querySelectorAll(','''function apply(f){
+            active=f;
+            core.hidden=f!=='Metals' && f!=='Energy';
+            if(ag) ag.hidden=f!=='Agriculture';
+            perf.hidden=f!=='Performance'; rates.hidden=f!=='Exchange rates';
+            panels.hidden=perf.hidden && rates.hidden;
+            if(!core.hidden) q('#market-heading').textContent=f;
+            links.forEach((link,i)=>{if(views[i]===f) link.setAttribute('aria-current','page'); else link.removeAttribute('aria-current')});
+          ''')
+          s=s.replace("core.contains(card)&&f!=='All'&&f!==",'core.contains(card)&&f!==')
+          splice("for(const f of ['All','Metals'", 'new MutationObserver(()=>apply(active))', '''function route(){
+            const hash=location.hash.slice(1);
+            const key=hash.replace(/^view-/,'').replace(/-heading$/,'');
+            apply(views[keys.indexOf(key)] || 'Metals');
+          }
+          window.addEventListener('hashchange',route);
+          window.addEventListener('popstate',route);
+          links.forEach(link=>link.addEventListener('click',event=>{
+            if(event.ctrlKey||event.metaKey||event.altKey||event.shiftKey||event.button!==0)return;
+            event.preventDefault();
+            if(location.hash!==link.hash)window.history.pushState(null,'',link.hash);
+            route(); window.scrollTo(0,0);
+          }));
+          ''')
+          old="apply(location.hash==='#agriculture'?'Agriculture':'All');"
+          assert old in s
+          s=s.replace(old,'route();')
+          s=s.replace('</head>', '''<style id="single-sector88">
+          #market-nav{gap:4px 14px;flex-wrap:wrap;overflow:visible;max-width:100%}
+          #market-nav a:not(.button){padding:12px 3px;border-bottom:2px solid transparent}
+          #market-nav a[aria-current]{color:#f2c476;border-bottom-color:#f2c476;font-weight:700}
+          main .dashboard-grid{grid-template-columns:minmax(0,1fr)}
+          @media(max-width:600px){#market-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;text-align:center;white-space:normal}#market-nav a,#market-nav .button{display:grid;place-items:center;padding:6px 2px;min-height:44px;font-size:13px;overflow-wrap:anywhere}}
+          </style></head>''')
+          p.write_text(s)
+          PY
+      - name: Test desktop and phone before committing
+        run: |
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+          python -m http.server 8754 --bind 127.0.0.1 >/tmp/sector-server.log 2>&1 &
+          python - <<'PY'
+          from playwright.sync_api import sync_playwright
+          with sync_playwright() as pw:
+              browser=pw.chromium.launch()
+              for width in [1366,375]:
+                  page=browser.new_page(viewport={'width':width,'height':820})
+                  errors=[]
+                  page.on('pageerror',lambda e:errors.append(str(e)))
+                  page.goto('http://127.0.0.1:8754/',wait_until='networkidle')
+                  def check(key):
+                      assert page.locator('#market-nav [aria-current]').get_attribute('href')=='#view-'+key
+                      visible=[page.locator(x).is_visible() for x in ['#commodity-grid','#agriculture','#performance-heading','#rates-heading']]
+                      assert visible==[key in ['metals','energy'],key=='agriculture',key=='performance',key=='rates'],(key,visible)
+                      names=[x.split('·')[0].strip() for x in page.locator('main .commodity-card:visible h3').all_text_contents()]
+                      energy={'Natural Gas','Crude Oil','Uranium'}
+                      if key=='metals': assert 'Gold' in names and not energy.intersection(names),names
+                      elif key=='energy': assert set(names)==energy,names
+                      elif key=='agriculture': assert set(names)=={'Corn','Wheat','Soybeans'},names
+                      else: assert not names,names
+                      assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
+                  check('metals')
+                  for key in ['energy','agriculture','performance','rates','metals']:
+                      page.locator('#market-nav a[href="#view-'+key+'"]').click()
+                      check(key)
+                      page.select_option('#currency-select','CAD')
+                      check(key)
+                      page.select_option('#currency-select','USD')
+                  page.go_back(); check('rates')
+                  assert page.locator('#market-nav a[href="news.html"]').is_visible()
+                  assert not errors,errors
+                  print(width,'passed')
+                  page.close()
+              browser.close()
+          PY
+      - name: Publish only tested homepage to main
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html
+          git commit -m 'Show one market section at a time with Metals as the default'
+          git push origin HEAD:main
