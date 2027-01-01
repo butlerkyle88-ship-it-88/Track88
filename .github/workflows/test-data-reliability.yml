@@ -38,13 +38,18 @@ jobs:
           const BASE = 'http://127.0.0.1:8799/';
           const LABELS = ['Delayed', 'Last available', 'Unavailable', 'Unverified'];
           const failures = [];
+          let section = '';
           const report = line => {
             console.log(line);
             fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, line + '\n');
           };
           const check = (ok, name, detail = '') => {
             report('- ' + (ok ? 'PASS' : 'FAIL') + ': ' + name + (ok || !detail ? '' : ' (' + detail + ')'));
-            if (!ok) failures.push(name);
+            if (!ok) {
+              failures.push(name);
+              const note = section + ' | ' + name + (detail ? ' | ' + detail : '');
+              console.log('::error::' + note.replace(/%/g, '%25').replace(/\r/g, '%0D').replace(/\n/g, '%0A'));
+            }
           };
           const read = page => page.evaluate(() => [...document.querySelectorAll('.commodity-card')].map(card => ({
             name: card.querySelector('h3')?.textContent.trim() || '?',
@@ -52,6 +57,7 @@ jobs:
             badges: [...card.querySelectorAll('.reliability88')].map(b => b.textContent.trim())
           })));
           const prices = cards => JSON.stringify(cards.map(c => [c.name, c.price]).sort());
+          const changed = (before, after) => 'before ' + prices(before) + ' after ' + prices(after);
           const loaded = page => page.waitForFunction(() => {
             const cards = [...document.querySelectorAll('.commodity-card')];
             return document.querySelector('#commodity-grid .commodity-card') &&
@@ -72,6 +78,7 @@ jobs:
           const missing = cards => cards.filter(c => c.badges.length !== 1).map(c => c.name).join(', ');
 
           async function layout(browser, label, width, height) {
+            section = label;
             report('\n## ' + label + ' (' + width + ' px)');
             const options = { viewport: { width, height }, serviceWorkers: 'block' };
 
@@ -95,7 +102,7 @@ jobs:
             const cards = await read(page);
             check(!missing(cards), 'Every card has exactly one badge', missing(cards));
             check(cards.every(c => c.badges.every(b => LABELS.includes(b))), 'Badge labels are valid');
-            check(prices(before) === prices(cards), 'Prices are identical with and without badges');
+            check(prices(before) === prices(cards), 'Prices are identical with and without badges', changed(before, cards));
             report('\n| Card | Price | Badge |\n| --- | --- | --- |');
             for (const c of cards) report('| ' + [c.name, c.price, c.badges.join(', ') || 'none'].join(' | ') + ' |');
             report('');
@@ -106,22 +113,31 @@ jobs:
               const result = await page.evaluate(() => {
                 const shown = [...document.querySelectorAll('.commodity-card')].filter(c => c.getBoundingClientRect().height > 0);
                 const heights = shown.map(c => c.getBoundingClientRect().height);
+                const title = c => c.querySelector('h3')?.textContent.trim() || '?';
+                const inside = c => {
+                  const b = c.querySelector('.reliability88');
+                  if (!b) return false;
+                  const r = b.getBoundingClientRect(), o = c.getBoundingClientRect();
+                  return r.width > 0 && r.height > 0 && r.left >= o.left && r.right <= o.right && r.top >= o.top && r.bottom <= o.bottom;
+                };
+                const wide = [...document.querySelectorAll('body *')]
+                  .filter(e => e.getBoundingClientRect().right > innerWidth + 1)
+                  .slice(0, 6)
+                  .map(e => e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + [...e.classList].map(c => '.' + c).join('') + ' right=' + Math.round(e.getBoundingClientRect().right));
                 return {
                   count: shown.length,
                   even: Math.max(...heights) - Math.min(...heights) <= 2,
-                  inside: shown.every(c => {
-                    const b = c.querySelector('.reliability88');
-                    if (!b) return false;
-                    const r = b.getBoundingClientRect(), o = c.getBoundingClientRect();
-                    return r.width > 0 && r.height > 0 && r.left >= o.left && r.right <= o.right && r.top >= o.top && r.bottom <= o.bottom;
-                  }),
-                  fits: document.documentElement.scrollWidth <= innerWidth + 1
+                  inside: shown.every(inside),
+                  fits: document.documentElement.scrollWidth <= innerWidth + 1,
+                  heightDetail: shown.map((c, i) => title(c) + ' ' + Math.round(heights[i]) + 'px').join(', '),
+                  insideDetail: shown.filter(c => !inside(c)).map(title).join(', '),
+                  fitDetail: 'page ' + document.documentElement.scrollWidth + 'px, screen ' + innerWidth + 'px; ' + wide.join(', ')
                 };
               });
               check(result.count > 0, view + ': cards are visible');
-              check(result.inside, view + ': badges are visible inside their cards');
-              check(result.even, view + ': cards are equal height');
-              check(result.fits, view + ': no sideways scrolling');
+              check(result.inside, view + ': badges are visible inside their cards', result.insideDetail);
+              check(result.even, view + ': cards are equal height', result.heightDetail);
+              check(result.fits, view + ': no sideways scrolling', result.fitDetail);
               await page.screenshot({ path: process.env.SHOTS + '/' + label.toLowerCase() + '-' + view + '.png', fullPage: true });
             }
 
@@ -131,11 +147,12 @@ jobs:
             const cad = await read(page);
             const priced = cad.filter(c => /\d/.test(c.price));
             check(priced.length > 0 && priced.every(c => c.price.includes('CAD')), 'Prices switch to CAD',
-              priced.filter(c => !c.price.includes('CAD')).map(c => c.name).join(', '));
+              priced.filter(c => !c.price.includes('CAD')).map(c => c.name + ' ' + c.price).join(', '));
             check(!missing(cad), 'Badges remain after switching currency', missing(cad));
             await page.locator('#currency-select').selectOption('USD');
             await page.waitForTimeout(1500);
-            check(prices(await read(page)) === prices(cards), 'Switching back to USD restores the same prices');
+            const usd = await read(page);
+            check(prices(usd) === prices(cards), 'Switching back to USD restores the same prices', changed(cards, usd));
 
             await page.locator('#refresh-button').click();
             await page.waitForTimeout(2500);
@@ -143,12 +160,13 @@ jobs:
             await badged(page);
             const refreshed = await read(page);
             check(!missing(refreshed), 'Badges remain after refresh', missing(refreshed));
-            check(prices(refreshed) === prices(cards), 'Refresh keeps the same prices from the same files');
+            check(prices(refreshed) === prices(cards), 'Refresh keeps the same prices from the same files', changed(cards, refreshed));
             check(errors.length === 0, 'No JavaScript errors', errors.join('; ').slice(0, 300));
             await page.close();
           }
 
           async function marketHours(browser) {
+            section = 'Market hours';
             report('\n## Market-hours label');
             const cases = [
               ['2027-01-01T15:00:00Z', "US market closed · New Year's Day", "New Year's Day"],
@@ -175,7 +193,7 @@ jobs:
           (async () => {
             const browser = await chromium.launch({ channel: 'chrome' });
             const run = async (name, task) => {
-              try { await task(); } catch (e) { check(false, name + ' test completed', e.message.split('\n')[0]); }
+              try { await task(); } catch (e) { check(false, name + ' test completed', e.message.split('\n').slice(0, 6).join(' / ')); }
             };
             try {
               await run('Desktop', () => layout(browser, 'Desktop', 1440, 900));
