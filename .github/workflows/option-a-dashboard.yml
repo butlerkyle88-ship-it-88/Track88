@@ -1,0 +1,159 @@
+name: Option A dashboard
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/option-a-dashboard.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: track88-option-a
+jobs:
+  verify-and-apply:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 100
+          persist-credentials: false
+      - name: Prepare candidate without replacing the market engine
+        shell: bash
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD:index.html)" = 59651956ac86b6a50c4ca089d44a8ff57b255465
+          echo "Recovery point: $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+          python3 - <<'PY'
+          from pathlib import Path
+          import subprocess as sp, json, re, math
+          page=Path('index.html'); html=page.read_text()
+          ag=Path('agriculture-dashboard.js')
+          if sp.run(['node','--check',str(ag)],capture_output=True).returncode:
+              text=ag.read_text(); marker='async function read(path)'
+              assert text.count(marker)==1
+              ag.write_text(text.replace(marker,'}\n'+marker))
+          sp.run(['node','--check',str(ag)],check=True)
+          # Use actual dated records, never synthetic points or a benchmark percent applied to spot.
+          history={}
+          def git(*args): return sp.check_output(['git',*args],text=True)
+          files=dict(re.findall(r'key:"([^"]+)",name:"[^"]+",files:\["([^"]+)"',html))
+          for key,file in [*files.items(),('grains','agriculture.json')]:
+              for rev in git('log','-40','--format=%H','--',file).split():
+                  try: raw=json.loads(git('show',rev+':'+file))
+                  except (ValueError,sp.CalledProcessError): continue
+                  for k,d in (raw.items() if key=='grains' and isinstance(raw,dict) else [(key,raw)]):
+                      if not isinstance(d,dict) or not isinstance(raw,dict): continue
+                      now=json.loads(Path(file).read_text()) if Path(file).exists() else {}
+                      if key=='grains': now=now.get(k,{})
+                      if not isinstance(now,dict) or any(d.get(x)!=now.get(x) for x in ['source','currency','symbol','unit','commodity']): continue
+                      day=d.get('date'); p=d.get('price')
+                      if re.fullmatch(r'\d{4}-\d\d-\d\d',str(day)) and isinstance(p,(int,float)) and math.isfinite(p) and p>0 and not d.get('refresh_failed'):
+                          history.setdefault(k,{}).setdefault(day,p)
+          css='''<style id="option-a">
+          html:root{--bg:#0b1016;--panel:#161f2b;--light:#18222e;--border:#283444;--text:#f1f5fa;--muted:#a6b4c5;--accent:#f2c476;--positive:#5ce0b4;--negative:#ff9192;--shadow:none;scroll-padding-top:18px}
+          html body{background:#0b1016;color:var(--text);font:15px/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+          body .site-header{background:#101720;border-bottom:1px solid #27313d;position:static;transform:none!important;opacity:1!important;pointer-events:auto!important}
+          body .header-inner,body main{width:min(1116px,calc(100% - 44px));margin:auto}
+          body .header-inner{min-height:76px;padding:12px 0;display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:14px}
+          .header-inner h1{margin:0;font:800 24px system-ui;letter-spacing:-1px}.header-inner b{color:var(--accent)}
+          #market-nav,.filters88,.hero88{display:flex;align-items:center;gap:20px;flex-wrap:wrap}#market-nav a{font-size:14px;color:#b5c1d1;text-decoration:none;padding:10px 0}#market-nav a:hover{color:var(--accent)}
+          body .button,body select,#market-nav .button{font:500 13px system-ui;min-height:38px;padding:9px 13px;color:var(--text);border:1px solid #344151;background:#18222e;border-radius:9px;cursor:pointer}
+          body .button[aria-pressed=true],body .button:hover:not(:disabled){background:#26241f;color:#f5ce8b;border-color:#e6bb74}
+          .hero88{justify-content:space-between;margin:10px 0 16px}.hero88 h2{font-size:clamp(27px,4vw,40px);letter-spacing:-1.4px;margin:5px 0}.hero88 p{margin:0;font-size:13px;color:var(--muted)}.hero88 .eyebrow{color:var(--accent);font-size:11px}.filters88{gap:7px}.tools{align-items:center;gap:10px;margin-bottom:26px}.tools .connection-status{flex:1 1 180px}.tools #refresh-button{order:2}
+          body .panel,body .commodity-card{background:linear-gradient(125deg,#161f2b,#111922);border:1px solid #283444;border-radius:16px;box-shadow:none;padding:19px;min-width:0;overflow-wrap:anywhere}
+          main .market88,main #agriculture{background:none;border:0;padding:0;margin:0 0 32px}main [hidden]{display:none!important}main h2{font-size:20px;letter-spacing:-.4px}.section-heading{margin-bottom:15px;flex-wrap:wrap}.section-meta{flex-shrink:1}
+          main .commodity-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;align-items:start}main .commodity-card{gap:10px}.commodity-card .card-header{align-items:center}.card-header h3{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:650}.card-header h3[data-icon]::before{content:attr(data-icon);display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:10px;background:color-mix(in srgb,var(--card-accent) 12%,transparent);color:var(--card-accent);font-size:13px}
+          .commodity-card>.price{font-size:clamp(21px,2.4vw,29px);letter-spacing:-.8px;font-weight:650;margin-top:6px}.commodity-card .change{font:650 13px system-ui}.change.positive:before{content:'▲ '}.change.negative:before{content:'▼ '}.commodity-card p{margin:0}.commodity-card summary{cursor:pointer;color:#b5c1d1;font-size:13px}.commodity-card .button{background:none;border:none;padding:7px 0;color:#c0cddd}.card-footer{flex-wrap:wrap;border-top:1px solid var(--border)}.drivers{margin-top:8px}.spark88{margin:0;color:var(--muted);font-size:11px}.spark88 svg{width:100%;height:54px;display:block;margin-bottom:4px}
+          main .dashboard-grid{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:15px}.rate-grid{grid-template-columns:1fr;gap:0}.rate-item{border:0;border-top:1px solid var(--border);border-radius:0;background:none;padding:13px 0}.performance-row{padding:6px 0}.performance-track{background:#27313d}
+          @media(max-width:850px){main .commodity-grid{grid-template-columns:repeat(2,minmax(0,1fr))}main .dashboard-grid{grid-template-columns:1fr}#market-nav{order:3;width:100%;flex-wrap:nowrap;white-space:nowrap;overflow:auto;gap:16px}.hero88 .status-panel{justify-items:start}}
+          @media(max-width:560px){body .header-inner,body main{width:calc(100% - 28px)}main .commodity-grid{grid-template-columns:1fr;gap:12px}.commodity-card>.price{font-size:26px}body .commodity-card,body .panel{padding:16px}.filters88 .button{padding:8px}.filters88{gap:5px}.hero88{gap:10px}.hero88 .status-panel{display:flex;flex-wrap:wrap;font-size:12px}.performance-row{grid-template-columns:minmax(0,1fr) 50px 65px;gap:7px}.performance-track{display:block}}
+          </style>'''
+          js='''<script>
+          (()=>{
+          const q=s=>document.querySelector(s), main=q('main'), header=q('.header-inner'), core=q('#commodity-grid').closest('section'), ag=q('#agriculture'), tools=q('.tools');
+          core.classList.add('market88');core.id='core88';
+          const hero=document.createElement('div');hero.className='hero88';hero.innerHTML='<div><p class="eyebrow">Market intelligence</p><h2>Markets at a glance</h2><p>Latest available quotes · Prices may be delayed</p></div>';
+          hero.append(q('.status-panel'));main.prepend(hero);
+          const nav=document.createElement('nav');nav.id='market-nav';nav.setAttribute('aria-label','Dashboard');nav.innerHTML='<a href="#main-content">Overview</a><a href="#agriculture">Agriculture</a><a href="#performance-heading">Performance</a><a href="#rates-heading">Exchange rates</a>';
+          nav.append(q('a[href="news.html"]'));const select=q('#currency-select');select.setAttribute('aria-label','Display currency');header.replaceChildren(Object.assign(document.createElement('h1'),{innerHTML:'<b>88</b>Track<b>88</b>'}),nav,select);tools.querySelector('.currency-label')?.remove();
+          q('.dashboard-grid').append(q('#rates-heading').closest('section'));
+          core.querySelector('.eyebrow')?.remove();core.querySelector('.section-heading .muted')?.remove();
+          const filters=document.createElement('div');filters.className='filters88';filters.setAttribute('role','group');filters.setAttribute('aria-label','Commodity category');tools.prepend(filters);
+          let active='All';const icons={Gold:'Au',Silver:'Ag',Copper:'Cu',Nickel:'Ni',Platinum:'Pt',Palladium:'Pd',Aluminium:'Al',Zinc:'Zn',Cobalt:'Co',Uranium:'U','Natural Gas':'NG','Crude Oil':'WTI',Corn:'ZC',Wheat:'ZW',Soybeans:'ZS'};
+          const history=HISTORY88;
+          function spark(card,key){const points=Object.entries(history[key]||{}).sort(([a],[b])=>a.localeCompare(b)).slice(-24);if(points.length<2)return;
+          const values=points.map(p=>p[1]),lo=Math.min(...values),hi=Math.max(...values),tone=values.at(-1)>values[0]?'positive':values.at(-1)<values[0]?'negative':'neutral';
+          const line=values.map((v,i)=>`${300*i/(values.length-1)},${hi===lo?30:55-50*(v-lo)/(hi-lo)}`).join(' ');
+          const fig=document.createElement('figure');fig.className='spark88';fig.innerHTML=`<svg aria-hidden="true" class="${tone}" viewBox="0 0 300 60" preserveAspectRatio="none"><polygon points="0,60 ${line} 300,60" fill="currentColor" opacity=".08"/><polyline points="${line}" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke"/></svg><figcaption></figcaption>`;
+          fig.lastElementChild.textContent=`Archived trend · ${points[0][0]} – ${points.at(-1)[0]}`;(card.querySelector('.change')||card.querySelector('.price')).after(fig)}
+          function apply(f){active=f;core.hidden=f==='Agriculture';ag.hidden=f!=='All'&&f!=='Agriculture';for(const b of filters.children)b.setAttribute('aria-pressed',String(b.textContent===f));
+          for(const card of main.querySelectorAll('.commodity-card')){const h=card.querySelector('h3'),name=h.textContent.split(' ·')[0].trim(),energy=/oil|gas|uranium/i.test(name);card.hidden=core.contains(card)&&f!=='All'&&f!==(energy?'Energy':'Metals');if(h.dataset.icon)continue;h.dataset.icon=icons[name]||name.slice(0,2);const list=card.querySelector('.drivers');if(list){const d=document.createElement('details');d.innerHTML='<summary>Market drivers</summary>';list.before(d);d.append(list)}const b=card.querySelector('.stock-button');if(b)b.textContent='Related stocks →';spark(card,({'Crude Oil':'oil','Natural Gas':'gas'})[name]||name.toLowerCase())}}
+          for(const f of ['All','Metals','Energy','Agriculture']){const b=document.createElement('button');b.className='button';b.textContent=f;b.onclick=()=>apply(f);filters.append(b)}
+          nav.querySelector('[href="#agriculture"]').onclick=()=>apply('Agriculture');nav.firstElementChild.onclick=()=>apply('All');
+          new MutationObserver(()=>apply(active)).observe(q('#commodity-grid'),{childList:true});apply(location.hash==='#agriculture'?'Agriculture':'All');
+          })();</script>'''.replace('HISTORY88',json.dumps(history).replace('<','\\u003c'))
+          assert html.count('</head>')==html.count('</body>')==1 and 'agriculture-dashboard.js' in html
+          page.write_text(html.replace('</head>',css+'\n</head>').replace('src="agriculture-dashboard.js"','src="agriculture-dashboard.js?v=optionA"').replace('</body>',js+'\n</body>'))
+          PY
+      - name: Check real local data in desktop and phone layouts
+        run: |
+          python3 -m pip install playwright==1.51.0
+          python3 -m http.server 8118 --bind 127.0.0.1 >/tmp/track88.log 2>&1 &
+          cat > /tmp/check88.py <<'PY'
+          from playwright.sync_api import sync_playwright,expect
+          import sys,shutil
+          with sync_playwright() as pw:
+              browser=pw.chromium.launch(executable_path=shutil.which('google-chrome'))
+              for width in (1366,375):
+                  p=browser.new_page(viewport={'width':width,'height':880}); errors=[]
+                  p.on('pageerror',lambda e: errors.append(str(e)))
+                  p.goto(sys.argv[1],wait_until='networkidle'); p.set_default_timeout(10000)
+                  expect(p.locator('#option-a')).to_have_count(1)
+                  expect(p.locator('#commodity-grid .commodity-card').first).to_be_visible()
+                  expect(p.locator('#commodity-grid .price').first).to_contain_text('USD')
+                  expect(p.locator('#market-nav a[href="news.html"]')).to_be_visible()
+                  expect(p.locator('#exchange-rates .rate-item').first).to_be_visible()
+                  assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
+                  p.locator('#commodity-grid .stock-button').first.click();expect(p.locator('#watchlist-modal')).to_be_visible();p.locator('#watchlist-close').click()
+                  for f in ['Metals','Energy','Agriculture']:
+                      p.locator('.filters88').get_by_text(f,exact=True).click()
+                      if f!='Agriculture': assert p.locator('#commodity-grid .commodity-card:visible').count()>0
+                  expect(p.locator('#core88')).to_be_hidden()
+                  expect(p.locator('#agriculture h3')).to_have_text(['Corn','Wheat','Soybeans'])
+                  for code in ['USD','CAD']:
+                      p.select_option('#currency-select',code)
+                      for i in range(3):
+                          price=p.locator('#agriculture .price').nth(i);expect(price).to_be_visible();expect(price).to_contain_text(code)
+                          assert float(price.inner_text().split()[-1])>0
+                  p.locator('.filters88').get_by_text('All',exact=True).click();expect(p.locator('#commodity-grid .price').first).to_contain_text('CAD')
+                  assert not errors,errors
+                  print('Passed:',width,sys.argv[1]);p.close()
+              browser.close()
+          PY
+          python3 /tmp/check88.py http://127.0.0.1:8118/
+          echo 'Desktop and mobile candidate passed.' >> "$GITHUB_STEP_SUMMARY"
+      - name: Commit only tested dashboard files without force
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- index.html agriculture-dashboard.js
+          git commit -m 'Activate tested Option A dashboard and Agriculture navigation'
+          gh auth setup-git
+          git push origin HEAD:main
+          echo "Applied $(git rev-parse HEAD) to main; checking Pages separately." >> "$GITHUB_STEP_SUMMARY"
+      - name: Check public deployment without changing it
+        run: |
+          url=https://butlerkyle88-ship-it-88.github.io/Track88/
+          for n in {1..12}; do
+            if curl -fsSL --max-time 10 "$url?v=$GITHUB_RUN_ID-$n" -o /tmp/live88 && grep -q 'id="option-a"' /tmp/live88; then
+              python3 /tmp/check88.py "$url?v=$GITHUB_RUN_ID-$n"
+              echo 'Public desktop and mobile checks passed.' >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 15
+          done
+          echo 'Homepage committed but Pages has not served Option A yet. No rollback performed.' >> "$GITHUB_STEP_SUMMARY"
+          exit 1
