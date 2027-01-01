@@ -40,7 +40,11 @@ main .dashboard-grid{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:15p
 #market-nav a[aria-current]{color:#f2c476;border-bottom-color:#f2c476;font-weight:700}
 main .dashboard-grid{grid-template-columns:minmax(0,1fr)}
 @media(max-width:600px){#market-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;text-align:center;white-space:normal}#market-nav a,#market-nav .button{display:grid;place-items:center;padding:6px 2px;min-height:44px;font-size:13px;overflow-wrap:anywhere}}
-</style></head>
+</style><style id="equal-boxes88">
+body main .commodity-grid { grid-auto-rows: 1fr; align-items: stretch; }
+body main .commodity-grid > .commodity-card { align-self: stretch; box-sizing: border-box; min-width: 0; width: 100%; height: auto; }
+</style>
+</head>
 <body>
   <a class="skip-link" href="#main-content">Skip to market data</a>
   <header class="site-header"><div class="header-inner"><div><p class="eyebrow">Market intelligence</p><h1>88Track88</h1><p class="header-copy">Commodity prices, sector performance and related market assets.</p></div><div class="status-panel"><span id="market-status" class="status">US market closed</span><time id="local-clock">Loading local time…</time></div></div></header>
