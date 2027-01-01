@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   preview:
-    if: github.event.head_commit.message == 'Activate Agriculture on Track88 after a guarded browser check (8908317)'
+    if: github.event.head_commit.message == 'Fix Agriculture preview heading matching and retry guarded activation (8908317)'
     runs-on: ubuntu-latest
     timeout-minutes: 6
     steps:
@@ -32,15 +32,22 @@ jobs:
           import json,re
           from pathlib import Path
           html=Path('/tmp/rendered.html').read_text()
-          assert html.count('id="agriculture"')==1
+          assert html.count('id="agriculture"')==1, 'Expected one Agriculture section'
           section=html.split('id="agriculture"',1)[1].split('</section>',1)[0]
           assert html.index('id="commodity-grid"')<html.index('id="agriculture"')<html.index('id="performance-heading"')
           assert 'href="news.html"' in html and '<h3>Gold</h3>' in html
           data=json.loads(Path('agriculture.json').read_text())
+          cards=re.findall(r'<article\b[^>]*>(.*?)</article>',section,re.S)
+          assert len(cards)==3, f'Expected three grain cards, got {len(cards)}'
           for key in ['corn','wheat','soybeans']:
-              card=section.split('<h3>'+key.title()+'</h3>',1)[1].split('</article>',1)[0]
-              price=float(re.search(r'class="price">USD ([0-9.]+)<',card)[1])
-              assert price>0 and abs(price-data[key]['price'])<0.000051 and 'Related stocks' in card
+              matches=[c for c in cards if re.search(r'<h3\b[^>]*>\s*'+key.title()+r'\s*</h3>',c)]
+              assert len(matches)==1, f'Expected one {key} card, got {len(matches)}'
+              card=matches[0]
+              quote=re.search(r'class="price">USD ([0-9.]+)<',card)
+              assert quote, f'Missing USD price for {key}: {card[:350]}'
+              price=float(quote[1])
+              assert price>0 and abs(price-data[key]['price'])<0.000051, f'Incorrect {key} price: {price}'
+              assert 'Related stocks' in card, f'Missing related stocks for {key}'
               print(key,price)
           assert 'Agriculture · Daily moves' in html
           PY
