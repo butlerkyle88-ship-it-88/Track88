@@ -13,11 +13,7 @@ EXTRA = {
     'Lithium': ('EV battery orders, cathode chemistry and refinery capacity.', ['ALB','SQM','LAC']),
     'Uranium': ('Reactor demand, utility contracts and mine production.', ['CCJ','NXE','UEC']),
     'Tin': ('Electronics solder demand, smelter output and export restrictions.', ['AFM.V','MLX.AX','TINS.JK'])}
-SERIES = {
-    'Cobalt': ('PCOBALTUSDM','tonne'),
-    'Tin': ('PTINUSDM','metric tonne'),
-    'Uranium': ('PURANUSDM','pound')
-}
+SERIES = {'Tin': ('PTINUSDM','metric tonne'), 'Uranium': ('PURANUSDM','pound')}
 
 def get(url):
     with urlopen(Request(url, headers={'User-Agent':'Mozilla/5.0 Track88/1.0'}),timeout=25) as response:
