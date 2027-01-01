@@ -1,0 +1,76 @@
+name: Diagnose live Agriculture
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/diagnose-live-agriculture.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install browser driver
+        run: npm install --prefix "$RUNNER_TEMP/driver" --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
+      - name: Check published homepage and visible grain cards
+        env:
+          NODE_PATH: ${{ runner.temp }}/driver/node_modules
+        run: |
+          node <<'JS'
+          const fs=require('node:fs'), {chromium}=require('playwright-core');
+          const base='https://butlerkyle88-ship-it-88.github.io/Track88/';
+          const report=s=>fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,s+'\n');
+          const clean=s=>String(s).replace(/[\r\n`<>]/g,' ').slice(0,350);
+          (async()=>{
+            const browser=await chromium.launch({channel:'chrome'});
+            try {
+              for(const [label,width,height] of [['Desktop',1440,900],['Phone',390,844]]){
+                report('## '+label+' — '+width+' px');
+                const page=await browser.newPage({viewport:{width,height},isMobile:width<500,hasTouch:width<500});
+                const events=[], statuses={};
+                page.on('pageerror',e=>events.push('JS: '+e.message));
+                page.on('console',m=>{if(m.type()==='error') events.push(m.text())});
+                page.on('requestfailed',r=>events.push(new URL(r.url()).pathname+' '+r.failure()?.errorText));
+                page.on('response',r=>{const path=new URL(r.url()).pathname;if(path.endsWith('/agriculture-dashboard.js')||path.endsWith('/agriculture.json'))statuses[path]=r.status()});
+                try {
+                  const res=await page.goto(base,{waitUntil:'domcontentloaded',timeout:30000});
+                  const html=await res.text();
+                  const same=html===fs.readFileSync('index.html','utf8');
+                  const tag=/<script\b[^>]*\bsrc\s*=\s*['"][^'"]*agriculture-dashboard\.js/i.test(html);
+                  report(`- Homepage HTTP ${res.status()}; exact match to checked-out index.html: ${same}; Agriculture script in source: ${tag}`);
+                  await page.waitForTimeout(12000);
+                  report('- Browser requests: `'+clean(JSON.stringify(statuses))+'` (empty means none observed)');
+                  const result=await page.evaluate(()=>{
+                    const root=document.querySelector('#agriculture');
+                    if(!root)return ['Section missing from DOM'];
+                    const issues=[];
+                    for(const name of ['Corn','Wheat','Soybeans']){
+                      const h=[...root.querySelectorAll('h3')].find(el=>el.textContent.trim()===name);
+                      if(!h){issues.push(name+' heading missing');continue}
+                      const price=h.closest('article')?.querySelector('.price');
+                      if(!price||!/[0-9]/.test(price.textContent))issues.push(name+' price missing');
+                      for(const el of [h,price].filter(Boolean)){
+                        el.scrollIntoView({behavior:'instant',block:'center'});
+                        const b=el.getBoundingClientRect();
+                        const x=b.left+b.width/2,y=b.top+b.height/2;
+                        if(!el.checkVisibility({opacityProperty:true,visibilityProperty:true})||!b.width||!b.height||!el.contains(document.elementFromPoint(x,y))){
+                          let detail='covered or clipped';
+                          for(let a=el;a;a=a.parentElement){const s=getComputedStyle(a);if(s.display==='none'||s.visibility==='hidden'||s.opacity==='0'){detail=a.tagName+'#'+a.id+' '+[s.display,s.visibility,s.opacity].join('/');break}}
+                          issues.push(name+' '+el.tagName+': '+detail);
+                        }
+                      }
+                    }
+                    return issues;
+                  });
+                  report('- Display: '+(result.length?'`'+clean(result.join('; '))+'`':'All three headings and prices visible after scrolling.'));
+                  if(!res.ok()||!tag||result.length||!Object.entries(statuses).some(([p,s])=>p.endsWith('.js')&&s===200))process.exitCode=1;
+                }catch(e){report('- Check failed: `'+clean(e.message)+'`');process.exitCode=1}
+                finally{report('- Browser errors: '+events.length);for(const e of events.slice(0,8))report('  - `'+clean(e)+'`');await page.close()}
+              }
+            } finally {await browser.close()}
+          })().catch(e=>{console.error(e);process.exitCode=1});
+          JS
