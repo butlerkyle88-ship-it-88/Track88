@@ -1,0 +1,65 @@
+name: Update Agriculture prices
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/update-agriculture.yml', 'scripts/update_agriculture.py']
+  workflow_dispatch:
+  schedule:
+    - cron: '23 * * * *'
+permissions:
+  contents: write
+concurrency:
+  group: agriculture-main
+  cancel-in-progress: false
+jobs:
+  update:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Fetch grain futures
+        run: python scripts/update_agriculture.py
+      - name: Verify prices, units, trading dates and daily changes
+        run: |
+          python - <<'PY'
+          import json, math, os
+          from datetime import date, datetime
+          from zoneinfo import ZoneInfo
+          from pathlib import Path
+          data = json.loads(Path('agriculture.json').read_text())
+          symbols = {'corn':'ZC=F', 'wheat':'ZW=F', 'soybeans':'ZS=F'}
+          if data.keys() != symbols.keys():
+              raise ValueError('Unexpected grain list')
+          today = datetime.now(ZoneInfo('America/Chicago')).date()
+          for key, symbol in symbols.items():
+              row = data[key]
+              if row['refresh_failed'] is not False or row['status'] != 'available':
+                  raise ValueError(f'{key}: missing or stale refresh')
+              if (row['symbol'], row['currency'], row['unit']) != (symbol, 'USD', 'bushel'):
+                  raise ValueError(f'{key}: unexpected contract or unit')
+              if not 0 <= (today - date.fromisoformat(row['session_date'])).days <= 4:
+                  raise ValueError(f'{key}: invalid session date')
+              p, prev, change, pct = (row[k] for k in ('price','previous_close','daily_change','daily_change_percent'))
+              if not all(type(v) in (int,float) and math.isfinite(v) for v in (p,prev,change,pct)) or min(p,prev) <= 0:
+                  raise ValueError(f'{key}: invalid price or change')
+              if abs(p-prev-change) > 0.000002 or abs((p/prev-1)*100-pct) > 0.0051:
+                  raise ValueError(f'{key}: inconsistent daily changes')
+              with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as summary:
+                  print(f"- {key}: {p} USD/bushel ({pct:+.2f}%) — {row['session_date']}", file=summary)
+          PY
+      - name: Publish only the validated agriculture file
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- agriculture.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'Refresh agriculture futures' -- agriculture.json
+          git pull --rebase origin main
+          git push origin HEAD:main
