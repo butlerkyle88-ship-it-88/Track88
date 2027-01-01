@@ -1,0 +1,88 @@
+name: Twelve metals preview (no deployment)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/preview-twelve-metals.yml'
+      - 'scripts/preview_twelve_metals.py'
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Generate isolated preview and validate quotes
+        run: |
+          set -euo pipefail
+          work=$(mktemp -d "$RUNNER_TEMP/metals.XXXXXXXX")
+          echo "PREVIEW_DIR=$work" >> "$GITHUB_ENV"
+          mkdir "$work/scripts"
+          cp scripts/preview_twelve_metals.py "$work/scripts/"
+          cp ./*.json "$work/"
+          cd "$work"
+          python3 scripts/preview_twelve_metals.py
+          python3 - <<'PY'
+          import json, math, datetime as dt
+          from pathlib import Path
+          rows=json.loads(Path('preview-metals/quotes.json').read_text())
+          names='Gold Silver Copper Nickel Platinum Palladium Aluminium Zinc Cobalt Lithium Uranium Tin'.split()
+          assert [r['commodity'] for r in rows]==names, 'Unexpected metal list'
+          for q in rows:
+              name=q['commodity']
+              assert q['currency']=='USD' and q['unit'].strip() and q['source'].strip(), name
+              assert math.isfinite(q['price']) and q['price']>0, name
+              age=(dt.datetime.now(dt.timezone.utc).date()-dt.date.fromisoformat(q['date'][:10])).days
+              limit=100 if name in ('Tin','Uranium') else 10
+              assert 0<=age<=limit, f'{name}: quote age {age} days'
+              if q.get('refresh_failed'):
+                  print(f'::warning::{name}: last valid quote, refresh failed')
+          PY
+      - name: Set up browser testing
+        run: |
+          cd "$PREVIEW_DIR"
+          python3 -m venv venv
+          venv/bin/pip install playwright==1.55.0
+          venv/bin/python -m playwright install chromium
+      - name: Check sizes, columns and overflow in local preview
+        run: |
+          cd "$PREVIEW_DIR"
+          venv/bin/python - <<'PY'
+          from pathlib import Path
+          from playwright.sync_api import sync_playwright
+          out=Path('preview-metals').resolve()
+          names='Gold Silver Copper Nickel Platinum Palladium Aluminium Zinc Cobalt Lithium Uranium Tin'.split()
+          with sync_playwright() as pw:
+              browser=pw.chromium.launch()
+              for w,cols in [(1440,3),(768,2),(390,1),(320,1)]:
+                  page=browser.new_page(viewport={'width':w,'height':900},offline=True)
+                  page.goto((out/'metals.html').as_uri())
+                  page.evaluate('() => document.fonts.ready.then(() => true)')
+                  assert page.locator('main article h2').all_text_contents()==names, w
+                  page.screenshot(path=str(out/f'width-{w}.png'),full_page=True)
+                  for expanded in (False,True):
+                      page.locator('details').evaluate_all('(els, flag) => els.forEach(e => e.open=flag)',expanded)
+                      boxes=page.locator('main article').evaluate_all('els => els.map(e => {const {x,y,width,height}=e.getBoundingClientRect();return [x,y,width,height,e.scrollWidth-e.clientWidth,e.scrollHeight-e.clientHeight]})')
+                      print(w,expanded,boxes)
+                      assert len(boxes)==12 and len({round(b[0]) for b in boxes})==cols, w
+                      assert len({round(b[1]) for b in boxes})==12//cols, w
+                      assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), w
+                      for x,y,bw,bh,dx,dy in boxes:
+                          assert min(bw,bh)>50 and max(dx,dy)<=1 and x>=0 and x+bw<=w+1, w
+                          assert abs(bw-boxes[0][2])<=1 and abs(bh-boxes[0][3])<=1, w
+                  page.close()
+              browser.close()
+          PY
+      - name: Save preview only as a downloadable Actions artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: twelve-metals-preview
+          path: |
+            ${{ env.PREVIEW_DIR }}/preview-metals/metals.html
+            ${{ env.PREVIEW_DIR }}/preview-metals/*.png
+          if-no-files-found: error
+          retention-days: 7
