@@ -1,0 +1,64 @@
+name: Activate Agriculture once
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/activate-agriculture-8908317.yml']
+permissions:
+  contents: read
+jobs:
+  preview:
+    if: github.event.head_commit.message == 'Activate Agriculture on Track88 after a guarded browser check (8908317)'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Preview the exact one-line addition
+        run: |
+          set -eu
+          test "$(git hash-object index.html)" = 83fa6156e0d7538f160044135660311067b7a3f9
+          test "$(git hash-object agriculture-dashboard.js)" = db5bae0980450e31a88829e77f6486ce983fed46
+          node --check agriculture-dashboard.js
+          test "$(grep -c '^</body>$' index.html)" = 1
+          ! grep -q 'agriculture-dashboard.js' index.html || exit 1
+          sed -i '/^<\/body>$/i\  <script src="agriculture-dashboard.js"></script>' index.html
+          git diff --check
+          python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/track88-server.log 2>&1 &
+          trap 'kill $!' EXIT
+          sleep 1
+          google-chrome --headless --disable-gpu --user-data-dir="$RUNNER_TEMP/track88" --virtual-time-budget=12000 --dump-dom http://127.0.0.1:8765/ > /tmp/rendered.html
+          python3 - <<'PY'
+          import json,re
+          from pathlib import Path
+          html=Path('/tmp/rendered.html').read_text()
+          assert html.count('id="agriculture"')==1
+          section=html.split('id="agriculture"',1)[1].split('</section>',1)[0]
+          assert html.index('id="commodity-grid"')<html.index('id="agriculture"')<html.index('id="performance-heading"')
+          assert 'href="news.html"' in html and '<h3>Gold</h3>' in html
+          data=json.loads(Path('agriculture.json').read_text())
+          for key in ['corn','wheat','soybeans']:
+              card=section.split('<h3>'+key.title()+'</h3>',1)[1].split('</article>',1)[0]
+              price=float(re.search(r'class="price">USD ([0-9.]+)<',card)[1])
+              assert price>0 and abs(price-data[key]['price'])<0.000051 and 'Related stocks' in card
+              print(key,price)
+          assert 'Agriculture · Daily moves' in html
+          PY
+  publish:
+    needs: preview
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Commit only the tested script tag, without force pushing
+        run: |
+          set -eu
+          test "$(git hash-object index.html)" = 83fa6156e0d7538f160044135660311067b7a3f9
+          test "$(git hash-object agriculture-dashboard.js)" = db5bae0980450e31a88829e77f6486ce983fed46
+          sed -i '/^<\/body>$/i\  <script src="agriculture-dashboard.js"></script>' index.html
+          test "$(git diff --numstat -- index.html)" = "$(printf '1\t0\tindex.html')"
+          git diff -- index.html
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Load Agriculture below Core commodities' -- index.html
+          git push origin HEAD:main
