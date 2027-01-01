@@ -1,0 +1,133 @@
+name: Three-metal quality preview
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/preview-three-quality.yml']
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Prepare isolated browser
+        run: |
+          python3 -m venv "$RUNNER_TEMP/browser"
+          source "$RUNNER_TEMP/browser/bin/activate"
+          pip install playwright==1.56.0
+          python -m playwright install --with-deps chromium
+      - name: Check calculations and preview local cards only
+        run: |
+          source "$RUNNER_TEMP/browser/bin/activate"
+          python - <<'PY'
+          import json, os, re, threading, functools
+          from pathlib import Path
+          from datetime import date, datetime, timezone, timedelta
+          from decimal import Decimal as D, ROUND_HALF_UP
+          from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+          from playwright.sync_api import sync_playwright
+          out = Path(os.environ['RUNNER_TEMP'])/'metal-review'
+          out.mkdir(exist_ok=True)
+          names = ['Cobalt','Platinum','Palladium']
+          def load(path, fallback):
+              try: return json.loads(Path(path).read_text(),parse_float=D)
+              except (OSError, ValueError): return fallback
+          def number(x):
+              return isinstance(x,(int,D)) and not isinstance(x,bool) and D(x).is_finite() and abs(x)<10**12
+          def valid(x): return number(x) and x>0
+          def money(x): return f'USD {x:,.2f}' if valid(x) else 'Unavailable'
+          def pct(p,b): return ((D(p)-D(b))*100/D(b)).quantize(D('.01'),rounding=ROUND_HALF_UP)
+          def daily(p,b,r):
+              if not valid(p) or not valid(b): return 'Daily change unverified · no valid price pair'
+              n=pct(p,b)
+              tag=' · feed mismatch' if number(r) and D(r).quantize(D('.01'),rounding=ROUND_HALF_UP)!=n else ''
+              display='0.00%' if p==b else ('<0.01% '+('up' if p>b else 'down') if not n else f'{n:+.2f}%')
+              return f'Daily {display} · USD {D(p)-D(b):+.2f}'+tag
+          assert 'unverified' in daily(100,None,0) and 'unverified' in daily(100,0,0)
+          assert '0.00%' in daily(100,100,0) and 'mismatch' in daily(110,100,0)
+          assert pct(90,100)==-10 and pct(110,100)==10
+          def details(name):
+              slug=name.lower(); q=load(slug+'.json',{})
+              if not isinstance(q,dict): q={}
+              unit='tonne' if name=='Cobalt' else 'troy ounce'
+              try: day=date.fromisoformat(q.get('date',''))
+              except (TypeError,ValueError): day=None
+              today=datetime.now(timezone.utc).date()
+              p=q.get('price'); b=q.get('previous_close'); r=q.get('daily_change_percent')
+              if not (day and day<=today and valid(p) and q.get('commodity')==name and q.get('unit')==unit and q.get('currency')=='USD'):
+                  raise ValueError(name+': invalid quote identity, price or date; stopping preview')
+              stamp='Unavailable'
+              try:
+                  dt=datetime.fromisoformat(q.get('updated_at',''))
+                  if dt.tzinfo and dt<=datetime.now(timezone.utc): stamp=dt.astimezone(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')
+              except (ValueError,TypeError): pass
+              rows=load('history/'+slug+'.json',[])
+              if isinstance(rows,dict): rows=rows.get('history',[])
+              def period(n):
+                  target=(day-timedelta(days=n)).isoformat()
+                  matches=[a for a in (rows if isinstance(rows,list) else []) if isinstance(a,dict) and a.get('date')==target and a.get('unit')==unit and a.get('currency','USD')=='USD' and a.get('source',q.get('source'))==q.get('source') and valid(a.get('price'))]
+                  return f"{pct(p,matches[0]['price']):+.2f}% vs archive" if len(matches)==1 else 'Insufficient history'
+              label='Last available quote' if day<today or q.get('refresh_failed') or q.get('status') not in ('ok','available') else 'Quote date'
+              high,low=q.get('day_high'),q.get('day_low')
+              if valid(high) and high<p or valid(low) and low>p: high=low=None
+              return [daily(p,b,r),f'{label}: {day}', 'Refreshed: '+stamp,'Previous close: '+money(b),'Day high: '+money(high),'Day low: '+money(low),'7 days: '+period(7),'30 days: '+period(30),'Market status: Unconfirmed']
+          data={name:details(name) for name in names}
+          (out/'report.json').write_text(json.dumps(data,indent=2))
+          print(data)
+          server=ThreadingHTTPServer(('127.0.0.1',0),SimpleHTTPRequestHandler)
+          threading.Thread(target=server.serve_forever,daemon=True).start()
+          base=f'http://127.0.0.1:{server.server_port}/'
+          with sync_playwright() as pw:
+              browser=pw.chromium.launch()
+              for width,height in [(1440,1000),(768,1024),(375,812)]:
+                  page=browser.new_page(viewport={'width':width,'height':height},service_workers='block')
+                  page.route('**/*',lambda route: route.continue_() if route.request.url.startswith(base) else route.abort())
+                  errors=[]; page.on('pageerror',lambda e: errors.append(str(e)))
+                  page.goto(base,wait_until='networkidle')
+                  page.set_default_timeout(10000)
+                  page.add_style_tag(content='[data-review]{height:auto!important;max-height:none!important;overflow:visible!important;min-width:0}.review-info{display:block!important;white-space:normal!important;overflow-wrap:anywhere;color:#dce6f4!important;font:14px/1.55 system-ui!important;margin:10px 0}.review-info strong{color:#f2c476}')
+                  cards=[]
+                  for name in names:
+                      heading=page.get_by_text(name,exact=True).locator('visible=true').first if False else page.locator('h2,h3,h4,.name,.commodity-name,.card-title').filter(has_text=re.compile('^\\s*'+name+'\\s*$','i')).first
+                      page.get_by_text(re.compile('^'+name+'$','i')).first.wait_for(state='attached')
+                      page.wait_for_function('''name=>Array.from(document.querySelectorAll('body *')).some(e=>e.children.length===0 && e.textContent.trim().toLowerCase()===name.toLowerCase() && e.offsetWidth && e.parentElement.closest('article,.commodity-card,.card,[class*=card i],section') && document.body.innerText.includes('Related stocks'))''',arg=name)
+                      page.evaluate('''([name,lines])=>{
+                        const nodes=[...document.querySelectorAll('body *')].filter(e=>e.offsetWidth && e.textContent.trim().toLowerCase()===name.toLowerCase());
+                        let card;
+                        for(let el of nodes){while(el && el!==document.body){if(/Market drivers/i.test(el.innerText)&&/Related stocks/i.test(el.innerText)&& (el.innerText.match(/Related stocks/gi)||[]).length===1){card=el;break}el=el.parentElement}if(card)break}
+                        if(!card)throw Error('Cannot isolate '+name);
+                        const delta=[...card.querySelectorAll('*')].reverse().find(e=>/^[+−-]?[0-9.,]+%\\s*daily$/i.test(e.innerText?.trim()||''));
+                        if(!delta)throw Error('Daily label not found: '+name);
+                        card.dataset.review=name;
+                        const box=document.createElement('div');box.className='review-info';
+                        for(const line of ['PREVIEW · USD',...lines]){const item=document.createElement(line==='PREVIEW · USD'?'strong':'div');item.textContent=line;box.append(item)}
+                        delta.replaceWith(box);
+                      }''',[name,data[name]])
+                      cards.append(page.locator('[data-review="'+name+'"]'))
+                  page.evaluate('''()=>{const cards=[...document.querySelectorAll('[data-review]')];const h=Math.ceil(Math.max(...cards.map(c=>c.getBoundingClientRect().height)));cards.forEach(c=>c.style.setProperty('min-height',h+'px','important'))}''')
+                  for name,card in zip(names,cards):
+                      card.screenshot(path=str(out/f'{width}-{name}.png'))
+                      text=card.inner_text()
+                      assert all(x in text for x in ['Market drivers','Related stocks','Source',*data[name]]), (name,text)
+                      assert card.evaluate('''c=>[c,...c.querySelectorAll('.review-info,.drivers,.review-info div')].every(e=>e.scrollWidth<=e.clientWidth+2 && e.scrollHeight<=e.clientHeight+2)'''), name+' clipping'
+                      assert card.get_by_text(re.compile('Related stocks','i')).first.is_visible()
+                  sizes=[c.bounding_box()['height'] for c in cards]
+                  assert max(sizes)-min(sizes)<2, sizes
+                  assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1'), 'page overflow'
+                  assert not errors, errors
+                  print('Layout passed:',width)
+                  page.close()
+              browser.close()
+          server.shutdown()
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: three-metal-review
+          path: ${{ runner.temp }}/metal-review/
+          retention-days: 7
+          if-no-files-found: warn
