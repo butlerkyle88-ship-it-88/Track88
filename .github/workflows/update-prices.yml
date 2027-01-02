@@ -156,7 +156,9 @@ jobs:
                   if not math.isfinite(price) or price <= 0:
                       raise ValueError('No valid previous price')
 
-                  record['refresh_failed'] = True
+                  # update_nickel.py sets this flag for nickel, so keep its value.
+                  if filename != 'nickel.json':
+                      record['refresh_failed'] = True
                   save(filename, record)
 
               except (OSError, ValueError, KeyError, TypeError) as exc:
