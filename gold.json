@@ -3,7 +3,7 @@
   "price": 3577.629883,
   "currency": "USD",
   "unit": "troy oz",
-  "date": "2027-01-01",
+  "date": "2027-01-02",
   "source": "Gold-API spot",
   "group": "metals",
   "refresh_failed": false,
@@ -14,7 +14,7 @@
     "source_url": "https://www.gold.org/goldhub/research/gold-demand-trends",
     "report_note": "See linked industry report for periodic data."
   },
-  "updated_at": "2027-01-01T23:36:30Z",
+  "updated_at": "2027-01-02T00:57:30Z",
   "daily_change_percent": 1.7857,
   "change_date": "2026-12-31",
   "previous_date": "2026-12-30",

@@ -3,7 +3,7 @@
   "price": 42.261501,
   "currency": "USD",
   "unit": "troy oz",
-  "date": "2027-01-01",
+  "date": "2027-01-02",
   "source": "Gold-API spot",
   "group": "metals",
   "refresh_failed": false,
@@ -14,7 +14,7 @@
     "source_url": "https://silverinstitute.org/silver-supply-demand/",
     "report_note": "See linked industry report for periodic data."
   },
-  "updated_at": "2027-01-01T23:37:29Z",
+  "updated_at": "2027-01-02T00:58:29Z",
   "daily_change_percent": 5.3831,
   "change_date": "2026-12-31",
   "previous_date": "2026-12-30",
