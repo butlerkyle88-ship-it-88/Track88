@@ -13,7 +13,7 @@
     "date": "2026-12-30",
     "previous_close": 4.44,
     "refresh_failed": false,
-    "fetched_at": "2027-01-02T07:25:45.698461+00:00",
+    "fetched_at": "2027-01-02T09:02:53.263310+00:00",
     "stale_days": 3,
     "status": "available"
   },
@@ -31,7 +31,7 @@
     "date": "2026-12-30",
     "previous_close": 5.51,
     "refresh_failed": false,
-    "fetched_at": "2027-01-02T07:25:45.765500+00:00",
+    "fetched_at": "2027-01-02T09:02:53.317669+00:00",
     "stale_days": 3,
     "status": "available"
   },
@@ -49,7 +49,7 @@
     "date": "2026-12-30",
     "previous_close": 12.6625,
     "refresh_failed": false,
-    "fetched_at": "2027-01-02T07:25:45.826811+00:00",
+    "fetched_at": "2027-01-02T09:02:53.382780+00:00",
     "stale_days": 3,
     "status": "available"
   }
