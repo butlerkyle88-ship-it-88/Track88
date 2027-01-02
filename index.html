@@ -196,13 +196,15 @@ body main .commodity-card .driver-text88{display:block;white-space:normal;overfl
     function crudeStocksHTML() {
       let content;
       if (state.crudeStocks.length) {
-        content = state.crudeStocks.map(stockHTML).join("");
+        content = sortStocks(state.crudeStocks).map(stockHTML).join("");
         if (state.crudeError) content = '<p class="warning-box">Stock refresh failed; showing previously loaded quotes. ' + escapeText(state.crudeError) + "</p>" + content;
       } else if (state.crudeError) {
         content = '<div class="error-box">Could not load crude stock quotes: ' + escapeText(state.crudeError) + '. Use Refresh data to retry.</div>';
       } else {
         content = '<p class="muted small">Loading crude stock quotes…</p>';
       }
+      return '<section class="crude-quotes" aria-label="Crude oil stock watchlist"><h4>Crude oil stock watchlist</h4><p class="muted small">Latest supplied stock quotes; may be delayed.</p>' + content + "</section>";
+    }
       return '<section class="crude-quotes" aria-label="Crude oil stock watchlist"><h4>Crude oil stock watchlist</h4><p class="muted small">Latest supplied stock quotes; may be delayed.</p>' + content + "</section>";
     }
     function renderCrudeStocks() {
