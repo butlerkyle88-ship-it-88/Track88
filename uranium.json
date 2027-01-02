@@ -1,11 +1,9 @@
 {
-  "previous_date": "2026-12-30",
-  "ticker": "URA",
-  "name": "Global X Uranium ETF",
-  "price": 29.76,
+  "name": "Uranium spot price",
+  "price": 89.88,
   "currency": "USD",
-  "daily_change_percent": 0.78,
-  "date": "2026-12-31",
-  "source": "Sprott Physical Uranium Trust",
-  "unit": "trust unit"
+  "unit": "pound",
+  "daily_change_percent": 0.04,
+  "date": "2027-01-02",
+  "source": "MetalCharts"
 }

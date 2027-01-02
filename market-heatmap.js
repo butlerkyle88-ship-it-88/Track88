@@ -39,11 +39,18 @@ body.heat88-on #core88,body.heat88-on #agriculture,body.heat88-on .dashboard-gri
     title.id = 'heatmap88-title';
     const movers = make('div', 'heat88-movers');
     const grid = make('div', 'heat88-grid');
+    const credit = make('p', 'muted small', 'Uranium data: ');
+    const creditLink = make('a', '', 'MetalCharts');
+    creditLink.href = 'https://metalcharts.org';
+    creditLink.target = '_blank';
+    creditLink.rel = 'noopener';
+    credit.append(creditLink);
     section.append(
       title,
       make('p', 'muted small', 'Latest available daily moves. Green is up, red is down, grey is unchanged or unavailable. Dates can differ. Select a tile to open its card.'),
       movers,
-      grid
+      grid,
+      credit
     );
     main.querySelector('.tools')?.after(section);
     if (!section.isConnected) main.append(section);

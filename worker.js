@@ -11,7 +11,7 @@ const FRANKFURTER =
 const GOLD_API = "https://api.gold-api.com/price/";
 
 /* ------------------------------------------------------------------ */
-/* Upstream helpers                                                     */
+/* Upstream helpers                                                    */
 /* ------------------------------------------------------------------ */
 
 async function getJSON(url) {
@@ -70,7 +70,7 @@ async function quoteFromYahoo(symbol) {
 }
 
 /* ------------------------------------------------------------------ */
-/* Live price endpoints                                                 */
+/* Live price endpoints                                                */
 /* ------------------------------------------------------------------ */
 
 // /api/quote?symbol=TECK-B.TO — raw Yahoo chart proxy (existing behaviour)
@@ -106,7 +106,6 @@ const LIVE_MAP = {
   aluminium: { futures: "ALI=F" },
   zinc: { futures: "ZN=F" },
   cobalt: { futures: "37C.F" },
-  uranium: { spot: "URA", futures: "URA" },
 };
 
 async function handleLive(url) {

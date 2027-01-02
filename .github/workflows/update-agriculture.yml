@@ -37,7 +37,7 @@ jobs:
           symbols = {'corn':'ZC=F', 'wheat':'ZW=F', 'soybeans':'ZS=F'}
           if data.keys() != symbols.keys():
               raise ValueError('Unexpected grain list')
-          today = datetime.now(ZoneInfo('America/Chicago')).date()
+          today = datetime.now(ZoneInfo('America/New_York')).date()
           for key, symbol in symbols.items():
               row = data[key]
               if row['refresh_failed'] is not False or row['status'] != 'available':
