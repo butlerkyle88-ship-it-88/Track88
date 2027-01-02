@@ -1,4 +1,5 @@
 document.head.append(Object.assign(document.createElement('script'), { src: 'market-heatmap.js' }));
+document.head.append(Object.assign(document.createElement('script'), { src: 'metals-calculator.js' }));
 (() => {
   'use strict';
   const byId = id => document.getElementById(id);
