@@ -131,6 +131,19 @@ body main .commodity-card .driver-text88{display:block;white-space:normal;overfl
         }
       }));
     }
+    async function hydrateDailyChange(config, record) {
+      if (Number.isFinite(record.daily_change_percent) || record.change_period === "monthly" || record.period === "monthly average") return record;
+      try {
+        const response = await fetch("/api/live?u=" + encodeURIComponent(config.key), {cache:"no-store"});
+        if (!response.ok) throw new Error("Live quote returned HTTP " + response.status);
+        const quote = await response.json();
+        if (typeof quote.daily_change_percent !== "number" || !Number.isFinite(quote.daily_change_percent)) throw new Error("Live quote did not include a daily change");
+        return {...record, daily_change_percent:quote.daily_change_percent, change_period:"daily"};
+      } catch (error) {
+        console.warn("Could not refresh daily change for " + config.name + ":", error);
+        return {...record, daily_change_error:true};
+      }
+    }
     async function loadRecord(config) {
       const errors = [];
       for (const file of config.files) {
@@ -140,7 +153,7 @@ body main .commodity-card .driver-text88{display:block;white-space:normal;overfl
             if (record.status === "unavailable") throw new Error("No verified price is currently supplied.");
             throw new Error("The supplied price is missing or invalid.");
           }
-          return {data:record,error:null,file};
+          return {data:await hydrateDailyChange(config,record),error:null,file};
         } catch (error) { errors.push(error.message); }
       }
       return {data:null,error:errors.join(" · "),file:null};
@@ -237,7 +250,8 @@ body main .commodity-card .driver-text88{display:block;white-space:normal;overfl
         const note = config.key === "uranium" ? '<p class="muted small">This record represents one URA ETF share, not a physical uranium spot price.</p>' : "";
         const watchlist = config.stocksFile ? '<button class="button stock-button" type="button" data-stock-file="' + config.stocksFile + '" data-commodity="' + config.name + '">Watchlist</button>' : '<span class="muted small">Reference quote</span>';
         const quotes = "";
-        return '<article class="commodity-card" style="--card-accent:' + config.color + '"><div class="card-header"><h3>' + config.name + '</h3><span class="card-unit">' + config.unit + '</span></div><div class="price">' + price + "</div>" + (d ? changeHTML(d.daily_change_percent,period) : "") + stale + retained + unavailable + source + note + '<ul class="drivers">' + config.drivers.map(x => "<li>" + x + "</li>").join("") + '</ul><div class="card-footer"><time class="card-date">' + (d && validDate(d.date) ? d.date : "Data unavailable") + "</time>" + watchlist + "</div>" + quotes + "</article>";
+        const changeWarning = d && d.daily_change_error ? '<p class="muted small">Live daily change could not be loaded.</p>' : "";
+        return '<article class="commodity-card" style="--card-accent:' + config.color + '"><div class="card-header"><h3>' + config.name + '</h3><span class="card-unit">' + config.unit + '</span></div><div class="price">' + price + "</div>" + (d ? changeHTML(d.daily_change_percent,period) : "") + changeWarning + stale + retained + unavailable + source + note + '<ul class="drivers">' + config.drivers.map(x => "<li>" + x + "</li>").join("") + '</ul><div class="card-footer"><time class="card-date">' + (d && validDate(d.date) ? d.date : "Data unavailable") + "</time>" + watchlist + "</div>" + quotes + "</article>";
       }).join("");
       document.querySelectorAll(".stock-button").forEach(button => button.addEventListener("click", () => openStocks(button.dataset.stockFile,button.dataset.commodity)));
     }
