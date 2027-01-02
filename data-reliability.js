@@ -163,6 +163,7 @@
 
   const style = document.createElement('style');
   style.textContent = `
+    .hero88 .status-panel{max-width:100%}
     .reliability88{display:inline-flex;align-items:center;align-self:flex-start;gap:.35rem;padding:.1rem .5rem;border:1px solid currentColor;border-radius:999px;font-size:.68rem;font-weight:650;line-height:1.5;color:#a7b5c8}
     .reliability88::before{content:"";width:.4rem;height:.4rem;border-radius:50%;background:currentColor}
     .reliability88[data-state=delayed]{color:#8fbaff}
