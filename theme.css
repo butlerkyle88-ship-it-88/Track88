@@ -296,10 +296,41 @@ dialog {
   -webkit-backdrop-filter: blur(10px);
 }
 
+.modal-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sort-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+}
+
+.sort-label {
+  opacity: 0.75;
+}
+
+.sort-control select {
+  background: rgba(13, 20, 36, 0.96);
+  color: inherit;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.sort-control select:focus {
+  outline: 2px solid var(--accent, #38bdf8);
+  outline-offset: 2px;
+}
+
 .modal-close {
   transition: border-color 140ms ease, background-color 140ms ease;
 }
-
 .modal-close:hover {
   border-color: rgba(120, 150, 200, 0.42);
   background: rgba(148, 163, 184, 0.1);
