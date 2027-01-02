@@ -1,14 +1,14 @@
 {
   "commodity": "Nickel",
-  "price": 14681.5,
-  "daily_change_percent": 0.9,
+  "price": 14535.0,
+  "daily_change_percent": 0.97,
   "currency": "USD",
   "unit": "tonne",
   "status": "available",
   "date": "2026-12-31",
-  "source": "Manually entered reference price",
+  "source": "Westmetall / LME Nickel Cash-Settlement",
   "group": "metals",
-  "refresh_failed": true,
-  "stale_days": 1,
+  "refresh_failed": false,
+  "stale_days": 2,
   "session_date": "2026-12-31"
 }
