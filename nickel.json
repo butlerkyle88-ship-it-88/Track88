@@ -1,14 +1,14 @@
 {
   "commodity": "Nickel",
-  "price": 158.85,
-  "daily_change_percent": null,
+  "price": 14681.5,
+  "daily_change_percent": 0.9,
   "currency": "USD",
   "unit": "tonne",
   "status": "available",
-  "date": "2027-01-01",
-  "source": "Trading Economics / LME nickel reference",
+  "date": "2026-12-31",
+  "source": "Manually entered reference price",
   "group": "metals",
   "refresh_failed": true,
-  "stale_days": 0,
-  "session_date": "2027-01-01"
+  "stale_days": 1,
+  "session_date": "2026-12-31"
 }

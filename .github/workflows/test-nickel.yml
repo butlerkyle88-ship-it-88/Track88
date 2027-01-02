@@ -1,0 +1,58 @@
+name: Test Nickel Updater
+
+on:
+  pull_request:
+    paths:
+      - "scripts/update_nickel.py"
+      - "tests/test_update_nickel.py"
+      - "nickel.json"
+      - ".github/workflows/test-nickel.yml"
+
+# Read-only: this workflow can never change the repository or the site.
+permissions:
+  contents: read
+
+jobs:
+  unit-tests:
+    name: Nickel unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - run: python -m unittest -v tests.test_update_nickel
+
+  live-westmetall:
+    name: Read live Westmetall page
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - name: Fetch the latest price without saving it
+        run: |
+          python - <<'PY'
+          from scripts import update_nickel
+
+          price, change, source, quote_date = update_nickel.fetch_from_westmetall()
+          print(f"{source}: {price} USD/tonne on {quote_date}, daily change {change}")
+          if not update_nickel.MIN_PRICE <= price <= update_nickel.MAX_PRICE:
+              raise SystemExit("Westmetall price is outside the plausible range")
+
+          saved = update_nickel.load_existing()
+          try:
+              update_nickel.check_quote(price, quote_date, saved)
+              print("The updater would accept this price.")
+          except ValueError as error:
+              print(f"The updater would keep the saved price: {error}")
+          PY
