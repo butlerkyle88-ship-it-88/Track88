@@ -9,12 +9,12 @@
     "price": 4.42,
     "daily_change": -0.02,
     "daily_change_percent": -0.45,
-    "session_date": "2026-12-30",
-    "date": "2026-12-30",
+    "session_date": "2026-12-31",
+    "date": "2026-12-31",
     "previous_close": 4.44,
     "refresh_failed": false,
-    "fetched_at": "2027-01-02T16:57:08.894691+00:00",
-    "stale_days": 3,
+    "fetched_at": "2027-01-02T17:02:40.486301+00:00",
+    "stale_days": 2,
     "status": "available"
   },
   "wheat": {
@@ -27,12 +27,12 @@
     "price": 5.4775,
     "daily_change": -0.0325,
     "daily_change_percent": -0.59,
-    "session_date": "2026-12-30",
-    "date": "2026-12-30",
+    "session_date": "2026-12-31",
+    "date": "2026-12-31",
     "previous_close": 5.51,
     "refresh_failed": false,
-    "fetched_at": "2027-01-02T16:57:08.960160+00:00",
-    "stale_days": 3,
+    "fetched_at": "2027-01-02T17:02:40.585756+00:00",
+    "stale_days": 2,
     "status": "available"
   },
   "soybeans": {
@@ -45,12 +45,12 @@
     "price": 12.785,
     "daily_change": 0.1225,
     "daily_change_percent": 0.97,
-    "session_date": "2026-12-30",
-    "date": "2026-12-30",
+    "session_date": "2026-12-31",
+    "date": "2026-12-31",
     "previous_close": 12.6625,
     "refresh_failed": false,
-    "fetched_at": "2027-01-02T16:57:09.090771+00:00",
-    "stale_days": 3,
+    "fetched_at": "2027-01-02T17:02:40.664409+00:00",
+    "stale_days": 2,
     "status": "available"
   }
 }
