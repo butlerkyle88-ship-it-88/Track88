@@ -254,10 +254,63 @@ body main .commodity-card .driver-text88{display:block;white-space:normal;overfl
       document.querySelectorAll(".stock-button").forEach(button => button.addEventListener("click", () => openStocks(button.dataset.stockFile,button.dataset.commodity)));
     }
     function renderPerformance() {
-      const rows = configs.map(config => ({name:config.name,value:state.records.get(config.key)?.data?.daily_change_percent,period:state.records.get(config.key)?.data?.change_period})).filter(row => row.period !== "monthly" && Number.isFinite(row.value)).sort((a,b) => b.value-a.value);
+      const sortMode = $("sectorSort")?.value || "gainers";
+      const rows = configs.map(config => {
+        const data = state.records.get(config.key)?.data;
+        const rawPrice = data?.price ?? data?.last ?? data?.close;
+        return {
+          name: config.name,
+          value: data?.daily_change_percent,
+          period: data?.change_period,
+          price: Number.isFinite(Number(rawPrice)) ? Number(rawPrice) : -Infinity
+        };
+      }).filter(row => row.period !== "monthly" && Number.isFinite(row.value));
+
+      rows.sort((a, b) => {
+        if (sortMode === "losers") return a.value - b.value;
+        if (sortMode === "az") return a.name.localeCompare(b.name);
+        if (sortMode === "price") return b.price - a.price;
+        return b.value - a.value;
+      });
+
       if (!rows.length) { $("performance").innerHTML = '<p class="muted">No daily benchmark changes are available.</p>'; return; }
-      const max = Math.max(...rows.map(row => Math.abs(row.value)),.01);
-      $("performance").innerHTML = rows.map(row => '<div class="performance-row"><span>' + row.name + '</span><span class="performance-track"><span class="performance-fill ' + (row.value < 0 ? "negative" : "") + '" style="width:' + Math.max(2,Math.abs(row.value)/max*100) + '%"></span></span><span class="performance-value ' + (row.value > 0 ? "positive" : row.value < 0 ? "negative" : "neutral") + '">' + (row.value > 0 ? "+" : "") + row.value.toFixed(2) + "%</span></div>").join("");
+      const max = Math.max(...rows.map(row => Math.abs(row.value)), .01);
+      $("performance").innerHTML = rows.map(row => '<div class="performance-row"><span>' + row.name + '</span><span class="performance-track"><span class="performance-fill ' + (row.value < 0 ? "negative" : "") + '" style="width:' + Math.max(2, Math.abs(row.value) / max * 100) + '%"></span></span><span class="performance-value ' + (row.value > 0 ? "positive" : row.value < 0 ? "negative" : "neutral") + '">' + (row.value > 0 ? "+" : "") + row.value.toFixed(2) + "%</span></div>").join("");
+    }
+    if ($("sectorSort")) {
+      $("sectorSort").value = localStorage.getItem("track88_sector_sort") || "gainers";
+      $("sectorSort").addEventListener("change", e => {
+        localStorage.setItem("track88_sector_sort", e.target.value);
+        renderPerformance();
+      });
+    }
+    function sortStocks(list) {
+      const sortMode = $("stocksSort")?.value || "gainers";
+      return [...list].sort((a, b) => {
+        const aVal = Number(a.daily_change_percent ?? a.change_percent ?? a.changePercent ?? a.change);
+        const bVal = Number(b.daily_change_percent ?? b.change_percent ?? b.changePercent ?? b.change);
+        const aPrice = Number(a.price ?? a.last ?? a.close);
+        const bPrice = Number(b.price ?? b.last ?? b.close);
+        const aName = (a.name || a.company || a.symbol || a.ticker || "").toString();
+        const bName = (b.name || b.company || b.symbol || b.ticker || "").toString();
+
+        if (sortMode === "losers") return (Number.isFinite(aVal) ? aVal : Infinity) - (Number.isFinite(bVal) ? bVal : Infinity);
+        if (sortMode === "az") return aName.localeCompare(bName);
+        if (sortMode === "price") return (Number.isFinite(bPrice) ? bPrice : -Infinity) - (Number.isFinite(aPrice) ? aPrice : -Infinity);
+        return (Number.isFinite(bVal) ? bVal : -Infinity) - (Number.isFinite(aVal) ? aVal : -Infinity);
+      });
+    }
+    function renderActiveStocks() {
+      if (!state.activeStocks?.length) return;
+      $("watchlist-content").innerHTML = sortStocks(state.activeStocks).map(stockHTML).join("");
+    }
+    if ($("stocksSort")) {
+      $("stocksSort").value = localStorage.getItem("track88_stocks_sort") || "gainers";
+      $("stocksSort").addEventListener("change", e => {
+        localStorage.setItem("track88_stocks_sort", e.target.value);
+        if (state.activeStocksFile === "crude-stocks.json") renderCrudeStocks();
+        else renderActiveStocks();
+      });
     }
     async function openStocks(file, commodity) {
       const modal = $("watchlist-modal");
@@ -274,7 +327,10 @@ body main .commodity-card .driver-text88{display:block;white-space:normal;overfl
       try {
         const stocks = stockRows(await getJSON(file));
         if (!stocks.length) throw new Error("No stock records were supplied.");
-        if (state.activeStocksFile === file) $("watchlist-content").innerHTML = stocks.map(stockHTML).join("");
+        if (state.activeStocksFile === file) {
+          state.activeStocks = stocks;
+          renderActiveStocks();
+        }
       } catch (error) {
         if (state.activeStocksFile === file) $("watchlist-content").innerHTML = '<div class="error-box">Could not load stock prices: ' + escapeText(error.message) + "</div>";
       }
