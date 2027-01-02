@@ -93,6 +93,30 @@ body.heat88-on #core88,body.heat88-on #agriculture,body.heat88-on .dashboard-gri
       return box;
     }
 
+    // Some prices are newer than their daily change. Read both dates from the saved files.
+    const savedFiles = {Gold: 'gold.json', Platinum: 'platinum.json', Palladium: 'palladium.json'};
+    const saved = {};
+    async function loadChangeDates() {
+      await Promise.all(Object.entries(savedFiles).map(async ([name, file]) => {
+        try {
+          const response = await fetch(file + '?v=' + Date.now(), {cache: 'no-store'});
+          saved[name] = response.ok ? await response.json() : null;
+        } catch {
+          saved[name] = null;
+        }
+      }));
+      render();
+    }
+
+    function changeDate(item) {
+      const data = saved[item.name];
+      if (!data || item.change === null || data.date !== item.date) return '';
+      if (typeof data.daily_change_percent !== 'number') return '';
+      if (Number(data.daily_change_percent.toFixed(2)) !== item.change) return '';
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(data.change_date || '')) return '';
+      return data.change_date === item.date ? '' : data.change_date;
+    }
+
     function render() {
       const items = readCards();
       const known = items.filter(i => i.change !== null).sort((a, b) => b.change - a.change);
@@ -116,6 +140,8 @@ body.heat88-on #core88,body.heat88-on #agriculture,body.heat88-on .dashboard-gri
           make('small', '', item.price),
           make('small', '', item.monthly ? 'Monthly figure only' : item.date)
         );
+        const changedOn = changeDate(item);
+        if (changedOn) tile.append(make('small', '', 'Change on ' + changedOn));
         if (item.warning) tile.append(make('small', '', 'Older or unrefreshed price'));
         tile.addEventListener('click', () => openCard(item.name, item.view));
         return tile;
@@ -154,8 +180,10 @@ body.heat88-on #core88,body.heat88-on #agriculture,body.heat88-on .dashboard-gri
     });
     observer.observe(core, {childList: true, subtree: true});
     if (ag) observer.observe(ag, {childList: true, subtree: true});
+    document.getElementById('refresh-button')?.addEventListener('click', loadChangeDates);
     render();
     sync();
+    loadChangeDates();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();
