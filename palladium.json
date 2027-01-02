@@ -6,9 +6,9 @@
   "daily_change_percent": null,
   "status": "available",
   "refresh_failed": false,
-  "date": "2027-01-01",
-  "session_date": "2027-01-01",
-  "updated_at": "2027-01-01T23:09:02+00:00",
+  "date": "2027-01-02",
+  "session_date": "2027-01-02",
+  "updated_at": "2027-01-02T00:07:02+00:00",
   "stale_days": 0,
   "source": "Gold-API spot",
   "group": "metals"
