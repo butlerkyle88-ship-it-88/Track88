@@ -304,6 +304,17 @@ class ReliabilityBrowserTest(unittest.TestCase):
                     self.check_layout(page)
             self.assertEqual(self.errors, [])
 
+    def test_mobile_layout_on_market_holiday(self):
+        page = self.new_page("mobile", copy.deepcopy(SAMPLE))
+        page.clock.set_fixed_time("2027-01-18T16:00:00Z")
+        page.goto(self.url)
+        self.wait_loaded(page)
+        expect(page.locator("#market-status")).to_have_text(
+            "US market closed · Martin Luther King Jr. Day"
+        )
+        self.check_layout(page)
+        self.assertEqual(self.errors, [])
+
     def test_real_saved_data(self):
         """Uses the repository's own price files and today's date."""
         for size in SIZES:
