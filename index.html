@@ -27,14 +27,14 @@ body .button[aria-pressed=true],body .button:hover:not(:disabled){background:#26
 .hero88{justify-content:space-between;margin:10px 0 16px}.hero88 h2{font-size:clamp(27px,4vw,40px);letter-spacing:-1.4px;margin:5px 0}.hero88 p{margin:0;font-size:13px;color:var(--muted)}.hero88 .eyebrow{color:var(--accent);font-size:11px}.filters88{gap:7px}.tools{align-items:center;gap:10px;margin-bottom:26px}.tools .connection-status{flex:1 1 180px}.tools #refresh-button{order:2}
 body .panel,body .commodity-card{background:linear-gradient(125deg,#161f2b,#111922);border:1px solid #283444;border-radius:16px;box-shadow:none;padding:19px;min-width:0;overflow-wrap:anywhere}
 main .market88,main #agriculture{background:none;border:0;padding:0;margin:0 0 32px}main [hidden]{display:none!important}main h2{font-size:20px;letter-spacing:-.4px}.section-heading{margin-bottom:15px;flex-wrap:wrap}.section-meta{flex-shrink:1}
-main .commodity-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;align-items:start}main .commodity-card{gap:10px}.commodity-card .card-header{align-items:center}.card-header h3{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:650}.card-header h3[data-icon]::before{content:attr(data-icon);display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:10px;background:color-mix(in srgb,var(--card-accent) 12%,transparent);color:var(--card-accent);font-size:13px}
+main .commodity-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;align-items:start}main .commodity-card{gap:10px}.commodity-card .card-header{align-items:center}.card-header h3{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:650}.card-header h3[data-icon]:before{content:attr(data-icon);display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:10px;background:color-mix(in srgb,var(--card-accent) 12%,transparent);color:var(--card-accent);font-size:13px}
 .commodity-card>.price{font-size:clamp(21px,2.4vw,29px);letter-spacing:-.8px;font-weight:650;margin-top:6px}.commodity-card .change{font:650 13px system-ui}.change.positive:before{content:'▲ '}.change.negative:before{content:'▼ '}.commodity-card p{margin:0}.commodity-card summary{cursor:pointer;color:#b5c1d1;font-size:13px}.commodity-card .button{background:none;border:none;padding:7px 0;color:#c0cddd}.card-footer{flex-wrap:wrap;border-top:1px solid var(--border)}.drivers{margin-top:8px}.spark88{margin:0;color:var(--muted);font-size:11px}.spark88 svg{width:100%;height:54px;display:block;margin-bottom:4px}
 main .dashboard-grid{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:15px}.rate-grid{grid-template-columns:1fr;gap:0}.rate-item{border:0;border-top:1px solid var(--border);border-radius:0;background:none;padding:13px 0}.performance-row{padding:6px 0}.performance-track{background:#27313d}
 @media(max-width:850px){main .commodity-grid{grid-template-columns:repeat(2,minmax(0,1fr))}main .dashboard-grid{grid-template-columns:1fr}#market-nav{order:3;width:100%;flex-wrap:nowrap;white-space:nowrap;overflow:auto;gap:16px}.hero88 .status-panel{justify-items:start}}
 @media(max-width:560px){body .header-inner,body main{width:calc(100% - 28px)}main .commodity-grid{grid-template-columns:1fr;gap:12px}.commodity-card>.price{font-size:26px}body .commodity-card,body .panel{padding:16px}.filters88 .button{padding:8px}.filters88{gap:5px}.hero88{gap:10px}.hero88 .status-panel{display:flex;flex-wrap:wrap;font-size:12px}.performance-row{grid-template-columns:minmax(0,1fr) 50px 65px;gap:7px}.performance-track{display:block}}
 </style>
 <style id="single-sector88">
-#market-nav{gap:4px 14px;flex-wrap:wrap;overflow:visible;max-width:100%}
+#market-nav{gap:4px 15px;flex-wrap:wrap;overflow:visible;max-width:100%}
 #market-nav a:not(.button){padding:12px 3px;border-bottom:2px solid transparent}
 #market-nav a[aria-current]{color:#f2c476;border-bottom-color:#f2c476;font-weight:700}
 main .dashboard-grid{grid-template-columns:minmax(0,1fr)}
@@ -60,7 +60,7 @@ body main .commodity-card .driver-text88{display:block;white-space:normal;overfl
       <section class="panel" aria-labelledby="performance-heading"><div class="section-heading"><div><p class="eyebrow">Latest available moves</p><h2 id="performance-heading">Commodity sector performance</h2><p class="muted small">Daily benchmark moves from the supplied market files.</p></div></div><div id="performance" class="performance-list"><p class="muted">Loading daily benchmark moves…</p></div></section>
     </div>
     <section class="panel" aria-labelledby="rates-heading"><div class="section-heading"><div><p class="eyebrow">Reference rates</p><h2 id="rates-heading">Exchange rates</h2></div><span id="rates-date" class="section-meta"></span></div><div id="exchange-rates"><p class="muted">Exchange rates loading…</p></div></section>
-    <footer>Market data may be delayed. Prices and watchlists are for research only, not investment advice. Reference prices and uranium-related securities are not physical spot quotes. Verify tickers and company details before trading.</footer>
+    <footer>Market data may be delayed. Prices and watchlists are for research only, not investment advice. Reference prices may differ from physical spot quotes. Verify tickers and company details before trading.</footer>
   </main>
   <dialog id="watchlist-modal" aria-labelledby="watchlist-title"><div class="modal-header"><h2 id="watchlist-title">Related stocks</h2><button id="watchlist-close" class="modal-close" type="button" aria-label="Close watchlist">×</button></div><div id="watchlist-content"></div></dialog>
   <noscript>JavaScript is required to load market data. Enable JavaScript and reload this page.</noscript>
@@ -78,7 +78,7 @@ body main .commodity-card .driver-text88{display:block;white-space:normal;overfl
       {key:"aluminium",name:"Aluminium",files:["aluminium.json"],unit:"tonne",color:"#7dd3fc",stocksFile:"aluminium-stocks.json",drivers:["Transport, packaging and construction demand","Energy costs and smelter operating rates","Trade restrictions and warehouse inventories"]},
       {key:"zinc",name:"Zinc",files:["zinc.json"],unit:"tonne",color:"#86efac",stocksFile:"zinc-stocks.json",drivers:["Galvanized steel and infrastructure demand","Mine output and smelter treatment charges","Exchange stocks and construction activity"]},
       {key:"cobalt",name:"Cobalt",files:["cobalt.json"],unit:"tonne",color:"#818cf8",stocksFile:"cobalt-stocks.json",drivers:["Battery chemistry and electric-vehicle demand","Copper and nickel by-product supply","Export policy and strategic stockpiling"]},
-      {key:"uranium",name:"Uranium · URA ETF proxy",files:["uranium.json"],unit:"ETF share",color:"#a3e635",stocksFile:"uranium-stocks.json",drivers:["Nuclear reactor requirements and utility contracting","Mine production and secondary supply","Enrichment capacity and energy-security policy"]}
+      {key:"uranium",name:"Uranium",files:["uranium.json"],unit:"pound",color:"#a3e635",stocksFile:"uranium-stocks.json",drivers:["Nuclear reactor requirements and utility contracting","Mine production and secondary supply","Enrichment capacity and energy-security policy"]}
     ];
     const $ = id => document.getElementById(id);
     const state = {records:new Map(),rates:{USD:1},currency:"USD",loading:false,crudeStocks:[],crudeError:null,crudeLoaded:false,crudeLoading:false,crudeRequest:null,activeStocksFile:null,activeCommodity:null};
@@ -247,7 +247,7 @@ body main .commodity-card .driver-text88{display:block;white-space:normal;overfl
         const staleLimit = period === "monthly" ? 62 : 1;
         const stale = d && Number.isFinite(age) && age > staleLimit ? '<div class="warning-box">Delayed reference data: ' + age + ' day(s) old. Check the displayed price date.</div>' : "";
         const retained = d && d.refresh_failed ? '<div class="warning-box">The latest refresh failed. This is the last supplied valid quote.</div>' : "";
-        const note = config.key === "uranium" ? '<p class="muted small">This record represents one URA ETF share, not a physical uranium spot price.</p>' : "";
+        const note = config.key === "uranium" ? '<p class="muted small">Uranium spot price per pound. Data: <a href="https://metalcharts.org" target="_blank" rel="noopener">MetalCharts</a></p>' : "";
         const watchlist = config.stocksFile ? '<button class="button stock-button" type="button" data-stock-file="' + config.stocksFile + '" data-commodity="' + config.name + '">Watchlist</button>' : '<span class="muted small">Reference quote</span>';
         const quotes = "";
         const changeWarning = d && d.daily_change_error ? '<p class="muted small">Live daily change could not be loaded.</p>' : "";
@@ -318,7 +318,7 @@ body main .commodity-card .driver-text88{display:block;white-space:normal;overfl
     function updateClock() {
       const now = new Date();
       $("local-clock").textContent = new Intl.DateTimeFormat("en-CA",{weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}).format(now);
-      const parts = new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",weekday:"short",hour:"numeric",hourCycle:"h23"}).formatToParts(now);
+      const parts = new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",weekday:"short",hour:"numeric",minute:"2-digit",hourCycle:"h23"}).formatToParts(now);
       const part = type => (parts.find(item => item.type === type) || {}).value || "";
       const minutes = Number(part("hour")) * 60 + Number(part("minute"));
       const weekend = ["Sat","Sun"].includes(part("weekday"));
@@ -376,7 +376,7 @@ const links=views.map((label,i)=>{
 nav.replaceChildren(...links,news);
 let active='Metals';
 const icons={Gold:'Au',Silver:'Ag',Copper:'Cu',Nickel:'Ni',Platinum:'Pt',Palladium:'Pd',Aluminium:'Al',Zinc:'Zn',Cobalt:'Co',Uranium:'U','Natural Gas':'NG','Crude Oil':'WTI',Corn:'ZC',Wheat:'ZW',Soybeans:'ZS'};
-const history={"gold": {"2027-01-01": 3577.629883, "2026-12-31": 3577.629883}, "oil": {"2026-12-31": 80.87000274658203}, "gas": {"2026-12-31": 2.688999891281128}, "copper": {"2026-12-31": 5.981500148773193}, "nickel": {"2026-12-31": 14681.5}, "platinum": {"2027-01-01": 1454.53, "2026-12-31": 1454.53}, "palladium": {"2027-01-01": 952.0, "2026-12-31": 952.0}, "aluminium": {"2026-12-31": 2608.0}, "zinc": {"2026-12-31": 3649.0}, "cobalt": {"2026-12-30": 49585.0}, "uranium": {"2026-12-31": 29.76, "2026-12-30": 29.53}, "corn": {"2026-12-30": 4.42}, "wheat": {"2026-12-30": 5.4775}, "soybeans": {"2026-12-30": 12.785}};
+const history={"gold": {"2027-01-01": 3577.629883, "2026-12-31": 3577.629883}, "oil": {"2026-12-31": 80.87000274658203}, "gas": {"2026-12-31": 2.688999891281128}, "copper": {"2026-12-31": 5.981500148773193}, "nickel": {"2026-12-31": 14681.5}, "platinum": {"2027-01-01": 1454.53, "2026-12-31": 1454.53}, "palladium": {"2027-01-01": 952.0, "2026-12-31": 952.0}, "aluminium": {"2026-12-31": 2608.0}, "zinc": {"2026-12-31": 3649.0}, "cobalt": {"2026-12-30": 49585.0}, "uranium": {}, "corn": {"2026-12-30": 4.42}, "wheat": {"2026-12-30": 5.4775}, "soybeans": {"2026-12-30": 12.785}};
 function spark(card,key){const points=Object.entries(history[key]||{}).sort(([a],[b])=>a.localeCompare(b)).slice(-24);if(points.length<2)return;
 const values=points.map(p=>p[1]),lo=Math.min(...values),hi=Math.max(...values),tone=values.at(-1)>values[0]?'positive':values.at(-1)<values[0]?'negative':'neutral';
 const line=values.map((v,i)=>`${300*i/(values.length-1)},${hi===lo?30:55-50*(v-lo)/(hi-lo)}`).join(' ');
