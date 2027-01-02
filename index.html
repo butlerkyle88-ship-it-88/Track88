@@ -205,8 +205,6 @@ body main .commodity-card .driver-text88{display:block;white-space:normal;overfl
       }
       return '<section class="crude-quotes" aria-label="Crude oil stock watchlist"><h4>Crude oil stock watchlist</h4><p class="muted small">Latest supplied stock quotes; may be delayed.</p>' + content + "</section>";
     }
-      return '<section class="crude-quotes" aria-label="Crude oil stock watchlist"><h4>Crude oil stock watchlist</h4><p class="muted small">Latest supplied stock quotes; may be delayed.</p>' + content + "</section>";
-    }
     function renderCrudeStocks() {
       const target = $("crude-stock-quotes");
       if (target) target.innerHTML = crudeStocksHTML();
