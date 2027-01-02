@@ -1,3 +1,4 @@
+document.head.append(Object.assign(document.createElement('script'), { src: 'market-heatmap.js' }));
 (() => {
   'use strict';
   const byId = id => document.getElementById(id);
