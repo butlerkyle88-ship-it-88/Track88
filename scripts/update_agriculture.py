@@ -1,4 +1,5 @@
 """Run with Python 3.9+ to refresh agriculture.json independently of other feeds."""
+
 import json
 import math
 import os
@@ -12,7 +13,8 @@ from zoneinfo import ZoneInfo
 OUTPUT = Path(__file__).resolve().parents[1] / 'agriculture.json'
 GRAINS = {'corn': ('Corn', 'ZC=F'), 'wheat': ('Wheat', 'ZW=F'),
           'soybeans': ('Soybeans', 'ZS=F')}
-CHICAGO = ZoneInfo('America/Chicago')
+# Yahoo stamps these daily bars at midnight New York time.
+NEW_YORK = ZoneInfo('America/New_York')
 
 
 def fetch(symbol, today):
@@ -40,7 +42,7 @@ def fetch(symbol, today):
             continue
         if type(value) not in (float, int) or not math.isfinite(value) or value <= 0:
             raise ValueError('Invalid price')
-        day = datetime.fromtimestamp(stamp, CHICAGO).date()
+        day = datetime.fromtimestamp(stamp, NEW_YORK).date()
         if day > today:
             raise ValueError('Future date')
         bars[day] = value / 100
@@ -56,7 +58,7 @@ def fetch(symbol, today):
 
 
 def main():
-    today = datetime.now(CHICAGO).date()
+    today = datetime.now(NEW_YORK).date()
     cached = json.loads(OUTPUT.read_text(encoding='utf-8')) if OUTPUT.exists() else {}
     if not isinstance(cached, dict) or not set(cached).issubset(GRAINS):
         raise ValueError('Unexpected agriculture.json structure; leaving it untouched')
