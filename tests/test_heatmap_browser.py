@@ -11,6 +11,7 @@ from playwright.sync_api import expect
 
 from tests import test_reliability_browser as base
 
+
 Helpers = base.ReliabilityBrowserTest
 
 
@@ -113,6 +114,28 @@ class HeatmapBrowserTest(unittest.TestCase):
             ["Gold", "Nickel", "Wheat"]
         )
         expect(page.locator("#heatmap88")).to_be_visible()
+        self.assertEqual(self.errors, [])
+
+    def test_change_date(self):
+        page, sample = self.open_heatmap()
+        gold = self.tile(page, "Gold")
+        change_lines = page.locator(".heat88-tile small").filter(has_text="Change on")
+        expect(change_lines).to_have_count(0)
+
+        # The price is newer than its daily change, so the tile shows both dates.
+        sample["gold.json"].update(date="2027-01-01", change_date="2026-12-31")
+        page.locator("#refresh-button").click()
+        self.wait_loaded(page)
+        expect(gold.get_by_text("2027-01-01", exact=True)).to_be_visible()
+        expect(gold.get_by_text("Change on 2026-12-31", exact=True)).to_be_visible()
+        expect(change_lines).to_have_count(1)
+
+        # Once the dates match, the extra line goes away.
+        sample["gold.json"]["change_date"] = "2027-01-01"
+        page.locator("#refresh-button").click()
+        self.wait_loaded(page)
+        expect(change_lines).to_have_count(0)
+        expect(gold.get_by_text("2027-01-01", exact=True)).to_be_visible()
         self.assertEqual(self.errors, [])
 
     def test_navigation(self):
